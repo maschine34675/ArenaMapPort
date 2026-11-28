@@ -547,6 +547,18 @@ REVIEWED_PHYSICS_LESS_OWNERS = frozenset({
     ('Arena_Yard_TeamFight','SBG_Arena_Yard_TeamFight/OO/Props_Flat/Home_theater (2)/Video_player/video_player_LOD0'),
     ('Arena_Yard_TeamFight','SBG_Arena_Yard_TeamFight/OO/Props_Flat/Home_theater (3)/Video_player/video_player_LOD0')})
 
+# Railway Station, 2026-11-28: the eight 'Pipe_fixed_LOD0' render-only owners of Arena_Train (level161) that the extractor leaves out on purpose
+# (the same rule and the same independent list as Yard's three; Pipe_fixed has no (5)). Added to the set above, scoped by scene and full path.
+REVIEWED_PHYSICS_LESS_OWNERS=REVIEWED_PHYSICS_LESS_OWNERS|frozenset({
+    ('Arena_Train','SBG_Arena_Train_Main/OO/UNDERGROUND_CROSSING_OO/PROPS/SET_DRESS/Pipe_fixed/Pipe_fixed_LOD0'),
+    ('Arena_Train','SBG_Arena_Train_Main/OO/UNDERGROUND_CROSSING_OO/PROPS/SET_DRESS/Pipe_fixed (1)/Pipe_fixed_LOD0'),
+    ('Arena_Train','SBG_Arena_Train_Main/OO/UNDERGROUND_CROSSING_OO/PROPS/SET_DRESS/Pipe_fixed (2)/Pipe_fixed_LOD0'),
+    ('Arena_Train','SBG_Arena_Train_Main/OO/UNDERGROUND_CROSSING_OO/PROPS/SET_DRESS/Pipe_fixed (3)/Pipe_fixed_LOD0'),
+    ('Arena_Train','SBG_Arena_Train_Main/OO/UNDERGROUND_CROSSING_OO/PROPS/SET_DRESS/Pipe_fixed (4)/Pipe_fixed_LOD0'),
+    ('Arena_Train','SBG_Arena_Train_Main/OO/UNDERGROUND_CROSSING_OO/PROPS/SET_DRESS/Pipe_fixed (6)/Pipe_fixed_LOD0'),
+    ('Arena_Train','SBG_Arena_Train_Main/OO/UNDERGROUND_CROSSING_OO/PROPS/SET_DRESS/Pipe_fixed (7)/Pipe_fixed_LOD0'),
+    ('Arena_Train','SBG_Arena_Train_Main/OO/UNDERGROUND_CROSSING_OO/PROPS/SET_DRESS/Pipe_fixed (8)/Pipe_fixed_LOD0')})
+
 
 def is_reviewed_physics_less_owner(scene,path,has_physics):
     """True only for a listed (scene, full hierarchy path) whose owner has no physical collider: the one case a source

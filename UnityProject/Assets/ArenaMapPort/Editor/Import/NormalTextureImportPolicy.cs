@@ -11,6 +11,9 @@ namespace ArenaMapPort.Editor.Import
             public int NormalSlots, ClothMaskSlots, ImpostorDataSlots, UnsupportedSlots;
             public bool HasDxt1Keyword;
             public bool AllNormalReadersUseRgb = true;
+            /// <summary>True while every normal slot seen is p0/Reflective/Bumped Specular SMap _BumpMap without the DXT1_NM keyword
+            /// (the packed reader; Prison's Cobblestone_corner_N is the one reviewed RGB24 texture on it, see Classify).</summary>
+            public bool AllNormalReadersAreSmapBump = true;
 
             // AirPit (Arena 0.6.0) shader slots verified against the live source on 2026-10-12: the
             // ANGRYMESH rock shader's three normal slots carry ordinary packed DXT5 normals, and
@@ -65,6 +68,7 @@ namespace ArenaMapPort.Editor.Import
                     case "_Normal" when shader == StandardCrossfadeShader:
                         NormalSlots++;
                         HasDxt1Keyword |= dxt1Keyword;
+                        AllNormalReadersAreSmapBump &= shader == SpecMapShader && property == "_BumpMap" && !dxt1Keyword;
                         AllNormalReadersUseRgb &= dxt1Keyword ||
                             (IsClothShader(shader) && (property == "_NormalMap1" || property == "_NormalMap2"));
                         break;
@@ -173,6 +177,22 @@ namespace ArenaMapPort.Editor.Import
                     && pixels.MaxGreenBlueDifference <= 24 && pixels.MinA < 255)
                     return new Plan("PackedRaG", "BC7", false);
             }
+
+            // Prison (Arena 0.6.2, 2026-11-28; prison-release.md): Cobblestone_corner_N is the one normal texture of the package that
+            // matches no plan above: source format RGB24 (uncompressed, 2048 x 2048), colour space sRGB, an RGB tangent-space normal
+            // (R 0..255, G 0..255, B 128..255, alpha 255 in every pixel; unit length 1.0002 +/- 0.0019, 0.993 to 1.006), bound once, on
+            // the SMap material Cobblestone_Corner (223 renderers), slot _BumpMap, no DXT1_NM keyword. The reader is the packed one
+            // (x = R * A, y = G, z rebuilt): with alpha 255 it reads x = R and y = G, which IS the authored vector. Measured on the
+            // package pixels: the z that this reader rebuilds differs from the authored blue by 0.0018 on average (99th percentile
+            // 0.0087, largest 0.096 at the 0.37 percent of texels whose xy length passes 1). It is not repacked into the R = 255 layout,
+            // and it is not squeezed into DXT1: 6.3 percent of its 4 x 4 blocks span more than 64 levels in a channel, and Arena ships it
+            // uncompressed. The plan therefore keeps the pixels as they are, as RGBA32 (RgbNormal / RGBA32), with Arena's sRGB flag; the
+            // project is in Gamma colour space (ProjectSettings m_ActiveColorSpace 0), where the flag decides nothing: in a Linear project
+            // the RGB would be decoded (unit length 1.22 +/- 0.15) and the row would be wrong. The row is scoped by the reader (SMap
+            // _BumpMap, no keyword), the source format RGB24 and the pixel bounds; no other texture takes it.
+            if (usage.NormalSlots > 0 && usage.AllNormalReadersAreSmapBump && !usage.HasDxt1Keyword && sourceFormat == "RGB24"
+                && colorSpace == "sRGB" && pixels.MinA == 255 && pixels.BelowHalfBlue == 0)
+                return new Plan("RgbNormal", "RGBA32", true);
 
             // A real RGB-normal route must consume RGB, not the default packed R*A/G route.
             // City_Tarp_01_N is this source-authored sRGB DXT1 case, on Cloth/_NormalMap1 (AirPit) and on

@@ -205,14 +205,14 @@ class BallisticsTests(unittest.TestCase):
         # Glass over the material MetalThin. The pair is scoped to those four owners (scene name + hierarchy path), never global.
         self.assertNotIn(("Glass", "MetalThin"), B.REVIEWED_PRESET_MATERIAL_PAIRS)
         scene_name = "Arena_Yard_TeamFight_DesignStuff"
-        keys = sorted(B.REVIEWED_OWNER_PAIRS)
+        keys = sorted(k for k in B.REVIEWED_OWNER_PAIRS if k[0].startswith("Arena_Yard"))  # Yard's rows only; the other maps' rows have their own tests
         self.assertEqual(len(keys), 4)
         self.assertTrue(all(k[0] == scene_name and k[1].startswith(
             "DOORS/Construction_Cradle_02/Construction_Cradle_02_A/Construction_Cradle_02 Group/Decor_metal_02_A")
             and k[1].endswith("/Decor_metal_02_A_BALLISTIC_metalthin") for k in keys))
         self.assertEqual({k[1].split("/")[-2] for k in keys},
                          {"Decor_metal_02_A", "Decor_metal_02_A (1)", "Decor_metal_02_A (2)", "Decor_metal_02_A (3)"})
-        self.assertTrue(all(v == frozenset({("Glass", "MetalThin")}) for v in B.REVIEWED_OWNER_PAIRS.values()))
+        self.assertTrue(all(B.REVIEWED_OWNER_PAIRS[k] == frozenset({("Glass", "MetalThin")}) for k in keys))
         for scene_key, path in keys:
             file, scene, _, _, _ = fixture()
             file.objects[20].get_raw_data = lambda: raw(material=101, preset=4)  # Glass preset (104) over MetalThin (101)
@@ -237,7 +237,7 @@ class BallisticsTests(unittest.TestCase):
         # Yard 2026-11-20: Pipe_broken_LOD0 (level72) and the two video_player_LOD0 (level310) are render-only meshes with an inert
         # BallisticCollider. They are left out of the package; the pin is scene name + hierarchy path, and a physics-less owner
         # anywhere else (or with another name) fails closed as before.
-        reviewed = sorted(B.REVIEWED_PHYSICS_LESS_OWNERS)
+        reviewed = sorted(k for k in B.REVIEWED_PHYSICS_LESS_OWNERS if k[0].startswith("Arena_Yard"))  # Yard's rows only
         self.assertEqual([k[0] for k in reviewed], ["Arena_Yard", "Arena_Yard_TeamFight", "Arena_Yard_TeamFight"])
         self.assertEqual([k[1].split("/")[-1] for k in reviewed], ["Pipe_broken_LOD0", "video_player_LOD0", "video_player_LOD0"])
         for scene_key, path in reviewed:

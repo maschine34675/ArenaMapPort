@@ -151,9 +151,9 @@ class CsharpLiteralTests(unittest.TestCase):
     def test_yard_is_the_one_map_with_border_boxes_and_a_border_sidecar(self):
         entries = VD.registry_entries(DESCRIPTOR.read_text(encoding="utf-8"))
         for name, entry in entries.items():
-            if name != "Yard":
+            if name not in ("Yard", "Prison"):          # Prison's literal joins its descriptor row with the Phase B work (release 1.0.0)
                 self.assertNotIn("LevelBorderBoxes", entry, name)
-        self.assertEqual(sorted(p.name for p in MAPS.glob("*.borders.json")), ["yard.borders.json"])
+        self.assertEqual(sorted(p.name for p in MAPS.glob("*.borders.json")), ["prison.borders.json", "yard.borders.json"])
         for stem in ("equator", "bay5", "airpit", "bowl", "iceberg", "autoservice"):
             self.assertEqual(VD.level_border_errors(json.loads((MAPS / f"{stem}.json").read_text(encoding="utf-8")), MAPS / f"{stem}.borders.json", None), [], stem)
 

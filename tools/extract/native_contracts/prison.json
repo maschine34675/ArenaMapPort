@@ -1,0 +1,102 @@
+{
+ "schema_version": 1,
+ "map_key": "arena_prison",
+ "notes": [
+  "Pins from the first native extraction of Prison on Arena 0.6.2.0.48473 (2026-11-28, package prison-native-v1, release 1.0.0 Phase A) and from an INDEPENDENT census of Arena's level files (work/tmp/prison-phase-a/scripts/census.py: components counted by their MonoScript class name in level98/226/100/102/101/103 and level97, no extractor code): BallisticCollider per scene {'98': 3537, '226': 0, '100': 11, '102': 117, '101': 172, '103': 32} = 3869, StaticDeferredDecal 213 (171 + 3 + 39), CullingLightObject 606 (4 in level98 + 598 in the Light scene + 4 in TeamFight_DesignStuff), VolumetricLight 4 (2 + 2), LightFlicker 39 (2 in level98 + 37 in the Light scene), NavMeshModifier 51 (31 in level98 + 20 in level103) + NavMeshModifierVolume 0, SmallPhysicsObject 0, rain cover 45 IndoorTrigger (level97, the Scripts scene) / 0 DryPlane / weather obstacle False. Every number equals the census; the package's counts are the same.",
+  "implicit_scene_identity stays false: generic packages always record source.map_key.",
+  "No reviewed ballistic rule: the extractor's own checks raised nothing over all 3,869 BallisticCollider components (no physics-less owner, no unreviewed preset/material pair, no hit, network or surface surprise); REVIEWED_OWNER_PAIRS and REVIEWED_PHYSICS_LESS_OWNERS hold no Prison row.",
+  "Audio (package v2, release 1.0.0 Phase A, 2026-11-28): Sound scene level205 (Arena_Prison_Sound, plan role 'sound'), schema 2, 52 players (34 AmbientSoundPlayer, 17 SeasonAmbientSoundPlayer, 1 LoopAmbientSoundPlayer), 3 AmbientSoundPlayerGroup (CommonAmbientOutGroup 29 on CommonAmbOutEffects, AmbientSplineEmitterWaterGroup 1 on CommonAmbOutBypass, CommonAmbientInGroup 20 on CommonAmbInEffects, in source order) and Iceberg's ACTIVE water spline chain (1 BezierSpline, 1 AmbientSplineEmitterController, 1 SoundAmbientZoneCalculator, 1 AmbientPlayerSplineMappedEmitter), 18 banks, 129 clips. group_coverage is 'active_players': the groups list exactly the 50 active players and the 2 inactive ones (metal_squeak (1), indoor_wind (5), authored inside CommonAmbientOutGroup's subtree but in no group) are in no group, as Yard's 14 and Equator's two dogs. The class counts, the 52/50/2 split and its names, the absence of a source AudioSource Loop and the active spline chain were re-counted independently from level205 (work/tmp/prison-phase-a/scripts/census_audio.py: MonoScript class names, GameObject activity chains, the AudioSource component); the group member counts, banks, clips and the four zero-minDistance players come from the exporter's own strict reader on Arena 0.6.2.0.48473 (tools/tests/test_prison_audio.py pins them). Reviewed states: zero_min_distance_players = the four water_drops drips of CommonAmbientInGroup (volume 0.10, maxDistance 5, random one-shot players; the renamed sibling is water_drops~2); no AudioSource of the source has Loop set (the one loop-kind player, the water emitter's, sets it in Awake); no forced mixer, no season-loop class, nothing dropped, no silent clip (silent_clips is absent). Two far_fireworks season players carry the Winter key only and are exported like any season player."
+ ],
+ "scenes": {
+  "98": "Arena_Prison",
+  "226": "Arena_Prison_Grass",
+  "100": "Arena_Prison_DesignStuff",
+  "102": "Arena_Prison_TeamFight",
+  "101": "Arena_Prison_Light",
+  "103": "Arena_Prison_TeamFight_DesignStuff"
+ },
+ "ballistics": {
+  "98": 3537,
+  "226": 0,
+  "100": 11,
+  "102": 117,
+  "101": 172,
+  "103": 32
+ },
+ "require_unsliced": true,
+ "implicit_scene_identity": false,
+ "features": {
+  "static_decals": 213,
+  "light_culling": {
+   "culling_light_object_count": 606,
+   "volumetric_light_count": 4,
+   "light_flicker_count": 39
+  },
+  "raincover": {
+   "indoor_trigger_count": 45,
+   "dry_plane_count": 0,
+   "weather_obstacle": false
+  },
+  "navmesh_modifiers": {
+   "modifiers": 51,
+   "volumes": 0
+  },
+  "small_physics_objects": 0
+ },
+ "audio": {
+  "feature": "ambient_audio",
+  "schema": 2,
+  "scene": "level205",
+  "root": "ArenaMapPort_PrisonNativeAudio",
+  "players": {
+   "AmbientSoundPlayer": 34,
+   "SeasonAmbientSoundPlayer": 17,
+   "LoopAmbientSoundPlayer": 1
+  },
+  "support": {
+   "AmbientSoundPlayerGroup": 3,
+   "BezierSpline": 1,
+   "AmbientSplineEmitterController": 1,
+   "SoundAmbientZoneCalculator": 1,
+   "AmbientPlayerSplineMappedEmitter": 1
+  },
+  "banks": 18,
+  "clips": 129,
+  "group_coverage": "active_players",
+  "states": {
+   "grouped_players": 50,
+   "disabled_players": [],
+   "inactive_players": {
+    "level205:1792": "metal_squeak (1)",
+    "level205:1865": "indoor_wind (5)"
+   },
+   "groups": {
+    "CommonAmbientOutGroup": {
+     "mixer": "CommonAmbOutEffects",
+     "players": 29
+    },
+    "AmbientSplineEmitterWaterGroup": {
+     "mixer": "CommonAmbOutBypass",
+     "players": 1
+    },
+    "CommonAmbientInGroup": {
+     "mixer": "CommonAmbInEffects",
+     "players": 20
+    }
+   },
+   "group_mixers": [
+    "CommonAmbOutEffects",
+    "CommonAmbOutBypass",
+    "CommonAmbInEffects"
+   ],
+   "loops": {},
+   "loop_players": [],
+   "zero_min_distance_players": {
+    "level205:1743": "water_drops (6)",
+    "level205:1761": "water_drops (8)",
+    "level205:1828": "water_drops~2",
+    "level205:1883": "water_drops (7)"
+   }
+  }
+ }
+}

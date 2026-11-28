@@ -39,7 +39,26 @@ namespace ArenaMapPort.Client
     /// (0.68 and 0.55 of it); the reach goes from 2x to 3x the authored maxDistance: the fridge from 14 to 21 m and the electricity hum from 20 to 30 m (the author asked for range 3; the hums reaching 21 and 30 m is the computed
     /// consequence, not a separately heard item). Revision 4 of <see cref="Migrate"/> moves a saved Yard mix that still equals the start mix (3 / 0.1 / 2, saved at any revision 0 to 3) to the new default once and as a whole;
     /// every other saved Yard mix and every other map stay as they are (a saved Equator, Bay5 or Air Pit mix equal to its <c>PreviousValues</c> at revision 3 is a mix the user chose after
-    /// the 2026-10-14 migration, so revision 4 never reuses the generic rule). Not host-checked yet.</summary>
+    /// the 2026-10-14 migration, so revision 4 never reuses the generic rule). Not host-checked yet.
+    /// Prison (release 1.0.0 Phase A, 2026-11-28; Catalog-only, its profile waits in <see cref="AmbientAudioProfiles.Staged"/>) starts with gain 3 dB, offset 0.1 and range 2, Yard's computed start and not heard: the
+    /// volume is <c>volume * gain + offset</c> (gain 3 dB = x1.413) and Prison is exterior-loud and interior-quiet: its 29 <c>CommonAmbientOutGroup</c> players have the median volume 0.30 (0.10 to 1.0; the
+    /// two <c>far_fight</c> players 0.84 and 1.0 reach 150 m), its 20 <c>CommonAmbientInGroup</c> players the median 0.10 (the three <c>cracles</c> 0.075, the four zero-minDistance <c>water_drops</c> 0.10 with a 5 m reach,
+    /// the <c>sbau</c> 0.30) and the water loop of the spline chain 0.08 (reach 30 m). Bowl's offset 0.4 would lift the drips to 0.54 and the crackles to 0.51 (five to seven times their authored level) and
+    /// flatten the interior against the exterior; offset 0 (Iceberg's row) keeps the authored balance but leaves the interior median at 0.14 and the crackles at 0.11. Offset 0.1 gives the exterior median 0.52, the interior
+    /// median and the drips 0.24, the crackles 0.21 and the water loop 0.21 (the interior at 0.46 of the exterior median against the authored 0.33), and puts the two <c>far_fight</c> players at Unity's limit 1.0 at every positive
+    /// gain (1.29 and 1.51 by the formula). Range 2 (Yard's, Iceberg's) carries the drips to 10 m, the 15 m winds to 30 m, the nightingales (20 m) to 40 m and the water loop to 60 m in a play area of about 115 x 120 m; range 3
+    /// would carry the winds to 45 m across the whole area. The exterior is already 2.2 times Yard's computed level and Yard's author raised Yard only after listening (5 dB / 0.1 / 3): this start is deliberately
+    /// the quiet side, untried. Its keys are new, so no migration step touches them: <c>PreviousValues</c> equals <c>Values</c> (a saved start mix "moves" to itself at revision 3), <see cref="HasLegacyMix"/> is false
+    /// and revision 4 names Yard only.
+    /// Railway Station (release 1.0.0 Phase A, 2026-11-28; Catalog-only, its profile waits in <see cref="AmbientAudioProfiles.Staged"/>) starts with gain 3 dB, offset 0.2 and range 2.5, a start value until a
+    /// listening pass, computed from the authored volumes and not heard: its 43 players are all one interior group (<c>CommonAmbientInGroup</c>, bus <c>CommonAmbInEffects</c>, no exterior group) with the volumes
+    /// 0.06 x5 (<c>water_drops</c>), 0.08 x7, 0.10 x14 (the median), 0.19 x3, 0.28 x10 (<c>indoor_wind</c>), 0.30 x3 and 1.0 x1 (<c>train_far</c>, reach 100 m). The volume is <c>volume * gain + offset</c>
+    /// (gain 3 dB = x1.413): Equator's row (2 dB, 0.4, 2.5), the one interior-only map the author has listened to, would put the 0.06 drops at 0.48 and the median at 0.53 (0.90 of it against the authored 0.6) and flatten the
+    /// interior; offset 0 (Iceberg's row) keeps the authored balance but leaves the median at 0.14. Offset 0.2 (Chop Shop's) gives the drops 0.29, the 0.08 players 0.31, the median 0.34, the 0.19 players 0.47 and
+    /// the 0.28 wind loops 0.60 (0.84, 0.92, 1.0, 1.4 and 1.7 of the median) and puts <c>train_far</c> at 1.0 (Unity's limit; 1.61 by the formula) at every row, as Air Pit's and Bowl's 1.0 players are. Range 2.5 is Equator's accepted range for the
+    /// same single interior bus (Chop Shop's 3 would carry the 5 m players to 15 m and the 100 m <c>train_far</c> to 300 m through a map of about 130 x 72 m): the 5 m players reach 12.5 m, the 10 m group 25 m, the 50 m far sources 125 m and
+    /// <c>train_far</c> 250 m. It starts on the quiet side on purpose (Yard's author raised the start mix after listening). Its keys are new, so no migration step touches them: <c>PreviousValues</c> equals
+    /// <c>Values</c> (a saved start mix "moves" to itself at revision 3), <see cref="HasLegacyMix"/> is false and revision 4 names Yard only.</summary>
     internal static class AmbientAudioDefaults
     {
         internal static void Values(string mapKey, out float gainDb, out float offset, out float range)
@@ -53,6 +72,8 @@ namespace ArenaMapPort.Client
                 case "arena_iceberg": gainDb = 3f; offset = 0f; range = 2f; return; // provisional, PLAN-ICEBERG item 12 (see the class comment)
                 case "arena_autoservice": gainDb = 3f; offset = .2f; range = 3f; return; // start value, PLAN-AUTOSERVICE item 4 (see the class comment)
                 case "arena_yard": gainDb = 5f; offset = .1f; range = 3f; return; // the author's values by ear, 2026-11-21 (PLAN-YARD item 24, see the class comment); the start value was 3 / 0.1 / 2
+                case "arena_prison": gainDb = 3f; offset = .1f; range = 2f; return; // start value computed from the authored volumes, not heard (release 1.0.0 Phase A, see the class comment)
+                case "arena_railwaystation": gainDb = 3f; offset = .2f; range = 2.5f; return; // start value computed from the authored volumes, not heard (release 1.0.0 Phase A, see the class comment)
                 default: throw new ArgumentException("No accepted ambience mix for " + mapKey, nameof(mapKey));
             }
         }
@@ -71,6 +92,8 @@ namespace ArenaMapPort.Client
                 case "arena_iceberg": gainDb = 3f; offset = 0f; range = 2f; return; // likewise: no earlier default
                 case "arena_autoservice": gainDb = 3f; offset = .2f; range = 3f; return; // likewise: no earlier default
                 case "arena_yard": gainDb = 3f; offset = .1f; range = 2f; return; // revision 3 only: Yard's start mix is the first default; the revision-4 step names it too (YardStartGainDb/Offset/Range)
+                case "arena_prison": gainDb = 3f; offset = .1f; range = 2f; return; // likewise: no earlier default
+                case "arena_railwaystation": gainDb = 3f; offset = .2f; range = 2.5f; return; // likewise: no earlier default
                 default: throw new ArgumentException("No ambience mix history for " + mapKey, nameof(mapKey));
             }
         }
@@ -88,6 +111,8 @@ namespace ArenaMapPort.Client
                 case "arena_bowl":
                 case "arena_iceberg":
                 case "arena_autoservice":
+                case "arena_prison":
+                case "arena_railwaystation":
                 case "arena_yard": return false; // new keys: first appear with the provisional mix (PLAN-BOWL item 9, PLAN-ICEBERG item 12, PLAN-AUTOSERVICE item 4)
                 default: throw new ArgumentException("No ambience mix history for " + mapKey, nameof(mapKey));
             }

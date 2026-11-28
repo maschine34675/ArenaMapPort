@@ -203,6 +203,10 @@ PACKAGES = {
     "autoservice-native-v2": (320, {"PackedRaG/BC7": 7, "PackedRaG/DXT5": 312, "RgbNormal/DXT1": 1}),
     "yard-native-v2": (478, {"ClothNormalsMask/DXT1": 1, "ImpostorNormalDepth/DXT5": 1, "PackedRaG/BC7": 4,
                              "PackedRaG/DXT5": 470, "RgbNormal/DXT1": 2}),
+    # Prison (release 1.0.0 Phase A, 2026-11-28): Cobblestone_corner_N is the one reviewed RGB24 texture, kept uncompressed (RgbNormal/RGBA32)
+    "prison-native-v2": (302, {"PackedRaG/BC7": 4, "PackedRaG/DXT5": 297, "RgbNormal/RGBA32": 1}),
+    # Railway Station (release 1.0.0 Phase A, 2026-11-28): no rejected texture, no policy row needed
+    "railwaystation-native-v2": (240, {"PackedRaG/BC7": 15, "PackedRaG/DXT5": 224, "RgbNormal/DXT1": 1}),
 }
 
 

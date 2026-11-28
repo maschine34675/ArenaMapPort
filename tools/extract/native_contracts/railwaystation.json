@@ -1,0 +1,79 @@
+{
+ "schema_version": 1,
+ "map_key": "arena_railwaystation",
+ "notes": [
+  "Pins of the first native extraction of Railway Station (Arena_Train family) on Arena 0.6.2.0.48473 (2026-11-28, package railwaystation-native-v1, release 1.0.0 Phase A) and, for every count below, an INDEPENDENT census of Arena's own level files (work/tmp/railwaystation-phase-a/scripts/feature_census_independent.py: MonoBehaviours counted by MonoScript class name with UnityPy only, none of the extractor's augmenters): BallisticCollider per scene {'161': 2467, '158': 715, '159': 60, '156': 91, '155': 0, '192': 0} = 3333 raw, minus the eight reviewed physics-less owners that the package leaves out (all in level161) = 3325 pinned; StaticDeferredDecal 342 (2 + 66 + 27 + 247), CullingLightObject 245 (240 in the Light scene + 4 in TeamFight_DesignStuff + 1 in TeamFight), VolumetricLight 2 (TeamFight_DesignStuff), LightFlicker 0, NavMeshModifier 73 (20 in level159 + 53 in level161) + NavMeshModifierVolume 6 (all in level158), SmallPhysicsObject 0, rain cover 1 IndoorTrigger (read from the Scripts scene level157, the plan's scripts role) / 0 DryPlane / weather obstacle False. No census is derived from the package's own counts.",
+  "implicit_scene_identity stays false: generic packages always record source.map_key.",
+  "Reviewed ballistic rules (extract_ballistics.py, pinned by scene name and hierarchy path, never by id): 18 owners whose preset disagrees with the payload material (10 MetalThin over Glass 'Train_ceiling_light_01_BALLISTIC_glass', 5 WoodThin over Concrete 'Train_cabinet_BALLISTIC_concrete', 2 WoodThick over Plastic 'wine_store_table_0N_BALLISTIC_plastic', 1 MetalThick over WoodThick 'Stand_Table_Modern_01_BALLISTIC_woodthick'; imported as authored, only on those owners: REVIEWED_OWNER_PAIRS, not the global pair list); eight physics-less owners ('Pipe_fixed_LOD0' under UNDERGROUND_CROSSING_OO, render-only meshes with an inert BallisticCollider, left out of the package: REVIEWED_PHYSICS_LESS_OWNERS, mirrored independently by validate_native_features). tools/tests/test_railwaystation_ballistics.py pins both.",
+  "Audio (package v2, release 1.0.0 Phase A, 2026-11-28): Sound scene level266 (Arena_Train_Sound_new, plan role 'sound'), schema 2, 43 players of ONE kind (AmbientSoundPlayer: no season, loop or season-loop class), 1 AmbientSoundPlayerGroup (CommonAmbientInGroup on CommonAmbInEffects, 43 members; there is no exterior group, so the AmbientOut bus is never used), 16 banks, 87 clips. group_coverage 'all_players' (Autoservice's choice for a map without inactive players; 'active_players' coincides). The independent census (work/tmp/railwaystation-phase-a/scripts/audio_census_independent.py, UnityPy typetrees only) counts 43 AmbientSoundPlayer MonoBehaviours, 1 AmbientSoundPlayerGroup, all 43 active in the hierarchy and enabled, 53 AudioSources of which none has Loop set; the mixer, bank and clip pins come from the exporter's strict reader and are re-checked by validate_native_features' own source decoder. This is the first map that needs no reviewed state: no inactive, disabled or loop player, no minDistance 0 (every one of the 43 authors a minDistance above 0), no forced mixer, no dropped component, no silent clip. tools/tests/test_railwaystation_audio.py pins the block and proves that adding any of those pins fails the export."
+ ],
+ "scenes": {
+  "161": "Arena_Train",
+  "155": "Arena_Train_DesignStuff",
+  "192": "Arena_Train_Grass",
+  "158": "Arena_Train_TeamFight",
+  "159": "Arena_Train_TeamFight_DesignStuff",
+  "156": "Arena_Train_Light_TeamFight"
+ },
+ "ballistics": {
+  "161": 2459,
+  "155": 0,
+  "192": 0,
+  "158": 715,
+  "159": 60,
+  "156": 91
+ },
+ "require_unsliced": true,
+ "implicit_scene_identity": false,
+ "features": {
+  "static_decals": 342,
+  "light_culling": {
+   "culling_light_object_count": 245,
+   "volumetric_light_count": 2,
+   "light_flicker_count": 0
+  },
+  "raincover": {
+   "indoor_trigger_count": 1,
+   "dry_plane_count": 0,
+   "weather_obstacle": false
+  },
+  "navmesh_modifiers": {
+   "modifiers": 73,
+   "volumes": 6
+  },
+  "small_physics_objects": 0
+ },
+ "audio": {
+  "feature": "ambient_audio",
+  "schema": 2,
+  "scene": "level266",
+  "root": "ArenaMapPort_RailwayStationNativeAudio",
+  "players": {
+   "AmbientSoundPlayer": 43
+  },
+  "support": {
+   "AmbientSoundPlayerGroup": 1
+  },
+  "banks": 16,
+  "clips": 87,
+  "group_coverage": "all_players",
+  "states": {
+   "grouped_players": 43,
+   "disabled_players": [],
+   "inactive_players": {},
+   "groups": {
+    "CommonAmbientInGroup": {
+     "mixer": "CommonAmbInEffects",
+     "players": 43
+    }
+   },
+   "group_mixers": [
+    "CommonAmbInEffects"
+   ],
+   "loops": {},
+   "loop_players": [],
+   "zero_min_distance_players": {},
+   "silent_clips": {}
+  }
+ }
+}

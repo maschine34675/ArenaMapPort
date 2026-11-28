@@ -192,7 +192,7 @@ class EquatorAudioTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(audio.UnityPy,'load') as load:
             output=Path(directory)/'package'
             with self.assertRaisesRegex(ValueError,'unsupported native audio map'):
-                audio.export(Path(directory)/'source',output,'arena_prison')
+                audio.export(Path(directory)/'source',output,'arena_factory')
             self.assertFalse(output.exists()); load.assert_not_called()
 
     def test_map_whose_contract_declares_no_audio_is_rejected_the_same_way(self):

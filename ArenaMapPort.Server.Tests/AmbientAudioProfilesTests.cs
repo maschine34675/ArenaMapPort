@@ -63,7 +63,9 @@ public sealed class AmbientAudioProfilesTests
         // A profile written ahead of its map's promotion must not be reachable through the released table (the driver binds config keys for
         // every entry of All and would find the map through TryGet). Autoservice's item 12 emptied Staged; Yard's profile waited there from
         // PLAN-YARD item 6 and left with its promotion (item 15), which emptied Staged again: the seam stays for the next map.
-        Assert.Empty(AmbientAudioProfiles.Staged);
+        // Release 1.0.0 Phase A (2026-11-28): the staged table holds the profiles of the two maps that ship in 1.0.0 until their lock-step promotion;
+        // each writer's row is checked by its own test file (RailwayStationAmbientAudioTests, PrisonAmbientAudioTests), here only that nothing else waits.
+        Assert.All(AmbientAudioProfiles.Staged, staged => Assert.Contains(staged.MapKey, new[] { "arena_railwaystation", "arena_prison" }));
         Assert.True(AmbientAudioProfiles.TryGet("arena_autoservice", out _));
         Assert.True(AmbientAudioProfiles.TryGet("arena_yard", out _));
         foreach (var staged in AmbientAudioProfiles.Staged)

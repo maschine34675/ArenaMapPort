@@ -16,6 +16,8 @@ public class AmbientAudioDefaultsTests
     [InlineData("arena_iceberg", 3f, 0f, 2f)] // provisional (PLAN-ICEBERG item 12): NOT Bowl's offset .4 / range 3, which would lift the 20 lamp loops (0.25, 3 m) to about 0.75 and 9 m
     [InlineData("arena_autoservice", 3f, .2f, 3f)] // start value (PLAN-AUTOSERVICE item 4): Bowl's offset .4 would lift the nine 0.07 water_drops to about 0.50
     [InlineData("arena_yard", 5f, .1f, 3f)] // the author's values by ear (PLAN-YARD item 24, 2026-11-21); the start value was 3 / 0.1 / 2
+    [InlineData("arena_prison", 3f, .1f, 2f)] // start value computed from the authored volumes, not heard (release 1.0.0 Phase A; staged, Catalog-only until the promotion)
+    [InlineData("arena_railwaystation", 3f, .2f, 2.5f)] // start value computed from the authored volumes, not heard (release 1.0.0 Phase A; staged, Catalog-only until the promotion)
     public void AcceptedMixIsTheDefault(string map, float gain, float offset, float range)
     {
         AmbientAudioDefaults.Values(map, out float defaultGain, out float defaultOffset, out float defaultRange);
@@ -83,6 +85,9 @@ public class AmbientAudioDefaultsTests
     [InlineData("arena_yard", 5f, .1f, 3f)] // Yard's new default stays
     [InlineData("arena_yard", 0f, 0f, 1f)]
     [InlineData("arena_yard", -6f, .1f, 2f)]
+    [InlineData("arena_prison", 3f, .1f, 2f)] // Prison's previous default equals its default: nothing may move (release 1.0.0 Phase A)
+    [InlineData("arena_prison", 0f, 0f, 1f)]
+    [InlineData("arena_prison", -6f, .1f, 2f)]
     [InlineData("arena_equator", 2f, .4f, 2.5f)]
     [InlineData("arena_bay5", 5f, .4f, 4f)]
     [InlineData("arena_bay5", 4f, .4f, 3.5f)]

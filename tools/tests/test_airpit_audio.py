@@ -237,7 +237,7 @@ class AirPitAudioContractTests(unittest.TestCase):
              mock.patch.object(sys, "argv", argv + ["--map-key", "arena_airpit"]), mock.patch("builtins.print"):
             audio.main()
         self.assertEqual(export.call_args.args[2], "arena_airpit")
-        with mock.patch.object(sys, "argv", argv + ["--map-key", "arena_prison"]), \
+        with mock.patch.object(sys, "argv", argv + ["--map-key", "arena_factory"]), \
              mock.patch.object(sys, "stderr"), self.assertRaises(SystemExit) as stopped:
             audio.main()
         self.assertEqual(stopped.exception.code, 2)

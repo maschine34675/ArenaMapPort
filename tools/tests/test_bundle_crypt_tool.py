@@ -1008,13 +1008,19 @@ class KeySourcesTests(unittest.TestCase):
               # Autoservice (PLAN-AUTOSERVICE item 5, 2026-11-08): measured on 0.6.2.0.48473, the three streams are byte-size-identical on 0.6.1
               "arena_autoservice": (3, 464_942_688),
               # Yard (PLAN-YARD item 7, 2026-11-20): measured on 0.6.2.0.48473 (sharedassets72 + 74 + 310, no .resource), sizes only
-              "arena_yard": (3, 639_778_432)}
+              "arena_yard": (3, 639_778_432),
+              # Prison (release 1.0.0 Phase A, 2026-11-28): measured on 0.6.2.0.48473 (sharedassets98 + 100 + 102 + 103, no .resource), sizes only
+              "arena_prison": (4, 682_664_032),
+              # Railway Station (release 1.0.0 Phase A, 2026-11-28): measured on 0.6.2.0.48473 (sharedassets156 + 158 + 159 + 161, no .resource), sizes only
+              "arena_railwaystation": (4, 345_816_576)}
     # maps with a row but not yet in the released set (their package or their promotion is pending); a map leaves this set when it joins RELEASE_MAP_KEYS
     # (Autoservice left it at its promotion, PLAN-AUTOSERVICE item 12, 2026-11-11; the set is empty and stays as the place for the next map's row)
     # Yard (PLAN-YARD item 7) left it at its promotion (item 15, 2026-11-21): the key-source row stays, no content key exists until item 17
-    PENDING_MAPS: tuple = ()
+    # Railway Station (release 1.0.0 Phase A) is pending until its lock-step promotion: the row exists, the map is Catalog-only; it leaves this tuple then
+    # Prison (release 1.0.0 Phase A) is pending until the same lock-step promotion
+    PENDING_MAPS: tuple = ("arena_prison", "arena_railwaystation")
     # maps whose accepted package carries more scenes than the key lists (the script, sound, ai and culling roles of the plan): the key scenes must be in it
-    ROLE_SCENE_MAPS = ("arena_autoservice", "arena_yard")
+    ROLE_SCENE_MAPS = ("arena_autoservice", "arena_yard", "arena_prison", "arena_railwaystation")
 
     @classmethod
     def setUpClass(cls):
@@ -1062,7 +1068,7 @@ class KeySourcesTests(unittest.TestCase):
 
     def test_airpit_bowl_and_iceberg_match_their_extraction_plans(self):
         for key, plan_name in (("arena_airpit", "airpit"), ("arena_bowl", "bowl"), ("arena_iceberg", "iceberg"),
-                              ("arena_autoservice", "autoservice"), ("arena_yard", "yard")):
+                              ("arena_autoservice", "autoservice"), ("arena_yard", "yard"), ("arena_prison", "prison"), ("arena_railwaystation", "railwaystation")):
             plan = json.loads((REPO / "tools/extract/plans" / f"{plan_name}.json").read_text(encoding="utf-8"))
             planned = {e["index"]: e["name"] for e in plan["scenes"] + plan["anchor_scenes"]}
             with self.subTest(key=key):
@@ -1074,7 +1080,11 @@ class KeySourcesTests(unittest.TestCase):
                     # the accepted package of Phase A (v2 adds the ambient-audio export); a missing manifest is skipped like every other map's
                     "arena_autoservice": "autoservice-native-v2",
                     # no accepted package yet (PLAN-YARD items 5 and 6: v1, then v2 with the audio export); a missing manifest is skipped
-                    "arena_yard": "yard-native-v2"}
+                    "arena_yard": "yard-native-v2",
+                    # the accepted package of Phase A (v2 adds the ambient-audio export; v1 is superseded); a missing manifest is skipped
+                    "arena_prison": "prison-native-v2",
+                    # the accepted package of Phase A (v2 adds the ambient-audio export; v1 is superseded); a missing manifest is skipped
+                    "arena_railwaystation": "railwaystation-native-v2"}
         checked = 0
         for key, package in packages.items():
             path = REPO / "work/extract" / package / "manifest.json"

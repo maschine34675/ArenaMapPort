@@ -174,6 +174,31 @@ $low = New-RgbPixels 1000 1
 if ($low.BelowHalfBlue -ne 1 -or $low.MinB -ne 107 -or $low.Count -ne 1000) { throw 'Blue statistics are wrong.' }
 $script:checks++
 
+# Prison (2026-11-28): Cobblestone_corner_N, an uncompressed RGB24 sRGB RGB normal with alpha 255 on the SMap packed reader (_BumpMap, no
+# DXT1_NM keyword). One reviewed row: RgbNormal / RGBA32 / sRGB, scoped by reader, source format and pixel bounds; nothing else takes it.
+$smap = New-Usage 'p0/Reflective/Bumped Specular SMap' '_BumpMap'
+$cobble = New-Pixels @(127,128,246,255, 0,255,128,255, 255,0,200,255)
+Assert-Plan (Classify 'RGB24' 'sRGB' $cobble $smap 'Tex2D' 3 1) 'RgbNormal' 'RGBA32' $true
+# the same on the SMap shader's _SpecMap co-usage only changes nothing (a co-usage is not a normal slot)
+$smapCo = New-Usage 'p0/Reflective/Bumped Specular SMap' '_BumpMap'
+$smapCo.Add('p0/Reflective/Bumped Specular SMap', '_SpecMap', $false)
+Assert-Plan (Classify 'RGB24' 'sRGB' $cobble $smapCo 'Tex2D' 3 1) 'RgbNormal' 'RGBA32' $true
+# refused: another shader or slot, the DXT1_NM keyword, another source format or colour space, an alpha below 255, a leaning blue
+Assert-Rejected { Classify 'RGB24' 'sRGB' $cobble (New-Usage 'p0/Reflective/Bumped Specular' '_BumpMap') 'Tex2D' 3 1 }
+Assert-Rejected { Classify 'RGB24' 'sRGB' $cobble (New-Usage 'p0/Reflective/Bumped Specular SMap' '_BumpMap0') 'Tex2D' 3 1 }
+Assert-Rejected { Classify 'RGB24' 'sRGB' $cobble (New-Usage 'p0/Reflective/Bumped Specular SMap' '_BumpMap' $true) 'Tex2D' 3 1 }
+$smapMixed = New-Usage 'p0/Reflective/Bumped Specular SMap' '_BumpMap'
+$smapMixed.Add('p0/Reflective/Bumped Specular', '_BumpMap', $false)
+Assert-Rejected { Classify 'RGB24' 'sRGB' $cobble $smapMixed 'Tex2D' 3 1 }
+Assert-Rejected { Classify 'RGB24' 'Linear' $cobble $smap 'Tex2D' 3 1 }
+Assert-Rejected { Classify 'Format24' 'sRGB' $cobble $smap 'Tex2D' 3 1 }
+Assert-Rejected { Classify 'DXT1' 'sRGB' $cobble $smap 'Tex2D' 3 1 }
+Assert-Rejected { Classify 'RGB24' 'sRGB' (New-Pixels @(127,128,246,255, 0,255,128,254, 255,0,200,255)) $smap 'Tex2D' 3 1 }
+Assert-Rejected { Classify 'RGB24' 'sRGB' (New-Pixels @(127,128,246,255, 0,255,127,255, 255,0,200,255)) $smap 'Tex2D' 3 1 }
+Assert-Rejected { Classify 'RGB24' 'sRGB' $cobble $smap 'Cube' 3 1 }
+# the packed route stays what it was on the same reader: an RGB24 texture is never packed
+Assert-Rejected { Classify 'RGB24' 'Linear' $box $smap }
+
 # All currently used concrete normal properties qualify independently of texture names.
 foreach ($slot in @('_BumpMap','_BumpMap0','_BumpMap1','_BumpMap2','_NormalMap1','_NormalMap2')) {
     Assert-Plan (Classify 'DXT5' 'Linear' $box (New-Usage 'verified source shader' $slot)) 'PackedRaG' 'DXT5' $false
@@ -186,5 +211,7 @@ $script:checks++
 # Regression tripwire for the exact destructive import path, not a mathematical mirror.
 $driver = [IO.File]::ReadAllText((Join-Path $repoRoot 'UnityProject/Assets/ArenaMapPort/Editor/Import/TextureImportDriver.cs'))
 if ($driver.Contains('TextureImporterType.NormalMap')) { throw 'Already-encoded source entered Unity normal-map repacking again.' }
+$script:checks++
+if (!$driver.Contains('case "RGBA32": format = TextureFormat.RGBA32; break;') -or !$driver.Contains('if (format == TextureFormat.RGBA32)')) { throw 'The uncompressed RGBA32 plan lost its driver branch.' }
 $script:checks++
 Write-Output "NORMAL_TEXTURE_IMPORT_POLICY_PASSED: $script:checks checks (production C# policy, original-alpha failure control, keyword routes and source preservation)."

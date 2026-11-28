@@ -65,6 +65,48 @@ REVIEWED_PHYSICS_LESS_OWNERS = frozenset({
     ("Arena_Yard_TeamFight", "SBG_Arena_Yard_TeamFight/OO/Props_Flat/Home_theater (2)/Video_player/video_player_LOD0"),
     ("Arena_Yard_TeamFight", "SBG_Arena_Yard_TeamFight/OO/Props_Flat/Home_theater (3)/Video_player/video_player_LOD0")})
 
+# Railway Station (Arena_Train family), 2026-11-28 (Arena 0.6.2.0.48473), two reviewed rules, again pinned by SCENE NAME and HIERARCHY PATH of the
+# owner and never globally (the reviewed 18 + 8 rows of docs/progress/railwaystation-release.md, Phase A item 3).
+#
+# (1) Eighteen BallisticCollider owners carry a preset that disagrees with the payload material (every one: layer 12, enabled MeshCollider,
+# hit role 0/0, surface sound 0). In each case the owner NAME carries the Arena naming convention '<prop>_BALLISTIC_<material>' and agrees with
+# the PAYLOAD material, not with the preset: the convention's suffix equals the payload material for 2,637 of the 2,676 suffixed components of
+# the six scenes (the 39 others are misspellings and synonyms such as 'carboard', 'wood', 'wood_thin' and a few real name/material mismatches whose preset equals the material, so they never fail; none of them is one of these 18), so the
+# preset is the odd field (inferred: an authors' slip like Yard's cradle panels, Bowl's fence and Autoservice's wheels; no source says why). Every
+# instance of each prop carries the same pair (the slip sits in the prefab), so there is no healthy sibling to compare with. They import as authored
+# (EFT keeps TypeOfMaterial and Preset as two fields); the four pairs are deliberately NOT in REVIEWED_PRESET_MATERIAL_PAIRS:
+#   MetalThin over Glass  x10  Train_ceiling_light_01_BALLISTIC_glass, four under SOO/Enterance (no suffix, (1), (2), (3)) and six under OO/Enterance ((7)..(12))
+#   WoodThin over Concrete x5  Train_cabinet_BALLISTIC_concrete under SOO/Enterance (no suffix, (1)..(4))
+#   WoodThick over Plastic x2  wine_store_table_01_BALLISTIC_plastic and wine_store_table_02_BALLISTIC_plastic (Arena_Train_TeamFight)
+#   MetalThick over WoodThick x1  Stand_Table_Modern_01_BALLISTIC_woodthick (Arena_Train_TeamFight)
+_TRAIN_MAIN = "SBG_Arena_Train_Main/"
+_TRAIN_FIGHT = "SBG_Arena_Train_TeamFight/"
+REVIEWED_OWNER_PAIRS.update({
+    ("Arena_Train", _TRAIN_MAIN + folder + "/Enterance/Train_ceiling_light_01" + number + "/Train_ceiling_light_01_BALLISTIC_glass"):
+        frozenset({("MetalThin", "Glass")})
+    for folder, numbers in (("SOO", ("", " (1)", " (2)", " (3)")), ("OO", tuple(f" ({n})" for n in range(7, 13))))
+    for number in numbers})
+REVIEWED_OWNER_PAIRS.update({
+    ("Arena_Train", _TRAIN_MAIN + "SOO/Enterance/Train_cabinet" + number + "/Train_cabinet_BALLISTIC_concrete"):
+        frozenset({("WoodThin", "Concrete")})
+    for number in ("", " (1)", " (2)", " (3)", " (4)")})
+REVIEWED_OWNER_PAIRS.update({
+    ("Arena_Train_TeamFight", _TRAIN_FIGHT + "OO/WAITING_LOUNGE_OO/wine_store_table_01/wine_store_table_01_BALLISTIC_plastic"):
+        frozenset({("WoodThick", "Plastic")}),
+    ("Arena_Train_TeamFight", _TRAIN_FIGHT + "SOO/wine_store_table_02 Group/wine_store_table_02/wine_store_table_02_BALLISTIC_plastic"):
+        frozenset({("WoodThick", "Plastic")}),
+    ("Arena_Train_TeamFight", _TRAIN_FIGHT + "SOO/mall_StorageCamera_2 (2) Group/Stand_Table_Modern_01/Stand_Table_Modern_01_BALLISTIC_woodthick"):
+        frozenset({("MetalThick", "WoodThick")})})
+
+# (2) Eight BallisticCollider owners have no physical collider at all: the render-only LOD0 child meshes 'Pipe_fixed_LOD0' (MeshFilter +
+# MeshRenderer, layer 12, active; preset and material both MetalThin) of the eight 'Pipe_fixed' props ('Pipe_fixed', (1) to (4), (6) to (8); there
+# is no (5)) under SBG_Arena_Train_Main/OO/UNDERGROUND_CROSSING_OO/PROPS/SET_DRESS in Arena_Train (level161). The same reasoning as Yard's
+# Pipe_broken_LOD0: the component only labels the hits of a collider on its own object, so it does nothing there; the owners are left out of the
+# package on purpose and tools/validate/validate_native_features.py pins the same eight paths independently. Any other physics-less owner fails closed.
+REVIEWED_PHYSICS_LESS_OWNERS = REVIEWED_PHYSICS_LESS_OWNERS | frozenset(
+    ("Arena_Train", _TRAIN_MAIN + "OO/UNDERGROUND_CROSSING_OO/PROPS/SET_DRESS/Pipe_fixed" + number + "/Pipe_fixed_LOD0")
+    for number in ("", " (1)", " (2)", " (3)", " (4)", " (6)", " (7)", " (8)"))
+
 
 def owner_path(by_id, owner_id):
     """Slash-joined hierarchy path of a scene-JSON object (names from the root down), or None when it is unknown."""

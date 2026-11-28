@@ -150,18 +150,18 @@ def partial_block() -> dict:
 class ContractFilesTests(unittest.TestCase):
     def test_repository_contracts_load_and_validator_uses_them(self):
         contracts = L.load_contracts()
-        self.assertEqual(set(contracts), {'arena_equator', 'arena_bay5', 'arena_airpit', 'arena_bowl', 'arena_iceberg', 'arena_autoservice', 'arena_yard'})
+        self.assertEqual(set(contracts), {'arena_equator', 'arena_bay5', 'arena_airpit', 'arena_bowl', 'arena_iceberg', 'arena_autoservice', 'arena_yard', 'arena_prison', 'arena_railwaystation'})
         self.assertEqual(set(v.MAPS), set(contracts))
         for key, contract in contracts.items():
             self.assertEqual(contract['key'], key)
             self.assertEqual(v.MAPS[key], contract)
         files = sorted(p.stem for p in L.CONTRACT_DIR.glob('*.json'))
-        self.assertEqual(files, ['airpit', 'autoservice', 'bay5', 'bowl', 'equator', 'iceberg', 'yard'])
+        self.assertEqual(files, ['airpit', 'autoservice', 'bay5', 'bowl', 'equator', 'iceberg', 'prison', 'railwaystation', 'yard'])
 
     def test_load_contract_by_key_fails_for_unknown_map(self):
         self.assertEqual(L.load_contract('arena_airpit')['key'], 'arena_airpit')
         with self.assertRaisesRegex(L.NativeContractError, 'no native contract for map'):
-            L.load_contract('arena_prison')
+            L.load_contract('arena_factory')   # a Catalog map that stays out of the nine (Prison and Railway Station have contracts since 1.0.0 Phase A)
 
     def test_error_class_is_both_a_hard_extract_error_and_a_value_error(self):
         self.assertTrue(issubclass(L.NativeContractError, HardExtractError))
@@ -1103,7 +1103,7 @@ class BallisticsOnlyContractBranchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'declares no native audio'):
             v.validate_audio_bundle([], 'unused', data)
         with self.assertRaisesRegex(ValueError, 'unsupported built audio map identity'):
-            v.validate_audio_bundle([], 'unused', dict(data, mapKey='arena_prison'))
+            v.validate_audio_bundle([], 'unused', dict(data, mapKey='arena_factory'))
 
     def test_bundle_must_not_carry_native_audio_the_contract_does_not_declare(self):
         v.reject_undeclared_audio([mono('BallisticCollider'), SimpleNamespace(type=SimpleNamespace(name='AudioSource'))])
@@ -1548,8 +1548,220 @@ class YardContractTests(unittest.TestCase):
         import extract_ballistics
         self.assertEqual(extract_ballistics.REVIEWED_PRESET_MATERIAL_PAIRS,
                          frozenset({('Chainfence', 'MetalThin'), ('Gravel', 'Concrete'), ('Pebbles', 'Rubber')}))
-        self.assertEqual(len(extract_ballistics.REVIEWED_OWNER_PAIRS), 4)
-        self.assertEqual(len(extract_ballistics.REVIEWED_PHYSICS_LESS_OWNERS), 3)
+        self.assertEqual(len([k for k in extract_ballistics.REVIEWED_OWNER_PAIRS if k[0].startswith('Arena_Yard')]), 4)  # Yard's rows only
+        self.assertEqual(len([k for k in extract_ballistics.REVIEWED_PHYSICS_LESS_OWNERS if k[0].startswith('Arena_Yard')]), 3)
+
+
+class RailwayStationContractTests(unittest.TestCase):
+    """Release 1.0.0 Phase A: the pins of the first native extraction of Railway Station (Arena_Train family, Arena 0.6.2.0.48473, 2026-11-28).
+    Every count was first taken from an independent census of Arena's level files (work/tmp/railwaystation-phase-a/scripts/feature_census_independent.py),
+    then compared with the package; the real-package tests skip when work/extract/railwaystation-native-v1/v2 are absent."""
+    SCENES = ('Arena_Train', 'Arena_Train_DesignStuff', 'Arena_Train_Grass', 'Arena_Train_TeamFight',
+              'Arena_Train_TeamFight_DesignStuff', 'Arena_Train_Light_TeamFight')
+
+    def test_contract_pins_the_extraction_of_package_v1(self):
+        contract = v.MAPS['arena_railwaystation']
+        self.assertEqual(contract['scenes'], {161: 'Arena_Train', 155: 'Arena_Train_DesignStuff', 192: 'Arena_Train_Grass',
+                                              158: 'Arena_Train_TeamFight', 159: 'Arena_Train_TeamFight_DesignStuff',
+                                              156: 'Arena_Train_Light_TeamFight'})
+        self.assertEqual(contract['ballistics'], {161: 2459, 155: 0, 192: 0, 158: 715, 159: 60, 156: 91})
+        # the independent census counts 3,333 BallisticCollider MonoBehaviours (2,467 + 715 + 60 + 91); eight reviewed physics-less owners stay out
+        self.assertEqual(sum(contract['ballistics'].values()), 3333 - 8)
+        self.assertEqual(contract['features'], {
+            'static_decals': 342,
+            'light_culling': {'culling_light_object_count': 245, 'volumetric_light_count': 2, 'light_flicker_count': 0},
+            'raincover': {'indoor_trigger_count': 1, 'dry_plane_count': 0, 'weather_obstacle': False},
+            'navmesh_modifiers': {'modifiers': 73, 'volumes': 6},
+            'small_physics_objects': 0})
+        self.assertTrue(contract['require_unsliced'])
+        self.assertFalse(contract['implicit_scene_identity'])
+        self.assertEqual(contract['partial_scenes'], {})
+        audio = contract['audio']  # package v1 carried none; package v2 added the Sound scene census
+        self.assertEqual((audio['feature'], audio['schema'], audio['scene'], audio['root'], audio['group_coverage']),
+                         ('ambient_audio', 2, 'level266', 'ArenaMapPort_RailwayStationNativeAudio', 'all_players'))
+        self.assertEqual(audio['players'], {'AmbientSoundPlayer': 43})
+        self.assertEqual((audio['support'], audio['banks'], audio['clips']), ({'AmbientSoundPlayerGroup': 1}, 16, 87))
+        states = audio['states']
+        # the first map that needs no reviewed audio state at all
+        self.assertEqual((len(states['inactive_players']), len(states['zero_min_distance_players']), len(states['silent_clips']),
+                          len(states['dropped_players']), len(states['dropped_support']), len(states['forced_mixer_players']),
+                          len(states['loops']), len(states['loop_players']), len(states['disabled_players']), states['grouped_players']),
+                         (0, 0, 0, 0, 0, 0, 0, 0, 0, 43))
+        self.assertEqual(states['groups'], {'CommonAmbientInGroup': {'mixer': 'CommonAmbInEffects', 'players': 43}})
+        self.assertEqual(states['group_mixers'], ['CommonAmbInEffects'])
+
+    def test_package_v2_adds_only_the_ambient_audio(self):
+        v1, v2 = package_dir('railwaystation-native-v1'), package_dir('railwaystation-native-v2')
+        if v1 is None or v2 is None:
+            self.skipTest('work/extract/railwaystation-native-v1/v2 not present')
+        manifest = v.read_json(v2 / 'manifest.json')
+        self.assertEqual(v.map_contract(manifest)[0], 'arena_railwaystation')
+        self.assertEqual(manifest['native_features']['required'], ['ballistics', 'ambient_audio'])
+        self.assertEqual((manifest['native_audio']['players'], manifest['native_audio']['banks'], manifest['native_audio']['clips']), (43, 16, 87))
+        old = v.read_json(v1 / 'manifest.json')
+        self.assertEqual((len(manifest['meshes']), len(manifest['materials']), len(manifest['textures']), len(manifest['warnings'])),
+                         (len(old['meshes']), len(old['materials']), len(old['textures']), len(old['warnings'])))
+        for name in self.SCENES:
+            self.assertEqual((v1 / 'scenes' / (name + '.json')).read_bytes(), (v2 / 'scenes' / (name + '.json')).read_bytes(), name)
+
+    def test_package_v1_manifest_and_shader_census(self):
+        package = package_dir('railwaystation-native-v1')
+        if package is None:
+            self.skipTest('work/extract/railwaystation-native-v1 not present')
+        manifest = v.read_json(package / 'manifest.json')
+        self.assertEqual(v.map_contract(manifest)[0], 'arena_railwaystation')
+        self.assertEqual((len(manifest['meshes']), len(manifest['materials']), len(manifest['textures']),
+                          len(manifest['warnings']), len(manifest['errors'])), (3025, 417, 741, 196, 0))
+        self.assertEqual(manifest['native_features']['required'], ['ballistics'])
+        self.assertNotIn('native_audio', manifest)
+        shaders = Counter(v.read_json(path)['shader'] for path in (package / 'materials').glob('*.json'))
+        # 29 distinct shader names over 417 materials, 47 of them native decal materials (the plain package has 370 materials); no name is new
+        # to the seven accepted packages (checked 2026-11-28 against equator-v5, bay5-v5, airpit-v10, bowl-v2, iceberg-v2, autoservice-v2, yard-v2)
+        self.assertEqual((len(shaders), sum(shaders.values())), (29, 417))
+        self.assertEqual(shaders['Decal/DeferredDecalDiffuseNormalsDynamicEditor'], 47)
+        self.assertEqual(shaders['p0/Reflective/Bumped Specular SMap'], 168)
+
+    def test_package_v1_native_census_per_scene(self):
+        package = package_dir('railwaystation-native-v1')
+        if package is None:
+            self.skipTest('work/extract/railwaystation-native-v1 not present')
+        census = {}
+        for name in self.SCENES:
+            scene = v.read_json(package / 'scenes' / (name + '.json'))
+            census[name] = Counter(c['type'] for o in scene['objects'] for c in o['components'])
+        total = sum(census.values(), Counter())
+        self.assertEqual({k: total[k] for k in ('BallisticCollider', 'StaticDeferredDecal', 'NavMeshModifier', 'NavMeshModifierVolume',
+                                                'CullingLightObject', 'VolumetricLight', 'LightFlicker', 'SmallPhysicsObject', 'Rigidbody')},
+                         {'BallisticCollider': 3325, 'StaticDeferredDecal': 342, 'NavMeshModifier': 73, 'NavMeshModifierVolume': 6,
+                          'CullingLightObject': 245, 'VolumetricLight': 2, 'LightFlicker': 0, 'SmallPhysicsObject': 0, 'Rigidbody': 0})
+        self.assertEqual({n: c['BallisticCollider'] for n, c in census.items()},
+                         {'Arena_Train': 2459, 'Arena_Train_DesignStuff': 0, 'Arena_Train_Grass': 0, 'Arena_Train_TeamFight': 715,
+                          'Arena_Train_TeamFight_DesignStuff': 60, 'Arena_Train_Light_TeamFight': 91})
+        # no terrain, no skinned mesh, no partial scene (the survey's census of the plain package)
+        self.assertEqual(total['TerrainCollider'] + total['SkinnedMeshRenderer'], 0)
+
+    def test_plan_names_its_four_scene_roles(self):
+        # scripts 157, sound 266, ai 154, culling 202; the family has no Winter variant and no further Scripts scene
+        sys.path.insert(0, str(REPO / 'tools' / 'extract'))
+        import source_plan
+        plan = source_plan.load_plan(REPO / 'tools' / 'extract' / 'plans' / 'railwaystation.json')
+        self.assertEqual({role: (source_plan.scene_for_role(plan, role)['index'], source_plan.scene_for_role(plan, role)['name'])
+                          for role in ('scripts', 'sound', 'ai', 'culling')},
+                         {'scripts': (157, 'Arena_Train_Scripts'), 'sound': (266, 'Arena_Train_Sound_new'),
+                          'ai': (154, 'Arena_Train_AI'), 'culling': (202, 'Arena_Train_TeamFight_Culling')})
+        self.assertEqual(len([r for r in plan['excluded_scenes'] if 'role' in r]), 4)
+
+    def test_the_reviewed_ballistic_rules_are_scoped_and_not_global(self):
+        sys.path.insert(0, str(REPO / 'tools' / 'extract'))
+        import extract_ballistics
+        self.assertEqual(extract_ballistics.REVIEWED_PRESET_MATERIAL_PAIRS,
+                         frozenset({('Chainfence', 'MetalThin'), ('Gravel', 'Concrete'), ('Pebbles', 'Rubber')}))
+        self.assertEqual(len([k for k in extract_ballistics.REVIEWED_OWNER_PAIRS if k[0] in ('Arena_Train', 'Arena_Train_TeamFight')]), 18)
+        self.assertEqual(len([k for k in extract_ballistics.REVIEWED_PHYSICS_LESS_OWNERS if k[0].startswith('Arena_Train')]), 8)
+
+
+class PrisonContractTests(unittest.TestCase):
+    """Release 1.0.0 Phase A: the pins of the first native extraction of Prison (Arena 0.6.2.0.48473, 2026-11-28). Every count equals an INDEPENDENT census of
+    Arena's level files (work/tmp/prison-phase-a/scripts/census.py: MonoBehaviours counted by their script class name, no extractor code)."""
+
+    SCENES = ('Arena_Prison', 'Arena_Prison_Grass', 'Arena_Prison_DesignStuff', 'Arena_Prison_TeamFight',
+              'Arena_Prison_TeamFight_DesignStuff', 'Arena_Prison_Light')
+
+    def test_contract_pins_the_extraction_of_the_package(self):
+        contract = v.MAPS['arena_prison']
+        self.assertEqual(contract['scenes'], {98: 'Arena_Prison', 226: 'Arena_Prison_Grass', 100: 'Arena_Prison_DesignStuff',
+                                              102: 'Arena_Prison_TeamFight', 103: 'Arena_Prison_TeamFight_DesignStuff',
+                                              101: 'Arena_Prison_Light'})
+        self.assertEqual(contract['ballistics'], {98: 3537, 226: 0, 100: 11, 102: 117, 103: 32, 101: 172})
+        self.assertEqual(sum(contract['ballistics'].values()), 3869)
+        self.assertEqual(contract['features'], {
+            'static_decals': 213,
+            'light_culling': {'culling_light_object_count': 606, 'volumetric_light_count': 4, 'light_flicker_count': 39},
+            'raincover': {'indoor_trigger_count': 45, 'dry_plane_count': 0, 'weather_obstacle': False},
+            'navmesh_modifiers': {'modifiers': 51, 'volumes': 0},
+            'small_physics_objects': 0})
+        audio = contract['audio']  # package v1 carried none; package v2 added the Sound scene census
+        self.assertEqual((audio['feature'], audio['schema'], audio['scene'], audio['root'], audio['group_coverage']),
+                         ('ambient_audio', 2, 'level205', 'ArenaMapPort_PrisonNativeAudio', 'active_players'))
+        self.assertEqual(audio['players'], {'AmbientSoundPlayer': 34, 'SeasonAmbientSoundPlayer': 17, 'LoopAmbientSoundPlayer': 1})
+        self.assertEqual((audio['support'], audio['banks'], audio['clips']),
+                         ({'AmbientSoundPlayerGroup': 3, 'BezierSpline': 1, 'AmbientSplineEmitterController': 1,
+                           'SoundAmbientZoneCalculator': 1, 'AmbientPlayerSplineMappedEmitter': 1}, 18, 129))
+        states = audio['states']
+        self.assertEqual((len(states['inactive_players']), len(states['zero_min_distance_players']), len(states['silent_clips']),
+                          len(states['dropped_players']), len(states['dropped_support']), len(states['forced_mixer_players']),
+                          states['grouped_players']), (2, 4, 0, 0, 0, 0, 50))
+        self.assertEqual(states['group_mixers'], ['CommonAmbOutEffects', 'CommonAmbOutBypass', 'CommonAmbInEffects'])
+        self.assertTrue(contract['require_unsliced'])
+        self.assertFalse(contract['implicit_scene_identity'])
+
+    def test_package_v2_adds_only_the_ambient_audio(self):
+        v1, v2 = package_dir('prison-native-v1'), package_dir('prison-native-v2')
+        if v1 is None or v2 is None:
+            self.skipTest('work/extract/prison-native-v1/v2 not present')
+        manifest = v.read_json(v2 / 'manifest.json')
+        self.assertEqual(v.map_contract(manifest)[0], 'arena_prison')
+        self.assertEqual(manifest['native_features']['required'], ['ballistics', 'ambient_audio'])
+        self.assertEqual((manifest['native_audio']['players'], manifest['native_audio']['banks'], manifest['native_audio']['clips']), (52, 18, 129))
+        old = v.read_json(v1 / 'manifest.json')
+        self.assertEqual((len(manifest['meshes']), len(manifest['materials']), len(manifest['textures']), len(manifest['warnings'])),
+                         (len(old['meshes']), len(old['materials']), len(old['textures']), len(old['warnings'])))
+        for name in self.SCENES:
+            self.assertEqual((v1 / 'scenes' / (name + '.json')).read_bytes(), (v2 / 'scenes' / (name + '.json')).read_bytes(), name)
+
+    def test_package_v1_manifest_and_shader_census(self):
+        package = package_dir('prison-native-v1')
+        if package is None:
+            self.skipTest('work/extract/prison-native-v1 not present')
+        manifest = v.read_json(package / 'manifest.json')
+        self.assertEqual(v.map_contract(manifest)[0], 'arena_prison')
+        self.assertEqual((len(manifest['meshes']), len(manifest['materials']), len(manifest['textures']),
+                          len(manifest['warnings']), len(manifest['errors'])), (3769, 368, 824, 38, 0))
+        self.assertEqual(manifest['native_features']['required'], ['ballistics'])
+        self.assertNotIn('native_audio', manifest)
+        shaders = Counter(v.read_json(path)['shader'] for path in (package / 'materials').glob('*.json'))
+        # 26 names over the 333 materials of the plain package plus the native decal shader (35 materials) = 27 names over 368
+        self.assertEqual((len(shaders), sum(shaders.values())), (27, 368))
+        self.assertEqual(shaders['Decal/DeferredDecalDiffuseNormalsDynamicEditor'], 35)
+        self.assertEqual(shaders['Hidden/Tree Billboard LOD'], 10)
+
+    def test_package_v1_native_census_per_scene(self):
+        package = package_dir('prison-native-v1')
+        if package is None:
+            self.skipTest('work/extract/prison-native-v1 not present')
+        census = {}
+        for name in self.SCENES:
+            scene = v.read_json(package / 'scenes' / (name + '.json'))
+            census[name] = Counter(c['type'] for o in scene['objects'] for c in o['components'])
+        total = sum(census.values(), Counter())
+        self.assertEqual({k: total[k] for k in ('BallisticCollider', 'StaticDeferredDecal', 'NavMeshModifier', 'NavMeshModifierVolume',
+                                                'CullingLightObject', 'VolumetricLight', 'LightFlicker', 'SmallPhysicsObject', 'Rigidbody')},
+                         {'BallisticCollider': 3869, 'StaticDeferredDecal': 213, 'NavMeshModifier': 51, 'NavMeshModifierVolume': 0,
+                          'CullingLightObject': 606, 'VolumetricLight': 4, 'LightFlicker': 39, 'SmallPhysicsObject': 0, 'Rigidbody': 0})
+        self.assertEqual({n: c['BallisticCollider'] for n, c in census.items()},
+                         {'Arena_Prison': 3537, 'Arena_Prison_Grass': 0, 'Arena_Prison_DesignStuff': 11, 'Arena_Prison_TeamFight': 117,
+                          'Arena_Prison_TeamFight_DesignStuff': 32, 'Arena_Prison_Light': 172})
+
+    def test_plan_names_its_four_scene_roles(self):
+        # scripts 97 (the SUMMER Scripts scene), sound 205, ai 99, culling 239; the winter Scripts scene 234 has no role.
+        sys.path.insert(0, str(REPO / 'tools' / 'extract'))
+        import source_plan
+        plan = source_plan.load_plan(REPO / 'tools' / 'extract' / 'plans' / 'prison.json')
+        self.assertEqual({role: (source_plan.scene_for_role(plan, role)['index'], source_plan.scene_for_role(plan, role)['name'])
+                          for role in ('scripts', 'sound', 'ai', 'culling')},
+                         {'scripts': (97, 'Arena_Prison_Scripts'), 'sound': (205, 'Arena_Prison_Sound'),
+                          'ai': (99, 'Arena_Prison_Ai'), 'culling': (239, 'Arena_Prison_TeamFight_Culling')})
+        self.assertEqual([r.get('role') for r in plan['excluded_scenes'] if r['index'] == 234], [None])
+
+    def test_prison_needs_no_reviewed_ballistic_rule(self):
+        # The extractor's own checks raised nothing over the 3,869 components: no owner-pair row, no physics-less owner, nothing global.
+        sys.path.insert(0, str(REPO / 'tools' / 'extract'))
+        import extract_ballistics
+        self.assertEqual(extract_ballistics.REVIEWED_PRESET_MATERIAL_PAIRS,
+                         frozenset({('Chainfence', 'MetalThin'), ('Gravel', 'Concrete'), ('Pebbles', 'Rubber')}))
+        self.assertEqual([k for k in extract_ballistics.REVIEWED_OWNER_PAIRS if k[0].startswith('Arena_Prison')], [])
+        self.assertEqual([k for k in extract_ballistics.REVIEWED_PHYSICS_LESS_OWNERS if k[0].startswith('Arena_Prison')], [])
+        self.assertEqual([k for k in v.REVIEWED_PHYSICS_LESS_OWNERS if k[0].startswith('Arena_Prison')], [])
 
 
 if __name__ == '__main__':

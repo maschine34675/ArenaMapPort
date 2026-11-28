@@ -170,6 +170,18 @@ namespace ArenaMapPort.Client
     /// unlike Bowl and Iceberg the groups list exactly the 36 active players (group_coverage "active_players"): 14 players sit under an inactive ancestor and are in no
     /// group (GroupsListInactivePlayers false). The kind counts (22 season, 2 loop) are what the strict original-activation check of the driver accepts; no
     /// source AudioSource has Loop set (the two loop-kind players set it in Awake), so LoopPlayers stays empty. Nothing is dropped, nothing forces a mixer.
+    /// Prison (release 1.0.0 Phase A, 2026-11-28; contract native_contracts/prison.json audio block, level205): a STAGED profile, see <see cref="Staged"/>. 52 exported players
+    /// (34 random, 17 season, 1 loop: the water loop of the spline chain), 50 of them active and 2 inactive (metal_squeak (1), indoor_wind (5)) and in no group (group_coverage
+    /// "active_players", GroupsListInactivePlayers false, as Yard's and Equator's), in three groups in source order: CommonAmbientOutGroup (AmbientOut, 29),
+    /// AmbientSplineEmitterWaterGroup (CommonAmbOutBypass, 1) and CommonAmbientInGroup (AmbientIn, 20, effects and reverb reroute). The spline chain is Iceberg's shape and ACTIVE (one
+    /// AmbientSplineEmitterController, one AmbientPlayerSplineMappedEmitter, 79 control points), hence Controllers 1 and HasShoreline true. The four <c>water_drops</c> drips author
+    /// minDistance 0 (random one-shot players, pinned in the contract). Two <c>far_fireworks</c> season players carry the Winter key only. No source AudioSource has Loop set
+    /// (the loop-kind player sets it in Awake), nothing is dropped, nothing forces a mixer, no clip is silent.
+    /// Railway Station (release 1.0.0 Phase A, 2026-11-28; contract native_contracts/railwaystation.json audio block, level266): a STAGED profile, see <see cref="Staged"/>. 43 exported
+    /// players, all plain random players (no season, no loop kind), all active and enabled, in ONE group in source order: CommonAmbientInGroup (AmbientIn, 43, effects and reverb
+    /// reroute). There is no exterior group, so the AmbientOut bus is never opened (the far sources far_dogs1, far_misc and train_far use the interior bus as Arena authors them).
+    /// No source AudioSource has Loop set, no player authors minDistance 0, nothing is dropped, nothing forces a mixer, no clip is silent: the first map that needs none of the
+    /// exporter's reviewed states.
     /// </summary>
     internal static class AmbientAudioProfiles
     {
@@ -281,7 +293,36 @@ namespace ArenaMapPort.Client
         /// 2026-11-11) and after the Yard promotion (PLAN-YARD item 15, 2026-11-21); a future map's profile waits here, never consulted by the driver.</summary>
         internal static IReadOnlyList<AmbientAudioProfile> Staged => StagedTable;
 
-        static readonly AmbientAudioProfile[] StagedTable = new AmbientAudioProfile[0];
+        // STAGED, not released (release 1.0.0 Phase A): the Railway Station row is written with its exporter and contract pins, but the map is not in ArenaMapRegistry.All, so it
+        // stays out of Table and therefore out of All, TryGet and Get (the driver binds no config keys for it and the released-set tests keep their meaning). The promotion
+        // moves the row into Table. Mirrors tools/extract/native_contracts/railwaystation.json "audio" (schema 2, level266): 43 random players, all active = the one group's members.
+        static readonly AmbientAudioProfile[] StagedTable =
+        {
+            // Prison: release 1.0.0 Phase A (staged). Mirrors tools/extract/native_contracts/prison.json "audio" (schema 2, level205): 34 random + 17 season + 1 loop
+            // players = 52, 50 of them active = group members 29 + 1 + 20, the two inactive ones in no group, one spline chain (controller + shoreline).
+            new AmbientAudioProfile("arena_prison", "Prison", "ArenaMapPort_PrisonNativeAudio",
+                players: 52, activePlayers: 50, controllers: 1, hasShoreline: true, usesSeasons: true, originalActivation: true,
+                inactivePlayers: new[] { "metal_squeak (1)", "indoor_wind (5)" }, loopPlayers: null,
+                routes: new[]
+                {
+                    new AmbientGroupRoute("CommonAmbientOutGroup", "AmbientOut/CommonAmbOutEffects", "CommonAmbOutEffects",
+                        AmbientBus.Out, members: 29),
+                    new AmbientGroupRoute("AmbientSplineEmitterWaterGroup", "CommonAmbOutBypass", "CommonAmbOutBypass",
+                        AmbientBus.Out, members: 1),
+                    new AmbientGroupRoute("CommonAmbientInGroup", "AmbientIn/CommonAmbInEffects", "CommonAmbInEffects",
+                        AmbientBus.In, members: 20, effects: true, reverbReroute: true),
+                },
+                seasonKindPlayers: 17, loopKindPlayers: 1),
+            new AmbientAudioProfile("arena_railwaystation", "RailwayStation", "ArenaMapPort_RailwayStationNativeAudio",
+                players: 43, activePlayers: 43, controllers: 0, hasShoreline: false, usesSeasons: false, originalActivation: true,
+                inactivePlayers: null, loopPlayers: null,
+                routes: new[]
+                {
+                    new AmbientGroupRoute("CommonAmbientInGroup", "AmbientIn/CommonAmbInEffects", "CommonAmbInEffects",
+                        AmbientBus.In, members: 43, effects: true, reverbReroute: true),
+                },
+                seasonKindPlayers: 0, loopKindPlayers: 0),
+        };
 
         internal static bool TryGet(string mapKey, out AmbientAudioProfile profile)
         {

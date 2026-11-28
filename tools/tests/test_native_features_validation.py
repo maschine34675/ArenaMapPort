@@ -700,8 +700,9 @@ class ReviewedPhysicsLessOwnersTests(unittest.TestCase):
     def test_the_validator_and_the_extractor_pin_the_same_three_owners(self):
         import extract_ballistics as B
         self.assertEqual(v.REVIEWED_PHYSICS_LESS_OWNERS,B.REVIEWED_PHYSICS_LESS_OWNERS)
-        self.assertEqual(len(v.REVIEWED_PHYSICS_LESS_OWNERS),3)
-        self.assertEqual({name for name,_ in v.REVIEWED_PHYSICS_LESS_OWNERS},{'Arena_Yard','Arena_Yard_TeamFight'})
+        yard={row for row in v.REVIEWED_PHYSICS_LESS_OWNERS if row[0].startswith('Arena_Yard')}  # Yard's rows only; other maps have their own test
+        self.assertEqual(len(yard),3)
+        self.assertEqual({name for name,_ in yard},{'Arena_Yard','Arena_Yard_TeamFight'})
 
 
 class ReviewedPhysicsLessSkipTests(unittest.TestCase):

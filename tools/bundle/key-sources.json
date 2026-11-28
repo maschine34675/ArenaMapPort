@@ -61,6 +61,22 @@
       { "index": 162, "scene": "Arena_Yard_Grass", "files": [] },
       { "index": 310, "scene": "Arena_Yard_TeamFight", "files": ["sharedassets310.assets.resS"] },
       { "index": 317, "scene": "Arena_Yard_TeamFight_DesignStuff", "files": [] }
+    ],
+    "arena_prison": [
+      { "index": 98, "scene": "Arena_Prison", "files": ["sharedassets98.assets.resS"] },
+      { "index": 100, "scene": "Arena_Prison_DesignStuff", "files": ["sharedassets100.assets.resS"] },
+      { "index": 101, "scene": "Arena_Prison_Light", "files": [] },
+      { "index": 102, "scene": "Arena_Prison_TeamFight", "files": ["sharedassets102.assets.resS"] },
+      { "index": 103, "scene": "Arena_Prison_TeamFight_DesignStuff", "files": ["sharedassets103.assets.resS"] },
+      { "index": 226, "scene": "Arena_Prison_Grass", "files": [] }
+    ],
+    "arena_railwaystation": [
+      { "index": 155, "scene": "Arena_Train_DesignStuff", "files": [] },
+      { "index": 156, "scene": "Arena_Train_Light_TeamFight", "files": ["sharedassets156.assets.resS"] },
+      { "index": 158, "scene": "Arena_Train_TeamFight", "files": ["sharedassets158.assets.resS"] },
+      { "index": 159, "scene": "Arena_Train_TeamFight_DesignStuff", "files": ["sharedassets159.assets.resS"] },
+      { "index": 161, "scene": "Arena_Train", "files": ["sharedassets161.assets.resS"] },
+      { "index": 192, "scene": "Arena_Train_Grass", "files": [] }
     ]
   }
 }

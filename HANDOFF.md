@@ -1,5 +1,14 @@
 # HANDOFF — dated working state
 
+## 1.0.0 in work - 2026-11-28
+
+**Request (user, 2026-11-28, German):** "ist veröffentlicht. dann würde ich die letzten beiden maps Prison und Railwaystation in einem Rutsch als vollständige v1.0.0 veröffentlichen wollen. die drei übrigen (Custom, Shoreline, Woods) würde ich weglassen, sind eh nur recycelte vanilla-maps". Settled: the two maps are the eighth and ninth, they ship together as 1.0.0, Custom, Shoreline and Woods are not ported. Not settled: names (defaults "Arena: Fort" and "Arena: Skybridge"), look and sound, Factory, AirPit2, the moment of publication.
+
+1. **State:** branch `feature/v1.0.0` from `main` 3fc4202 (0.7.0 stays the published release). The eleven read-only surveys and the lead's decisions are done; the umbrella plan, both per-map plans and both records are written; Phase A of both maps runs the same day. Nothing is built, registered, staged, deployed, cut or pushed.
+2. **Where everything is:** [docs/PLAN-1.0.0.md](docs/PLAN-1.0.0.md) (decisions, one "Needs the user" list, shared items S1 to S17, order, risks, release recipe), [docs/PLAN-PRISON.md](docs/PLAN-PRISON.md) and [docs/PLAN-RAILWAYSTATION.md](docs/PLAN-RAILWAYSTATION.md), records [docs/progress/prison-release.md](docs/progress/prison-release.md) and [docs/progress/railwaystation-release.md](docs/progress/railwaystation-release.md). Ignored, on this VM: `work/tmp/v1-plan/decisions.md` (the single source), the surveys under `work/tmp/prison-survey/`, `work/tmp/railwaystation-survey/`, `work/tmp/v1-survey/`.
+3. **User items:** the names; Factory and AirPit2 (default out); the key backup of `work/release-keys` after the two-pass first staging (two new keys); the author's pass on both maps; the publication word; ArenaMode's entries and whitelist pin; the Forge entry; the Unity Hub sign-in if the work passes 2026-12-21; the defaults of both per-map plans (PLAN-1.0.0 "Needs the user").
+4. **Must not be done:** no deploy of a registered-but-unstaged tree (between the promotion commit and the first staging the deploy script refuses by design); never two Unity builds at once (Prison first); never write a key or read `work/release-keys`; never edit ArenaMode; never touch the other session's worktree `D:\ArenaMapPort-HiredOpsBay5` (branch `feature/hiredops-bay5-prototype`); no text says "approved", "verified" or "host-checked" for the new maps before a host raid or the user's sentence; no text says "every Arena map".
+
 ## 0.7.0 PUBLISHED - 2026-11-22
 
 **Request (user, 2026-11-22, after the grass sway):** "ja das Gras passt jetzt. dann falls nötig aufräumen, alle branches/worktrees mergen, löschen, pushen. schauen das docs aktuell sind und release als 0.7.0 auf github erstellen".

@@ -49,7 +49,7 @@ class RaincoverPlanRoleTests(unittest.TestCase):
 
     def test_plan_without_the_role_is_an_error_not_a_table_fallback(self):
         with self.assertRaises(PlanError):
-            R.scripts_scene_index_for_plan(load_plan(PLAN_ROOT / "prison.json"))
+            R.scripts_scene_index_for_plan(load_plan(PLAN_ROOT / "factory.json"))   # a plan without roles (Prison's has them since 1.0.0 Phase A)
 
     def test_legacy_table_is_untouched(self):
         self.assertEqual(R.SCRIPTS_SCENE_INDEX, {"arena_equator": 54, "arena_bay5": 85})
@@ -143,7 +143,7 @@ class SpatialAudioMapTests(unittest.TestCase):
 
     def test_a_map_without_a_sound_role_or_plan_is_an_error(self):
         with self.assertRaises(PlanError):
-            S.scene_for_map("arena_prison")        # plan exists, declares no roles
+            S.scene_for_map("arena_factory")       # plan exists, declares no roles
         with self.assertRaises(PlanError):
             S.scene_for_map("arena_does_not_exist")  # no plan file
         with self.assertRaises(PlanError):
@@ -175,7 +175,7 @@ class SpatialAudioMapTests(unittest.TestCase):
 
     def test_main_failures_exit_2_before_touching_the_source(self):
         with tempfile.TemporaryDirectory() as tmp:
-            for key in ("arena_prison", "arena_does_not_exist"):
+            for key in ("arena_factory", "arena_does_not_exist"):
                 with self.subTest(key=key):
                     code, _out, err = quiet(S.main, ["--map", key, "--source", tmp, "--output", tmp])
                     self.assertEqual(code, 2)

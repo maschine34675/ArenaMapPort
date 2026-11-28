@@ -1628,7 +1628,22 @@ namespace ArenaMapPort.Shared
             LocaleDescription: "Internal test build — TeamFight geometry/collision/NavMesh port.",
             IconX: 234,
             IconY: 731,
-            DbBaseJsonPath: "arena_prison/base.json");
+            DbBaseJsonPath: "arena_prison/base.json",
+            // Oriented invisible walls (LevelBorderBoxRepairs; release 1.0.0 Phase A, 2026-11-28): Arena's nine layer-29 cubes of the excluded Scripts scene (Arena_Prison_Scripts), from
+            // tools/maps/prison.borders.json via `python tools/extract/extract_level_borders.py --from-sidecar tools/maps/prison.borders.json --csharp`. Mirrored row for row
+            // (validate_map_descriptors.py). Prison is Catalog-only until the promotion, so nothing raises them yet; the 176 cubes of the TeamFight design scene stay scene objects (keep_level_borders, Phase B).
+            LevelBorderBoxes: new[]
+            {
+                new ArenaBorderBox(130.93f, -4.23f, 5.69f, 147.8992f, 1.0f, 130.1796f, 0.0f, 0.0f, 0.0f, 1.0f),
+                new ArenaBorderBox(7.344f, 9.1882f, -50.173f, 0.0757f, 2.3233f, 1.5842f, -0.015809f, 0.258335f, -0.058999f, 0.964122f),
+                new ArenaBorderBox(9.527f, 9.1882f, -46.393f, 0.0757f, 2.3233f, 1.5842f, -0.015809f, 0.258335f, -0.058999f, 0.964122f),
+                new ArenaBorderBox(-52.0623f, 3.357f, -65.1879f, 6.5651f, 3.6424f, 1.02f, 0.0f, -0.062562f, 0.0f, 0.998041f),
+                new ArenaBorderBox(-51.6334f, 3.357f, -75.7312f, 8.3462f, 3.6424f, 1.02f, 0.0f, -0.062562f, 0.0f, 0.998041f),
+                new ArenaBorderBox(-65.733f, 4.6452f, -44.286f, 1.0f, 1.2673f, 0.2683f, 0.0f, 0.18513f, 0.0f, 0.982714f),
+                new ArenaBorderBox(-7.8036f, 9.556f, -24.5095f, 1.3759f, 3.4364f, 1.0448f, 0.0f, 0.081223f, 0.0f, 0.996696f),
+                new ArenaBorderBox(-5.6349f, 9.556f, -25.4072f, 3.9472f, 3.4364f, 0.6071f, 0.0f, 0.292127f, 0.0f, 0.95638f),
+                new ArenaBorderBox(-18.0508f, 9.556f, -28.8639f, 21.4656f, 3.4364f, 0.6071f, 0.0f, -0.225201f, 0.0f, 0.974312f),
+            });
 
         // Source scene selection: tools/extract/plans/railwaystation.json. Identity is permanent.
         public static readonly ArenaMapDescriptor RailwayStation = new(

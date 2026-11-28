@@ -86,6 +86,8 @@ AUDIO_EXPORTERS: dict[str, tuple[str, AudioExporter]] = {
     "arena_iceberg": ("ambient_audio", extract_bay5_audio.export),
     "arena_autoservice": ("ambient_audio", extract_bay5_audio.export),
     "arena_yard": ("ambient_audio", extract_bay5_audio.export),
+    "arena_prison": ("ambient_audio", extract_bay5_audio.export),
+    "arena_railwaystation": ("ambient_audio", extract_bay5_audio.export),
 }
 
 _LIGHT_CULLING_KEYS = ("culling_light_object_count", "volumetric_light_count", "light_flicker_count")

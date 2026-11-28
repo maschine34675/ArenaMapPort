@@ -184,7 +184,7 @@ class MapTableTests(unittest.TestCase):
 
     def test_plan_without_ai_role_is_an_error(self):
         from source_plan import PLAN_ROOT, PlanError, load_plan
-        plan = load_plan(PLAN_ROOT / "prison.json")  # roles are declared for AirPit and Bowl only
+        plan = load_plan(PLAN_ROOT / "factory.json")  # a plan without roles (the nine released maps and Prison, Railway Station declare them)
         with self.assertRaises(PlanError):
             A.ai_scene_for_plan(plan)
 
@@ -289,7 +289,8 @@ class CommandLineTests(unittest.TestCase):
         import tempfile
         from source_plan import PLAN_ROOT, PlanError
         with tempfile.TemporaryDirectory() as tmp:
-            code, extract, err = self.run_main(["--plan", str(PLAN_ROOT / "prison.json"), "--source", tmp])
+            # --output inside the temporary folder: without it a plan that gains an ai role later would write tools/maps/<stem>.ai.json (Prison's did, 2026-11-28)
+            code, extract, err = self.run_main(["--plan", str(PLAN_ROOT / "factory.json"), "--source", tmp, "--output", os.path.join(tmp, "x.json")])
         self.assertEqual(code, 2)
         self.assertIn("declares no scene with role 'ai'", err)
         extract.assert_not_called()

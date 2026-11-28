@@ -175,16 +175,20 @@ public class MapDescriptorConsistencyTests
         }
     }
 
-    // 2026-11-21 (PLAN-YARD item 10 part 2): the oriented border walls of LevelBorderBoxRepairs are Yard's alone (Arena's Scripts-scene cubes, which no package
-    // imports); every other map keeps the default (none), so the repair never runs for the six maps released before Yard. YardMapTests pins the rows against the sidecar.
+    // 2026-11-21 (PLAN-YARD item 10 part 2): the oriented border walls of LevelBorderBoxRepairs are Arena's Scripts-scene cubes, which no package
+    // imports; every map without such rows keeps the default (none), so the repair never runs for the six maps released before Yard. YardMapTests pins Yard's rows against the sidecar.
+    // 2026-11-28 (release 1.0.0 Phase A): Prison's nine Scripts-scene cubes are the second set (tools/maps/prison.borders.json, mirrored by validate_map_descriptors.py);
+    // Prison is Catalog-only until the promotion, so the released set below still names Yard alone.
     [Fact]
-    public void LevelBorderBoxes_ExistForYardOnly()
+    public void LevelBorderBoxes_ExistForYardAndPrisonOnly()
     {
         Assert.Equal(104, ArenaMapRegistry.Yard.LevelBorderBoxes.Length);
+        Assert.Equal(9, ArenaMapRegistry.Prison.LevelBorderBoxes.Length);
         foreach (var map in ArenaMapRegistry.Catalog)
         {
             Assert.NotNull(map.LevelBorderBoxes);
-            Assert.Equal(ReferenceEquals(map, ArenaMapRegistry.Yard), map.LevelBorderBoxes.Length > 0);
+            bool hasRows = ReferenceEquals(map, ArenaMapRegistry.Yard) || ReferenceEquals(map, ArenaMapRegistry.Prison);
+            Assert.Equal(hasRows, map.LevelBorderBoxes.Length > 0);
         }
         // the released set (Yard joined it at item 15 and is the one map with rows, so the repair still never runs for the six maps released before it)
         Assert.Equal(new[] { "arena_yard" }, ArenaMapRegistry.All.Where(m => m.LevelBorderBoxes.Length > 0).Select(m => m.Key).ToArray());

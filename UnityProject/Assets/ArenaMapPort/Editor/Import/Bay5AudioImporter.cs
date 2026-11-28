@@ -35,6 +35,8 @@ namespace ArenaMapPort.Editor.Import
         public const string IcebergRootName = "ArenaMapPort_IcebergNativeAudio"; // PLAN-ICEBERG item 5, contract audio.root
         public const string AutoServiceRootName = "ArenaMapPort_AutoServiceNativeAudio"; // PLAN-AUTOSERVICE item 4, contract audio.root
         public const string YardRootName = "ArenaMapPort_YardNativeAudio"; // PLAN-YARD item 6, contract audio.root
+        public const string PrisonRootName = "ArenaMapPort_PrisonNativeAudio"; // release 1.0.0 Phase A, contract audio.root
+        public const string RailwayStationRootName = "ArenaMapPort_RailwayStationNativeAudio"; // release 1.0.0 Phase A, contract audio.root
 
         // Group GameObject name -> the native mixer group the client routes it to. The package names the same mixer in
         // each group's mixerName; a mismatch means the source graph and the client routing table disagree.
@@ -47,6 +49,11 @@ namespace ArenaMapPort.Editor.Import
         // Yard (PLAN-YARD item 6) needs no new row either: CommonAmbientOutGroup (31) and CommonAmbientInGroup (5) only; its 14 inactive players
         // are listed in no group (contract group_coverage "active_players", as Equator's two dogs), and its one silent source clip
         // (amb_yard_cat_06, contract states.silent_clips) is imported as authored.
+        // Prison (release 1.0.0 Phase A) needs no new row either: CommonAmbientOutGroup (29), AmbientSplineEmitterWaterGroup (1, Iceberg's bypass group) and
+        // CommonAmbientInGroup (20) are all listed; its 2 inactive players are in no group (group_coverage "active_players"), its 4 zero-minDistance drips are
+        // pinned in the contract and it has no forced-mixer player and no silent clip.
+        // Railway Station (release 1.0.0 Phase A) needs no new row either: its one group, CommonAmbientInGroup (43 players), is already listed; it has no exterior group,
+        // no inactive, loop, season, forced-mixer or zero-minDistance player and no silent clip.
         static readonly Dictionary<string, string> GroupMixers = new Dictionary<string, string>
         {
             ["CommonAmbientInGroup"] = "CommonAmbInEffects",
@@ -69,6 +76,8 @@ namespace ArenaMapPort.Editor.Import
                 case "arena_iceberg": return IcebergRootName;
                 case "arena_autoservice": return AutoServiceRootName;
                 case "arena_yard": return YardRootName;
+                case "arena_prison": return PrisonRootName;
+                case "arena_railwaystation": return RailwayStationRootName;
                 default: throw new InvalidDataException("Native audio has no owned root for map " + mapKey);
             }
         }
@@ -84,6 +93,8 @@ namespace ArenaMapPort.Editor.Import
                 case "arena_iceberg": return "Iceberg";
                 case "arena_autoservice": return "AutoService";
                 case "arena_yard": return "Yard";
+                case "arena_prison": return "Prison";
+                case "arena_railwaystation": return "RailwayStation";
                 default: throw new InvalidDataException("Native audio has no asset folder for map " + mapKey);
             }
         }

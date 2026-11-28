@@ -2349,6 +2349,10 @@ public sealed class CryptoRealDataTests
         ("arena_autoservice", 3, 464_942_688),
         // Yard (PLAN-YARD item 7, 2026-11-20; registered since item 15, no bundles or key yet): sharedassets72 635,475,616 + sharedassets74 2,980,928 + sharedassets310 1,321,888, no .resource; measured on 0.6.2.0.48473
         ("arena_yard", 3, 639_778_432),
+        // Prison (release 1.0.0 Phase A, 2026-11-28; Catalog-only, no package bundles or key yet): sharedassets98 681,099,024 + sharedassets100 18,944 + sharedassets102 855,744 + sharedassets103 690,320, no .resource; measured on 0.6.2.0.48473
+        ("arena_prison", 4, 682_664_032),
+        // Railway Station (release 1.0.0 Phase A, 2026-11-28; Catalog-only, no package bundles or key yet): sharedassets156 16,300,496 + sharedassets158 96,830,656 + sharedassets159 453,024 + sharedassets161 232,232,400, no .resource; measured on 0.6.2.0.48473
+        ("arena_railwaystation", 4, 345_816_576),
     };
 
     static string RepoRoot()

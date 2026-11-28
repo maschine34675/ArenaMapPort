@@ -346,6 +346,8 @@ namespace ArenaMapPort.Editor.Import
                 case "DXT5": format = TextureFormat.DXT5; break;
                 case "BC7": format = TextureFormat.BC7; break;
                 case "DXT1": format = TextureFormat.DXT1; break;
+                // Prison's Cobblestone_corner_N (NormalTextureImportPolicy): an uncompressed RGB24 source is kept as RGBA32, never compressed.
+                case "RGBA32": format = TextureFormat.RGBA32; break;
                 default: throw new InvalidDataException("Unsupported preserved normal compression: " + plan.Compression);
             }
             string assetPath = ArenaPaths.TexturesDir + "/" + texId + ".asset";
@@ -379,7 +381,18 @@ namespace ArenaMapPort.Editor.Import
                 // alpha dilation. Keep CPU data readable: discarding it before native serialization
                 // has not been verified safe. Compression keeps this copy in the source-sized format.
                 texture.Apply(true, false);
-                EditorUtility.CompressTexture(texture, format, TextureCompressionQuality.Best);
+                if (format == TextureFormat.RGBA32)
+                {
+                    // LoadImage may hand back ARGB32; the uncompressed plan keeps the eight-bit channels and only fixes the layout.
+                    if (texture.format != TextureFormat.RGBA32)
+                    {
+                        Color32[] decodedPixels = texture.GetPixels32();
+                        texture.Reinitialize(width, height, TextureFormat.RGBA32, true);
+                        texture.SetPixels32(decodedPixels);
+                        texture.Apply(true, false);
+                    }
+                }
+                else EditorUtility.CompressTexture(texture, format, TextureCompressionQuality.Best);
                 int mipCount = 1;
                 for (int size = Mathf.Max(width, height); size > 1; size >>= 1) mipCount++;
                 if (texture.format != format || texture.width != width || texture.height != height
