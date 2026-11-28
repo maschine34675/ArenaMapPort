@@ -43,10 +43,10 @@ The decisions are the lead's defaults unless marked **(user)**; every default is
 6. **Grass on by default, both** (the user's standing word of 2026-11-21, "auf alle maps anwenden"): Prison 27,081 clumps (`ArenaGrassPrefabs_Prison.pcl`, 1,841,508 B), Railway Station 2,365 clumps
    (`ArenaGrassPrefabs_Train.pcl`, 160,820 B), each a fourth encrypted bundle. Railway Station's 622 upper-level clumps (y 6.0 to 6.5) get a floating-clump check on the real package (R14).
 7. **Flares, both**, Arena's per-light package (Prison 134 lights / 309 flares, 94 / 213 active; Railway Station 50 / 199, 21 / 84 active), the Chop Shop precedent.
-8. **Water:** Prison's sea (`Sea/Plane`, y -4) uses the native path of Bay5 and Iceberg (`HasNativeWater`, one `extract_water.py` row). Railway Station has none.
+8. **Water:** Prison's sea (`Sea/Plane`, y -3.5 (Phase B, 2026-11-28: the survey said -4)) uses the native path of Bay5 and Iceberg (`HasNativeWater`, one `extract_water.py` row). Railway Station has none.
 9. **Borders.** Prison: `keep_level_borders` true (176 layer-29 cubes in the content scene) plus the nine Scripts-scene cubes through the Yard mechanism (`tools/maps/prison.borders.json`,
    descriptor literal `LevelBorderBoxes`). Railway Station: `keep_level_borders` true (140 cubes named `Cube`), no `LevelBorderBoxes`.
-10. **Gates.** Prison: `opened_barriers` = `start_gates` = `DOORS/SPAWN_GATE_DEF`, `DOORS/Tower_spawn_gate`; no held gate; Arena's open pose unchanged (south gate clearance 1.96 m, walked on the host).
+10. **Gates.** Prison: `opened_barriers` = `start_gates` = `DOORS/SPAWN_GATE_DEF`, `DOORS/Tower_spawn_gate`; no held gate; Arena's open pose unchanged (south gate clearance 1.90 to 1.93 m over Arena's walkable surface (Phase B, 2026-11-28: was 1.96 m, which took the marker floor), walked on the host).
     Railway Station: `opened_barriers` = `start_gates` = the four `DOORS/Sliding_Doors (1..4)` unit paths; no held gate.
 11. **Bake inputs (start values, checked on the real bake).** Prison `bake_bounds` x -75..45, y -4..16, z -113..10 (the main scene reaches x -2614..606, z -770..2453, so bounds are mandatory);
     Railway Station x -70..86, y -3..9, z -38..38; layers 9/11/13/18/29/30; no `navmesh_bake_exclusions` at the start.
@@ -135,7 +135,7 @@ server folder exists and whose client files do not.
 - The single-line lists are the LEAD's and change only in S3: the four client `foreach` arrays, `validate_map_descriptors.py` lists, `make_release_zips.py`
   `PROSE_NAMES`, `DynamicMapAssets.cs`, the `deploy-to-spt.ps1` `ValidateSet`/`switch`, `validate_distribution.py` lists, the checklist's NO_ lists, `park-unreleased-dist.ps1`, the create-key condition and
   the missing-bundle Error of the client csproj, the test arrays of S4a 1.13 and the prose strings.
-- Catalog-only seams (`PENDING_*`, `AmbientAudioProfiles.Staged`, `PENDING_ART_KEYS`) hold what a registered map would need until S3 empties them; every seam a map adds is listed in its record.
+- Catalog-only seams (`PENDING_*`, `AmbientAudioProfiles.Staged`, `PENDING_ART_KEYS`) hold what a registered map would need until S3 empties them; every seam a map adds is listed in its record (Phase B, 2026-11-28: Phase B part 1 added `extract_water.PENDING_MAP_KEYS` (Prison's water row), the `RailwayStationStandinsDefault` property without a `Bind` and a seventh `FallbacksActive` parameter that defaults to off, the exporter rows `REVIEWED_MIRRORED_VOLUMES['arena_prison']`, `REVIEWED_ROOM_BOUNDS_TOLERANCES`, `REVIEWED_OBB_EXCEPTIONS` and `REVIEWED_NULL_PORTAL_REFS`, and `PENDING_DONOR_MAPS` rows for both stems; the lists are in the Phase B sections of both records).
 - Per-map tests go into per-map files (`tools/tests/test_prison_*.py`, `test_railwaystation_*.py`, `ArenaMapPort.Server.Tests/Prison*Tests.cs`, `RailwayStation*Tests.cs`). Agents run only the Python tests
   of the files they touch; the lead runs dotnet and the full suites.
 - Sidecar and descriptor change in ONE commit (the bake reads the sidecar, the client the descriptor): P10 and R9.
@@ -149,7 +149,7 @@ maps as if registered it reports **54 missing rows per map** (S4a section 0); it
   `db/arena_<stem>/base.json` by `make_base_json.py` (never by hand).
 - *Client arrays and per-map files:* the four `foreach` arrays (`NativeDecalRepairs.cs:34`, `NativeSpatialAudio.cs:70`, `PrecipitationAudio.cs:42`, `RoomReverb.cs:45`), `NativeMultiFlare.cs:39`,
   `MapLightingDefaults`, `BloomTuning`, `ShaderStandinPolicy` (`IsRailwayStation` if R23 asks), `MaterialFixes/<Map>ShaderStandins`, `AmbientAudioProfiles.Table` (moved out of `Staged`), `AmbientAudioDefaults`,
-  `ArenaMapBanners`, `ArenaMapDescriptions`, `Bay5AudioImporter`, `ArenaSpectators.DesignScene` (`case "arena_prison"` / `"arena_railwaystation"`: `return null`), the 25 config-description strings of S4a 1.15.
+  `ArenaMapBanners`, `ArenaMapDescriptions`, `Bay5AudioImporter`, `ArenaSpectators.DesignScene` (`case "arena_prison"` / `"arena_railwaystation"`: `return null`), the 25 config-description strings of S4a 1.15 (Phase B, 2026-11-28: plus `NativeWaterModel.Switches` (Prison), the `ShaderStandins.cs` `Bind` and the `ShaderRebind.cs` seventh argument for Railway Station, `extract_water.PENDING_MAP_KEYS` emptied, and the `navmesh_diff.ARENA_SOURCES` rows of both maps if part 2 has not added them).
 - *Validators and extractors:* `validate_map_descriptors.py` (`RELEASE_MAP_NAMES/KEYS`, `CROWDLESS_MAP_KEYS`, `NATIVE_WATER_MAP_KEYS` (Prison), `NATIVE_GRASS_MAP_KEYS`), `validate_distribution.py` (`FLARE_MAP_KEYS`,
   grass lists and `GRASS_PLACEMENT_RECORDS`, `PENDING_ART_KEYS` emptied), `extract_spectator.MAP_SCENES` (no row: crowdless), `test_normal_texture_preflight.py` `PACKAGES` (two rows),
   `spawn_coverage.PENDING_DONOR_MAPS` (both stems, decision 24), `markers.json` rows, `gate_sound_fit.json`. The overview is NOT part of S3 (Yard's precedent: promoted without it): `OVERVIEW_MAP_NAMES`,
@@ -287,7 +287,7 @@ Report only: the two ids, the donor rows (then `DONOR_ROWS` replaces `PENDING_DO
 7. **Size.** About 9.0 GiB and 472 files is 24 percent above the file that worked on Pixeldrain; the account's reported per-file limit was read on 2026-11-28 and is more than ten times the estimate (decision 1), so the size is no form risk; the multi-part layout stays available; a failed upload costs a full second upload (about 26 minutes). Disk: 220 GB free on D:, the cut needs about 19 GB plus the bundles.
 8. **Railway Station's unknowns that can reorder the schedule:** the AreaLight gap (174 + 171 components, the one finding that can add a work package, R23), the glass queue (321 of 463, R23), no occlusion culling
    at 5.01 M LOD0 triangles in one 130 x 72 m box (R risk 3: measure before judging), roof and track-bed surfaces off Arena's mesh (R risk 4), Metal-class rooms at 50 m shoebox size (R26).
-9. **Prison's unknowns:** the north pocket versus Arena's volume (the mesh ends at z 3.22, three markers and the pocket's far end are off it, P risk 1), the 1.96 m south gate clearance, 10 of 33 born points clearing
+9. **Prison's unknowns:** the north pocket versus Arena's volume (the mesh ends at z 3.22, three markers and the pocket's far end are off it, P risk 1), the 1.90 to 1.93 m south gate clearance (Phase B, 2026-11-28: was 1.96 m), 10 of 33 born points clearing
    1.35 m, night darkness (611 small lamps, no fill lights), the heaviest lit map so far (611 lights, about 29 with realtime shadows, 134 / 94 / 309 / 213 flares) measured first with the limiter lifted, the
    saturating `far_fight` ambient players (P risks 1, 3, 7, 11, 13, 15).
 10. **Unreviewed scratch numbers.** Both surveys' native packages are UNREVIEWED scratch; Railway Station's 18 + 8 reviewed rows rest on a circular scratch contract (R risk 7) and Prison's counts are not host

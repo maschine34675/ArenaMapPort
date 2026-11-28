@@ -483,7 +483,7 @@ class DistributionSidecarTests(unittest.TestCase):
     def put_water(self, keys=None):
         """The native water packages of the maps in WATER_MAP_KEYS (Bay5's harbor, Iceberg's sea) as extract_water.py leaves them: water.json
         plus the four raw mip chains it lists, each sized by the extractor's own mip-chain arithmetic (8 x 8 px, four mips) and hashed as recorded."""
-        for key in (keys or extract_water.MAPS):
+        for key in (keys or [k for k in extract_water.MAPS if k not in extract_water.PENDING_MAP_KEYS]):
             row = extract_water.MAPS[key]
             folder = self.plugin / "water" / key
             (folder / "textures").mkdir(parents=True, exist_ok=True)

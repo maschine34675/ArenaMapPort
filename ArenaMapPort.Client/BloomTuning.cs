@@ -66,6 +66,13 @@ namespace ArenaMapPort.Client
                 float defaultThreshold = donorDefaults || iceberg ? DefaultThreshold : airPit ? AirPitThreshold : -1f;
                 float defaultIntensity = donorDefaults || iceberg ? DefaultIntensity : airPit ? AirPitIntensity : -1f;
                 if (yard) { defaultThreshold = DefaultThreshold; defaultIntensity = DefaultIntensity; }
+                // Prison and Railway Station (release 1.0.0 Phase B, 2026-11-28; Catalog-only until the promotion, this loop walks ArenaMapRegistry.All): the donor pair
+                // from their first raid on, without a migration (no saved keys can exist). Their strongest emissive materials are 1.43 (Prison) and 4.00 (Railway Station, next to
+                // the 3.93 of the Yard/Equator/Bowl projector material), below Iceberg's cap of 4.6: the pair is the one the released maps without a cap run; whether the
+                // lamps read well at it is a host question.
+                bool prison = map.Key == ArenaMapRegistry.Prison.Key;
+                bool railwayStation = map.Key == ArenaMapRegistry.RailwayStation.Key;
+                if (prison || railwayStation) { defaultThreshold = DefaultThreshold; defaultIntensity = DefaultIntensity; }
                 var threshold = Plugin.Instance.Settings.Bind(section, "BloomThreshold", defaultThreshold,
                     new ConfigDescription(
                         "UltimateBloom HDR threshold on the raid camera for this map. -1 keeps the camera's own value " +

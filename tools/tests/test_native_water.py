@@ -22,6 +22,8 @@ import validate_map_descriptors as VD  # noqa: E402
 DESCRIPTOR_CS = REPO / "ArenaMapPort.Shared" / "ArenaMapDescriptor.cs"
 CSPROJ = REPO / "ArenaMapPort.Client" / "ArenaMapPort.Client.csproj"
 WATER_KEYS = ("arena_bay5", "arena_iceberg")
+# The extractor rows of the released maps: the table minus the rows of a Catalog-only map (extract_water.PENDING_MAP_KEYS, 2026-11-28: Prison).
+RELEASED_ROWS = {key: row for key, row in W.MAPS.items() if key not in W.PENDING_MAP_KEYS}
 
 
 def sidecars():
@@ -36,7 +38,7 @@ class ListAgreementTests(unittest.TestCase):
 
     def test_every_reader_of_the_list_agrees(self):
         self.assertEqual(VDIST.WATER_MAP_KEYS, VD.NATIVE_WATER_MAP_KEYS)
-        self.assertEqual(sorted(W.MAPS), sorted(VD.NATIVE_WATER_MAP_KEYS))
+        self.assertEqual(sorted(RELEASED_ROWS), sorted(VD.NATIVE_WATER_MAP_KEYS))
         self.assertIs(release.NATIVE_WATER_MAP_KEYS, VD.NATIVE_WATER_MAP_KEYS)
 
     def test_the_sidecar_flag_is_true_for_exactly_the_listed_maps(self):
@@ -50,11 +52,22 @@ class ListAgreementTests(unittest.TestCase):
 
     def test_the_extractor_rows_name_the_sidecars_of_the_listed_maps(self):
         documents = sidecars()
-        for key, row in W.MAPS.items():
+        for key, row in RELEASED_ROWS.items():
             with self.subTest(map=key):
                 self.assertEqual(documents[row.stem]["key"], key)
                 self.assertTrue(documents[row.stem]["has_native_water"])
                 self.assertIn(row.scene, documents[row.stem]["all_scene_names"])
+
+    def test_a_pending_row_is_a_row_of_the_table_in_no_release_list_flag_or_staging_target(self):
+        # Until the promotion Prison has an extractor row (work/extract/prison-water can be written) and nothing else: the promotion empties
+        # PENDING_MAP_KEYS and adds the key to NATIVE_WATER_MAP_KEYS, the sidecar flag, the descriptor and the csproj target in ONE commit.
+        self.assertEqual(W.PENDING_MAP_KEYS, ("arena_prison",))
+        for key in W.PENDING_MAP_KEYS:
+            with self.subTest(map=key):
+                self.assertIn(key, W.MAPS)
+                self.assertNotIn(key, VD.NATIVE_WATER_MAP_KEYS)
+                self.assertNotIn(key, VD.RELEASE_MAP_KEYS)
+                self.assertNotIn(f"{W.MAPS[key].stem}-water", CSPROJ.read_text(encoding="utf-8"))
 
     def test_the_packers_texture_names_are_the_extractors(self):
         self.assertEqual(sorted(release.WATER_TEXTURES), sorted(name.lstrip("_") for name in W.TEXTURE_FIELDS))
@@ -69,8 +82,8 @@ class ClientStagingTests(unittest.TestCase):
     def test_the_target_stages_the_listed_maps_from_their_default_export_folders(self):
         target = self.target()
         folders = re.findall(r"\\([A-Za-z0-9]+-water)\\", target)
-        self.assertEqual(sorted(set(folders)), sorted(f"{row.stem}-water" for row in W.MAPS.values()))
-        for row in W.MAPS.values():
+        self.assertEqual(sorted(set(folders)), sorted(f"{row.stem}-water" for row in RELEASED_ROWS.values()))
+        for row in RELEASED_ROWS.values():
             self.assertEqual(target.count(f"\\{row.stem}-water\\"), 5)      # water.json and the four mip chains
             self.assertEqual(target.count(f"<MapKey>{row.map_key}</MapKey>"), 5)
             self.assertEqual(row.default_output.name, f"{row.stem}-water")

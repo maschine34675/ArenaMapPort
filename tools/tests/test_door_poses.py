@@ -2847,7 +2847,7 @@ class AutoserviceSidecarTests(unittest.TestCase):
         self.assertFalse(set(VD.PENDING_MIRROR_KEYS) & set(VD.RELEASE_MAP_KEYS))
         # PLAN-YARD item 9 (2026-11-20) staged Yard's door and monitor sidecars ahead of the promotion; item 10 part 2 (2026-11-21) wrote the DoorPoses and
         # ScoreMonitors literals into the descriptor row in the same commit as the bake inputs, so the tuple is empty again (the seam stays for the next map)
-        self.assertEqual(VD.PENDING_MIRROR_KEYS, ())
+        self.assertEqual([k for k in VD.PENDING_MIRROR_KEYS if k not in ("arena_prison", "arena_railwaystation")], [])      # Prison's sidecars wait for its descriptor row (PLAN-PRISON item 9 -> 10), Railway Station's for its own (PLAN-RAILWAYSTATION item 8 -> 9)
 
 
 class RealAutoserviceTests(unittest.TestCase):
@@ -3143,7 +3143,7 @@ class YardDoorSidecarTests(unittest.TestCase):
 
     def test_the_released_maps_scan_rows_are_untouched(self):
         # PLAN-YARD item 9: the five DOT_SOURCES rows of the released maps keep their text, and the extractor's table gained exactly Yard's
-        self.assertEqual(sorted(E.DOT_SOURCES), ["arena_airpit", "arena_autoservice", "arena_bay5", "arena_equator", "arena_iceberg", "arena_yard"])
+        self.assertEqual(sorted(k for k in E.DOT_SOURCES if k not in ("arena_prison", "arena_railwaystation")), ["arena_airpit", "arena_autoservice", "arena_bay5", "arena_equator", "arena_iceberg", "arena_yard"])   # Prison's Catalog-only row has its own class below
         self.assertEqual(E.DOT_SOURCES["arena_iceberg"]["scans"], [{"root": "DOORS", "depth": 3, "at": True}])
         self.assertEqual(E.DOT_SOURCES["arena_bay5"]["scans"], [{"root": "WAREHOUSE_DOORS (1)", "depth": 2, "at": False},
                                                                   {"root": "OLD_WAREHOUSE_DOORS", "depth": 2, "at": True}])
@@ -3229,6 +3229,342 @@ class RealYardTests(unittest.TestCase):
                 rot = E.quat_mul(rot, tuple(lr))
             axis = E.quat_rotate(rot, (0.0, 0.0, 1.0))
             self.assertAlmostEqual(abs(axis[1]), 1.0, delta=1e-3, msg=(barrier, axis))
+
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Prison (PLAN-PRISON item 9, 2026-11-28): two DotAnimators below DOORS of Arena_Prison_TeamFight_DesignStuff (level 103), one kind-1 move element
+# each, linear, no rotation, no switch, no lamp group, no new ease. Catalog-only until the promotion: the sidecar waits behind PENDING_MIRROR_KEYS.
+# ---------------------------------------------------------------------------------------------------------------------------------
+
+PRISON_SCENE = "Arena_Prison_TeamFight_DesignStuff"
+PRISON_NORTH = "DOORS/SPAWN_GATE_DEF"
+PRISON_SOUTH = "DOORS/Tower_spawn_gate"
+
+
+def prison_descriptor():
+    return json.loads((REPO / "tools" / "maps" / "prison.json").read_text(encoding="utf-8"))
+
+
+class PrisonDoorSidecarTests(unittest.TestCase):
+    """The tracked tools/maps/prison.doors.json (no Arena): two DotAnimator rows, written by the extractor on 2026-11-28 from Arena 0.6.2.0.48473."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = sidecar_doc("prison")
+        cls.rows = cls.doc["poses"]
+
+    def test_the_header_and_the_source(self):
+        self.assertEqual((self.doc["schema_version"], self.doc["key"]), (2, "arena_prison"))
+        self.assertEqual(self.doc["source"], {"scene": PRISON_SCENE, "level": 103, "assets": "sharedassets103.assets", "arena_version": "0.6.2.0.48473"})
+        self.assertEqual(E.scene_level_index("arena_prison", PRISON_SCENE), 103)
+        self.assertIn(PRISON_SCENE, prison_descriptor()["all_scene_names"])
+        self.assertTrue(self.doc["_comment"].startswith(E.SIDECAR_COMMENT))
+        self.assertNotIn(E.SIDECAR_COMMENT_SWITCHES, self.doc["_comment"])                 # no switch row, no repeated name
+        self.assertNotIn(E.SIDECAR_COMMENT_OUT_BACK, self.doc["_comment"])                 # no outBack row: the comment says nothing of that ease
+
+    def test_two_linear_portcullis_rows_that_rise_along_the_local_y_axis(self):
+        by = {p["barrier"]: p for p in self.rows}
+        self.assertEqual(sorted(by), [PRISON_NORTH, PRISON_SOUTH])
+        self.assertEqual(len(self.rows), 2)
+        for p in self.rows:
+            self.assertEqual((p["part"], p["node"], p["clip"], p["source"], p["ease"], p["curve"], p["at"]), ("", "", "DotAnimator", "dotanimator", "linear", None, None))
+            self.assertNotIn("switch", p)
+        north, south = by[PRISON_NORTH], by[PRISON_SOUTH]
+        self.assertEqual((north["seconds"], south["seconds"]), (2.1, 2.0))
+        self.assertEqual(north["closed"], {"position": [-50.152, -3.692, -123.746], "euler": [-90.0, 0.0, 0.0]})
+        self.assertEqual(north["open"], {"position": [-50.152, -1.29, -123.746], "euler": [-90.0, 0.0, 0.0]})
+        self.assertEqual(south["closed"], {"position": [-58.074, -8.3, -211.782], "euler": [-90.0, -8.72, 0.0]})
+        self.assertEqual(south["open"], {"position": [-58.074, -6.4, -211.782], "euler": [-90.0, -8.72, 0.0]})
+        for p in (north, south):                                                           # a pure local-y slide: x, z and both rotations stay
+            self.assertEqual(p["closed"]["euler"], p["open"]["euler"])
+            self.assertEqual((p["closed"]["position"][0], p["closed"]["position"][2]), (p["open"]["position"][0], p["open"]["position"][2]))
+        self.assertAlmostEqual(north["open"]["position"][1] - north["closed"]["position"][1], 2.402, places=6)
+        self.assertAlmostEqual(south["open"]["position"][1] - south["closed"]["position"][1], 1.9, places=6)
+
+    def test_the_static_lookalike_has_no_row(self):
+        self.assertFalse([p for p in self.rows if "(1)" in p["barrier"]])                  # DOORS/Tower_spawn_gate (1) has no animator and stays where it is
+
+    def test_the_rows_validate_in_themselves_while_the_key_is_pending(self):
+        self.assertIn("arena_prison", VD.PENDING_MIRROR_KEYS)                              # the lead's promotion (PLAN-PRISON item 10) empties this
+        self.assertNotIn("arena_prison", VD.RELEASE_MAP_KEYS)
+        path = REPO / "tools" / "maps" / "prison.doors.json"
+        descriptor = prison_descriptor()
+        self.assertEqual(VD.door_pose_errors(descriptor, path, None), [])                  # the waiver: no registry rows yet, no opened_barriers yet
+        # with the unit paths the descriptor will carry (item 10: opened_barriers = start_gates) the barrier rule is judged and passes
+        both = dict(descriptor, opened_barriers=[PRISON_NORTH, PRISON_SOUTH], start_gates=[PRISON_NORTH, PRISON_SOUTH])
+        self.assertEqual(VD.door_pose_errors(both, path, None), [])
+        errors = VD.door_pose_errors(dict(both, opened_barriers=[PRISON_NORTH]), path, None)
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("is not an opened_barriers entry", errors[0])
+        # a group-level path would bypass the rows through the bake's legacy drop-all rule: refused
+        self.assertTrue(VD.door_pose_errors(dict(both, opened_barriers=["DOORS", PRISON_NORTH, PRISON_SOUTH]), path, None))
+        # without the waiver the mirror is compared like any other map's
+        from unittest.mock import patch
+        with patch.object(VD, "PENDING_MIRROR_KEYS", ()):
+            self.assertTrue(any("registry's DoorPoses" in e for e in VD.door_pose_errors(both, path, None)))
+
+    def test_the_scan_row_reads_the_barriers_one_level_below_doors(self):
+        scans = E.DOT_SOURCES["arena_prison"]["scans"]
+        self.assertEqual(scans, [{"root": "DOORS", "depth": 2, "at": False}])
+        self.assertEqual(E.DOT_SOURCES["arena_prison"]["scene"], PRISON_SCENE)
+        self.assertNotIn("arena_prison", E.MAP_SOURCES)                                    # DotAnimators only: no Animator, no clip
+
+    def test_the_released_maps_scan_rows_are_untouched(self):
+        self.assertEqual(E.DOT_SOURCES["arena_yard"]["scans"], [{"root": "DOORS", "depth": 2, "at": False}])
+        self.assertEqual(E.DOT_SOURCES["arena_iceberg"]["scans"], [{"root": "DOORS", "depth": 3, "at": True}])
+        self.assertEqual(E.DOT_SOURCES["arena_bay5"]["scans"], [{"root": "WAREHOUSE_DOORS (1)", "depth": 2, "at": False},
+                                                                  {"root": "OLD_WAREHOUSE_DOORS", "depth": 2, "at": True}])
+
+    def test_the_registry_has_no_door_rows_for_prison_yet(self):
+        entries = VD.registry_entries((REPO / "ArenaMapPort.Shared" / "ArenaMapDescriptor.cs").read_text(encoding="utf-8"))
+        self.assertIsNone(entries["Prison"].get("DoorPoses"))                              # the promotion pastes E.render_csharp(rows) into the Prison row
+
+
+@unittest.skipUnless(HAVE_ARENA, "Arena is not installed")
+class RealPrisonDoorTests(unittest.TestCase):
+    """Prison's sidecar against the installed Arena (skipped without it) and the world drives the plan quotes."""
+
+    @classmethod
+    def setUpClass(cls):
+        for name in ("level103", "sharedassets103.assets"):
+            if not (ARENA_DATA / name).is_file():
+                raise unittest.SkipTest("Arena has no Prison levels")
+        try:
+            import UnityPy  # noqa: F401
+        except ImportError:
+            raise unittest.SkipTest("UnityPy is not installed")
+        package = Path(os.environ.get("ARENAMAPPORT_EXTRACT_ROOT", REPO / "work" / "extract")) / "prison-native-v2"
+        cls.package = package if (package / "scenes" / f"{PRISON_SCENE}.json").is_file() else None
+        cls.text, cls.source, cls.summary = E.extract("arena_prison", "auto", cls.package)
+
+    def test_the_tracked_sidecar_is_what_the_installed_arena_yields(self):
+        tracked = sidecar_doc("prison")
+        fresh = json.loads(self.text)
+        self.assertEqual(fresh["poses"], tracked["poses"])
+        strip = lambda s: {k: v for k, v in s.items() if k != "arena_version"}
+        self.assertEqual(strip(fresh["source"]), strip(tracked["source"]))
+        self.assertEqual(fresh["_comment"], tracked["_comment"])
+        self.assertEqual(self.text, E.extract("arena_prison", "auto", None)[0])             # byte-stable with or without the package
+        self.assertNotIn("\r", self.text)
+
+    def test_the_summary_counts_two_animators_and_nothing_else(self):
+        scan = [line for line in self.summary if line.startswith("scan DOORS")][0]
+        self.assertIn("2 DotAnimator(s), 2 element(s), 2 pose(s) (0 switch row(s)), 0 inactive, 0 switch element(s) skipped", scan)
+        self.assertEqual(self.summary[-1], "poses 2: 2 dotanimator")
+        self.assertFalse([line for line in self.summary if line.startswith("WARN ")])
+        if self.package is not None:
+            self.assertTrue(any(line.startswith("package check: 2 pose(s) exist in prison-native-v2") for line in self.summary))
+
+    def test_the_element_words_are_one_linear_move_each_and_doors_holds_three_units(self):
+        data_dir, _ = E.find_arena("auto")
+        scene = E.ArenaScene(data_dir, 103)
+        seen = {}
+        for root in scene.find_path("DOORS"):
+            for _rel, tpid in [("", root), *scene.descendants(root)]:
+                for obj in scene.monobehaviours(tpid):
+                    if scene.mono_class(obj) != E.DOT_SCRIPT:
+                        continue
+                    for element in E.decode_dot_animator(obj.get_raw_data()).elements:
+                        seen[scene.path(tpid)] = (element.kind, element.ease, round(element.seconds, 3))
+        self.assertEqual(seen, {PRISON_NORTH: (E.DOT_KIND_MOVE, 1, 2.1), PRISON_SOUTH: (E.DOT_KIND_MOVE, 1, 2.0)})
+        units = sorted(path for path, _ in scene.descendants(scene.find_path("DOORS")[0]) if "/" not in path)
+        self.assertEqual(units, ["SPAWN_GATE_DEF", "Tower_spawn_gate", "Tower_spawn_gate (1)"])
+
+    def test_both_gates_rise_straight_up_in_the_world(self):
+        data_dir, _ = E.find_arena("auto")
+        scene = E.ArenaScene(data_dir, 103)
+        for barrier, rise in ((PRISON_NORTH, 2.402), (PRISON_SOUTH, 1.9)):
+            root = scene.find_path(barrier)
+            self.assertEqual(len(root), 1, barrier)                                         # a unique path: no `at` is needed
+            chain = []
+            t = root[0]
+            while t:
+                chain.append(scene.local(t))
+                t = scene.tr[t]["m_Father"]["m_PathID"]
+            chain.reverse()
+            row = [p for p in sidecar_doc("prison")["poses"] if p["barrier"] == barrier][0]
+            closed, opened = list(chain), list(chain)
+            closed[-1] = (tuple(row["closed"]["position"]), chain[-1][1], chain[-1][2])
+            opened[-1] = (tuple(row["open"]["position"]), chain[-1][1], chain[-1][2])
+            drive = [b - a for a, b in zip(E.world_position_of(closed), E.world_position_of(opened))]
+            self.assertAlmostEqual(drive[0], 0.0, delta=0.002, msg=(barrier, drive))
+            self.assertAlmostEqual(drive[2], 0.0, delta=0.002, msg=(barrier, drive))
+            self.assertAlmostEqual(drive[1], rise, delta=0.002, msg=(barrier, drive))      # world y: the portcullis rises 2.402 m / 1.9 m
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Railway Station (PLAN-RAILWAYSTATION item 8, 2026-11-28): eight DotAnimators below DOORS of Arena_Train_TeamFight_DesignStuff (level 159), one kind-1 move
+# element each, linear 2.0 s, no rotation, no switch, no lamp group, no new ease: the four sliding gates (a Left and a Right leaf each, barrier
+# DOORS/Sliding_Doors (n), unique names so no `at`). Catalog-only until the promotion: the sidecar waits behind PENDING_MIRROR_KEYS.
+# ---------------------------------------------------------------------------------------------------------------------------------
+
+RAILWAY_SCENE = "Arena_Train_TeamFight_DesignStuff"
+RAILWAY_GATES = tuple(f"DOORS/Sliding_Doors ({n})" for n in (1, 2, 3, 4))
+RAILWAY_LEAVES = ("Sliding_Door_05_Left", "Sliding_Door_05_Right")
+
+
+def railway_descriptor():
+    return json.loads((REPO / "tools" / "maps" / "railwaystation.json").read_text(encoding="utf-8"))
+
+
+class RailwayStationDoorSidecarTests(unittest.TestCase):
+    """The tracked tools/maps/railwaystation.doors.json (no Arena): eight DotAnimator rows, written by the extractor on 2026-11-28 from Arena 0.6.2.0.48473."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = sidecar_doc("railwaystation")
+        cls.rows = cls.doc["poses"]
+
+    def test_the_header_and_the_source(self):
+        self.assertEqual((self.doc["schema_version"], self.doc["key"]), (2, "arena_railwaystation"))
+        self.assertEqual(self.doc["source"], {"scene": RAILWAY_SCENE, "level": 159, "assets": "sharedassets159.assets", "arena_version": "0.6.2.0.48473"})
+        self.assertEqual(E.scene_level_index("arena_railwaystation", RAILWAY_SCENE), 159)
+        self.assertIn(RAILWAY_SCENE, railway_descriptor()["all_scene_names"])
+        self.assertTrue(self.doc["_comment"].startswith(E.SIDECAR_COMMENT))
+        self.assertNotIn(E.SIDECAR_COMMENT_SWITCHES, self.doc["_comment"])                 # no switch row, no repeated name
+        self.assertNotIn(E.SIDECAR_COMMENT_OUT_BACK, self.doc["_comment"])                 # no outBack row
+
+    def test_four_gates_two_linear_leaves_each_that_slide_along_the_local_y_axis(self):
+        self.assertEqual(len(self.rows), 8)
+        by = {(p["barrier"], p["part"]): p for p in self.rows}
+        self.assertEqual(sorted(by), sorted((g, leaf) for g in RAILWAY_GATES for leaf in RAILWAY_LEAVES))
+        for p in self.rows:
+            self.assertEqual((p["node"], p["clip"], p["source"], p["seconds"], p["ease"], p["curve"], p["at"]),
+                             ("", "DotAnimator", "dotanimator", 2.0, "linear", None, None))
+            self.assertNotIn("switch", p)
+            self.assertEqual(p["closed"], {"position": [0.0, 0.0, 0.0], "euler": [0.0, 0.0, 0.0]})   # the leaf's own origin: Arena authors the closed pose at the barrier root
+            self.assertEqual(p["open"]["euler"], [0.0, 0.0, 0.0])                                    # no rotation
+            want = -0.993 if p["part"].endswith("Left") else 0.993
+            self.assertEqual(p["open"]["position"], [0.0, want, 0.0])                                # a pure local-y slide, the two leaves apart
+
+    def test_the_rows_validate_in_themselves_while_the_key_is_pending(self):
+        self.assertIn("arena_railwaystation", VD.PENDING_MIRROR_KEYS)                      # the lead's promotion (PLAN-RAILWAYSTATION item 9) empties this
+        self.assertNotIn("arena_railwaystation", VD.RELEASE_MAP_KEYS)
+        path = REPO / "tools" / "maps" / "railwaystation.doors.json"
+        descriptor = railway_descriptor()
+        self.assertEqual(VD.door_pose_errors(descriptor, path, None), [])                  # the waiver: no registry rows yet, no opened_barriers yet
+        # with the unit paths the descriptor will carry (item 9: opened_barriers = start_gates) the barrier rule is judged and passes
+        gates = dict(descriptor, opened_barriers=list(RAILWAY_GATES), start_gates=list(RAILWAY_GATES))
+        self.assertEqual(VD.door_pose_errors(gates, path, None), [])
+        errors = VD.door_pose_errors(dict(gates, opened_barriers=list(RAILWAY_GATES[:3])), path, None)
+        self.assertEqual(len(errors), 2, errors)                                           # the fourth gate's two leaves
+        self.assertTrue(all("is not an opened_barriers entry" in e for e in errors), errors)
+        # a group-level path would bypass the rows through the bake's legacy drop-all rule: refused
+        self.assertTrue(VD.door_pose_errors(dict(gates, opened_barriers=["DOORS", *RAILWAY_GATES]), path, None))
+        # without the waiver the mirror is compared like any other map's
+        from unittest.mock import patch
+        with patch.object(VD, "PENDING_MIRROR_KEYS", ()):
+            self.assertTrue(any("registry's DoorPoses" in e for e in VD.door_pose_errors(gates, path, None)))
+
+    def test_the_scan_row_reads_the_barriers_one_level_below_doors(self):
+        scans = E.DOT_SOURCES["arena_railwaystation"]["scans"]
+        self.assertEqual(scans, [{"root": "DOORS", "depth": 2, "at": False}])
+        self.assertEqual(E.DOT_SOURCES["arena_railwaystation"]["scene"], RAILWAY_SCENE)
+        self.assertNotIn("arena_railwaystation", E.MAP_SOURCES)                            # DotAnimators only: no Animator, no clip
+
+    def test_the_released_maps_scan_rows_are_untouched(self):
+        self.assertEqual(E.DOT_SOURCES["arena_yard"]["scans"], [{"root": "DOORS", "depth": 2, "at": False}])
+        self.assertEqual(E.DOT_SOURCES["arena_iceberg"]["scans"], [{"root": "DOORS", "depth": 3, "at": True}])
+        self.assertEqual(E.DOT_SOURCES["arena_bay5"]["scans"], [{"root": "WAREHOUSE_DOORS (1)", "depth": 2, "at": False},
+                                                                  {"root": "OLD_WAREHOUSE_DOORS", "depth": 2, "at": True}])
+        for stem in ("equator", "bay5", "airpit", "bowl", "iceberg", "autoservice", "yard"):
+            text = (REPO / "tools" / "maps" / f"{stem}.doors.json").read_text(encoding="utf-8")
+            self.assertNotIn("railwaystation", text, stem)
+            self.assertNotIn("Sliding_Doors", text, stem)
+
+    def test_the_registry_has_no_door_rows_for_railway_station_yet(self):
+        entries = VD.registry_entries((REPO / "ArenaMapPort.Shared" / "ArenaMapDescriptor.cs").read_text(encoding="utf-8"))
+        self.assertIsNone(entries["RailwayStation"].get("DoorPoses"))                      # the promotion pastes E.render_csharp(rows) into the RailwayStation row
+
+    def test_the_csharp_literal_has_eight_rows_with_the_sidecar_numbers(self):
+        text = E.render_csharp(self.rows)
+        self.assertEqual(text.count("new ArenaDoorPose("), 8)
+        self.assertEqual(text.count('"dotanimator", "linear", null, null)'), 8)
+        self.assertEqual(text.count("new[] { 0.0f, -0.993f, 0.0f }"), 4)
+        self.assertEqual(text.count("new[] { 0.0f, 0.993f, 0.0f }"), 4)
+
+
+@unittest.skipUnless(HAVE_ARENA, "Arena is not installed")
+class RealRailwayStationDoorTests(unittest.TestCase):
+    """Railway Station's sidecar against the installed Arena (skipped without it) and the world drives the plan quotes."""
+
+    @classmethod
+    def setUpClass(cls):
+        for name in ("level159", "sharedassets159.assets"):
+            if not (ARENA_DATA / name).is_file():
+                raise unittest.SkipTest("Arena has no Railway Station levels")
+        try:
+            import UnityPy  # noqa: F401
+        except ImportError:
+            raise unittest.SkipTest("UnityPy is not installed")
+        package = Path(os.environ.get("ARENAMAPPORT_EXTRACT_ROOT", REPO / "work" / "extract")) / "railwaystation-native-v2"
+        cls.package = package if (package / "scenes" / f"{RAILWAY_SCENE}.json").is_file() else None
+        cls.text, cls.source, cls.summary = E.extract("arena_railwaystation", "auto", cls.package)
+
+    def test_the_tracked_sidecar_is_what_the_installed_arena_yields(self):
+        tracked = sidecar_doc("railwaystation")
+        fresh = json.loads(self.text)
+        self.assertEqual(fresh["poses"], tracked["poses"])
+        strip = lambda s: {k: v for k, v in s.items() if k != "arena_version"}
+        self.assertEqual(strip(fresh["source"]), strip(tracked["source"]))
+        self.assertEqual(fresh["_comment"], tracked["_comment"])
+        self.assertEqual(self.text, E.extract("arena_railwaystation", "auto", None)[0])    # byte-stable with or without the package
+        self.assertNotIn("\r", self.text)
+
+    def test_the_summary_counts_eight_animators_and_nothing_else(self):
+        scan = [line for line in self.summary if line.startswith("scan DOORS")][0]
+        self.assertIn("8 DotAnimator(s), 8 element(s), 8 pose(s) (0 switch row(s)), 0 inactive, 0 switch element(s) skipped", scan)
+        self.assertEqual(self.summary[-1], "poses 8: 8 dotanimator")
+        self.assertFalse([line for line in self.summary if line.startswith("WARN ")])
+        if self.package is not None:
+            self.assertTrue(any(line.startswith("package check: 8 pose(s) exist in railwaystation-native-v2") for line in self.summary))
+
+    def test_the_element_words_are_one_linear_move_each_and_doors_holds_the_four_units(self):
+        data_dir, _ = E.find_arena("auto")
+        scene = E.ArenaScene(data_dir, 159)
+        seen = {}
+        for root in scene.find_path("DOORS"):
+            for _rel, tpid in [("", root), *scene.descendants(root)]:
+                for obj in scene.monobehaviours(tpid):
+                    if scene.mono_class(obj) != E.DOT_SCRIPT:
+                        continue
+                    animator = E.decode_dot_animator(obj.get_raw_data())
+                    self.assertEqual(len(animator.elements), 1)
+                    element = animator.elements[0]
+                    seen[scene.path(tpid)] = (element.kind, element.ease, round(element.seconds, 3), len(element.keys),
+                                              tuple(round(v, 3) for v in element.target))
+        self.assertEqual(seen, {f"{g}/{leaf}": (E.DOT_KIND_MOVE, 1, 2.0, 0, (0.0, -0.993 if leaf.endswith("Left") else 0.993, 0.0))
+                                for g in RAILWAY_GATES for leaf in RAILWAY_LEAVES})
+        units = sorted(path for path, _ in scene.descendants(scene.find_path("DOORS")[0]) if "/" not in path)
+        self.assertEqual(units, [g.removeprefix("DOORS/") for g in RAILWAY_GATES])        # DOORS holds exactly the four gates; every path is unique
+
+    def test_the_leaves_slide_along_world_z_and_apart(self):
+        data_dir, _ = E.find_arena("auto")
+        scene = E.ArenaScene(data_dir, 159)
+        drives = {}
+        for row in sidecar_doc("railwaystation")["poses"]:
+            roots = scene.find_path(row["barrier"] + "/" + row["part"])
+            self.assertEqual(len(roots), 1, row["barrier"])                                 # a unique path: no `at` is needed
+            chain, t = [], roots[0]
+            while t:
+                chain.append(scene.local(t))
+                t = scene.tr[t]["m_Father"]["m_PathID"]
+            chain.reverse()
+            closed, opened = list(chain), list(chain)
+            closed[-1] = (tuple(row["closed"]["position"]), chain[-1][1], chain[-1][2])
+            opened[-1] = (tuple(row["open"]["position"]), chain[-1][1], chain[-1][2])
+            drives[(row["barrier"], row["part"])] = [round(b - a, 3) for a, b in zip(E.world_position_of(closed), E.world_position_of(opened))]
+        for (barrier, part), drive in drives.items():
+            self.assertEqual((drive[0], drive[1]), (0.0, 0.0), (barrier, part))             # no x or y component: the leaves slide along world z
+            west = barrier in RAILWAY_GATES[:2]
+            self.assertAlmostEqual(abs(drive[2]), 1.058 if west else 0.993, delta=0.002, msg=(barrier, part, drive))
+            self.assertEqual(drive[2] > 0, part.endswith("Left"), (barrier, part))          # the Left leaf moves to +z, the Right to -z
+        # the two west gates stand at x -49.16 (z -10.35 and 1.95), the two east gates at x 69.49 (z -4.12 and -9.49)
+        for barrier, (x, z) in zip(RAILWAY_GATES, ((-49.16, -10.35), (-49.16, 1.952), (69.49, -4.117), (69.49, -9.487))):
+            world = scene.world_position(scene.find_path(barrier)[0])
+            self.assertAlmostEqual(world[0], x, delta=0.01)
+            self.assertAlmostEqual(world[2], z, delta=0.01)
 
 
 if __name__ == "__main__":

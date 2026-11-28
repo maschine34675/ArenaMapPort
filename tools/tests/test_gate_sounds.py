@@ -693,7 +693,7 @@ class IcebergFitTests(unittest.TestCase):
         self.assertEqual({n: (s["event_s"], s["body"]) for n, s in entries.items()},
                          {"arena_san_gates_blue": (2.55, [1.0, 2.4]), "arena_san_gates_red": (5.15, [0.8, 5.0]),
                           "arena_equator_old_slide_doors": (2.61, [0.4, 2.45])})
-        self.assertEqual(sorted(fit["map_clips"]), sorted([ICEBERG, AUTOSERVICE, "arena_yard"]))   # Yard joined the table on 2026-11-20 (its own tests at the end of this file)    # Autoservice's four clips are its own (2026-11-11)
+        self.assertEqual(sorted(fit["map_clips"]), sorted([ICEBERG, AUTOSERVICE, "arena_yard", "arena_railwaystation", "arena_prison"]))   # Yard joined the table on 2026-11-20 (its own tests at the end of this file)    # Autoservice's four clips are its own (2026-11-11)
 
     def test_the_shared_clip_keeps_equators_entry_for_equator(self):
         fit = G.load_fit()
@@ -1053,7 +1053,7 @@ class AutoserviceRowSidecarTests(unittest.TestCase):
             self.assertEqual((spec["mode"], spec["event_s"], spec["body"]), ("body_cut", event, body), name)
             self.assertNotIn("bake_pitch", spec)
             self.assertIsNone(G.clip_fit(fit, "arena_bowl", name))                                      # no other map sees them
-        self.assertEqual(sorted(fit["map_clips"]), sorted([ICEBERG, AUTOSERVICE, "arena_yard"]))   # Yard joined the table on 2026-11-20 (its own tests at the end of this file)
+        self.assertEqual(sorted(fit["map_clips"]), sorted([ICEBERG, AUTOSERVICE, "arena_yard", "arena_railwaystation", "arena_prison"]))   # Yard joined the table on 2026-11-20 (its own tests at the end of this file)
 
     def test_the_crowdless_map_with_no_pitch_bake_ships_the_clips_as_arena_decodes_them(self):
         # the bake exists to keep a key-source clip from shipping byte for byte; these clips live in sharedassets112, which is no key source
@@ -1288,7 +1288,7 @@ class YardRowSidecarTests(unittest.TestCase):
         self.assertEqual(fit["map_clips"][YARD][YARD_FULL], {"mode": "body_cut", "bake_pitch": 1.5, "event_s": 5.07, "body": [0.5, 4.85]})
         for name in (YARD_METALL, YARD_FULL):
             self.assertIsNone(G.clip_fit(fit, "arena_bowl", name))                                       # no other map sees them
-        self.assertEqual(sorted(fit["map_clips"]), sorted([ICEBERG, AUTOSERVICE, YARD]))
+        self.assertEqual(sorted(fit["map_clips"]), sorted([ICEBERG, AUTOSERVICE, YARD, "arena_railwaystation", "arena_prison"]))
 
     def test_the_released_maps_sidecars_know_nothing_of_yard(self):
         for key in MAPS + (ICEBERG, AUTOSERVICE):
@@ -1424,6 +1424,427 @@ class YardPackageTests(unittest.TestCase):
                     samples, rate = G.read_wav(wav)
                     self.assertNotEqual(shipped, wav)
                     self.assertEqual(shipped, G.write_wav(G.resample_speed(samples, bake), rate))
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Railway Station (2026-11-28, PLAN-RAILWAYSTATION item 8): the Sound scene (level 266) holds eight EntitySoundPlayers, four of them serve the
+# TeamFight sliding gates (the other four are BlastGang's and are skipped); all play one clip at authored pitch 1.15 and name no mixer group.
+# Catalog-only until the promotion, so the released loops above stay as they are.
+# ---------------------------------------------------------------------------------------------------------------------------------
+
+RAILWAY = "arena_railwaystation"
+RAILWAY_CLIP = "arena_train_old_slide_doors"
+RAILWAY_GATES = tuple(f"DOORS/Sliding_Doors ({n})" for n in (1, 2, 3, 4))
+HAVE_RAILWAY_PACKAGE = (PACKAGE / RAILWAY / G.MANIFEST_NAME).is_file()
+
+
+class RailwayStationRowSidecarTests(unittest.TestCase):
+    """tools/maps/railwaystation.gatesounds.json (tracked): what it says, and that every gate part of the port has exactly one sound."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.path = REPO / "tools" / "maps" / "railwaystation.gatesounds.json"
+        cls.doc = json.loads(cls.path.read_text(encoding="utf-8"))
+        cls.rows = cls.doc["rows"]
+        cls.doors = json.loads((REPO / "tools" / "maps" / "railwaystation.doors.json").read_text(encoding="utf-8"))
+
+    def test_four_rows_one_clip_four_skipped_and_the_mixer_block_of_the_other_maps(self):
+        self.assertEqual((self.doc["schema_version"], self.doc["key"]), (1, RAILWAY))
+        self.assertEqual(len(self.rows), 4)
+        self.assertEqual([c["id"] for c in self.doc["clips"]], [RAILWAY_CLIP])
+        self.assertEqual(self.doc["mixer"], sidecar("arena_equator")["mixer"])                       # one mixer block on every map
+        self.assertEqual(self.doc["source"]["gate_scene"], {"scene": "Arena_Train_TeamFight_DesignStuff", "level": 159})
+        self.assertEqual(self.doc["source"]["sound_scene"], {"level": 266})
+        clip = self.doc["clips"][0]
+        self.assertEqual((clip["asset"], clip["path_id"], clip["format"], clip["channels"], clip["sample_rate"], clip["seconds"]),
+                         ("sharedassets187.assets", 2, "PCM16", 2, 44100, 2.4228))
+        self.assertEqual(clip["resource"], {"file": "sharedassets187.resource", "offset": 0, "size": 427520})
+        # four BlastGang players: two stand on a gate's xz one metre higher than the TeamFight player (duplicates), two have no gate near
+        self.assertEqual(len(self.doc["skipped"]), 4)
+        for item in self.doc["skipped"]:
+            self.assertIn("/Blast_gang/", item["origin"])
+        self.assertEqual(sorted(("duplicate" if "duplicate of" in i["reason"] else "another mode") for i in self.doc["skipped"]),
+                         ["another mode", "another mode", "duplicate", "duplicate"])
+
+    def test_every_gate_unit_has_one_sound_on_its_root_with_the_source_numbers(self):
+        by_barrier = {r["barrier"]: r for r in self.rows}
+        self.assertEqual(sorted(by_barrier), list(RAILWAY_GATES))
+        self.assertEqual({b: r["emitter"] for b, r in by_barrier.items()},
+                         {RAILWAY_GATES[0]: [-49.215, 0.502, -10.359], RAILWAY_GATES[1]: [-49.219, 0.496, 1.96],
+                          RAILWAY_GATES[2]: [69.49, -0.557, -4.104], RAILWAY_GATES[3]: [69.49, -0.56, -9.485]})
+        for row in self.rows:
+            self.assertEqual((row["part"], row["at"], row["closed_position"], row["clip"]), (None, None, None, RAILWAY_CLIP))
+            self.assertEqual((row["source_volume"], row["player_volume"], row["authored_pitch"], row["pitch"]), (1.0, 0.95, 1.15, 1.0))
+            self.assertEqual((row["min_distance"], row["max_distance"]), (0.2, 30.0))
+            self.assertEqual((row["mixer"], row["mixer_db"], row["source_mixer"]), (None, 0.0, None))       # no mixer group: 0 dB, like Iceberg's
+            self.assertLessEqual(row["match_distance"], 0.06)
+            self.assertAlmostEqual(gain_db(row), 20 * math.log10(0.95), places=3)
+
+    def test_every_moving_part_has_exactly_one_sound_and_every_row_resolves(self):
+        units = part_units_from(self.doors)
+        self.assertEqual(len(units), 8)                                                       # four gates, two leaves each
+        for unit in units:
+            found = [r for r in self.rows if G.row_applies(r, unit[0], unit[1], unit[2], unit[3])]
+            self.assertEqual(len(found), 1, f"{unit} has {len(found)} sounds")
+        for row in self.rows:
+            self.assertTrue(G.row_resolves(row, self.doors["poses"]), row["origin"])
+
+    def test_the_validator_accepts_the_sidecar_against_the_door_rows(self):
+        # the descriptor row does not exist yet: the validator reads the sidecar of the same stem next to the doors sidecar
+        stub = {"key": RAILWAY, "opened_barriers": list(RAILWAY_GATES), "all_scene_names": ["Arena_Train_TeamFight_DesignStuff"]}
+        self.assertEqual(VD.gate_sound_errors(stub, self.path, REPO / "tools" / "maps" / "railwaystation.doors.json"), [])
+
+    def test_the_text_is_what_the_cli_writes_and_holds_no_hash(self):
+        text = self.path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        self.assertEqual(text, G.render_rows_sidecar(self.doc))
+        self.assertNotRegex(text, r"[0-9a-f]{40,}")
+
+    def test_the_maps_row_needs_no_option_and_the_fit_entry_is_this_maps_own(self):
+        self.assertEqual(G.MAPS[RAILWAY], {"stem": "railwaystation", "scenes": ("sound",)})        # default margin and nearest-place rule
+        fit = G.load_fit()
+        self.assertEqual(sorted(fit["map_clips"][RAILWAY]), [RAILWAY_CLIP])
+        self.assertNotIn(RAILWAY_CLIP, fit["clips"])                                                # the shared table is the four older maps'
+        self.assertEqual(fit["map_clips"][RAILWAY][RAILWAY_CLIP], {"mode": "body_cut", "bake_pitch": 1.15, "event_s": 1.70, "body": [0.3, 1.55]})
+        for key in MAPS + (ICEBERG, AUTOSERVICE, "arena_yard"):
+            self.assertIsNone(G.clip_fit(fit, key, RAILWAY_CLIP), key)                              # no other map sees it
+        spec = G.clip_fit(fit, RAILWAY, RAILWAY_CLIP)
+        self.assertTrue(0 < spec["body"][0] < spec["body"][1] < spec["event_s"])
+        # the authored pitch of the rows is the bake: the extractor refuses a clip whose bake differs from the authored pitch
+        self.assertEqual({r["authored_pitch"] for r in self.rows}, {spec["bake_pitch"]})
+
+    def test_the_released_maps_sidecars_know_nothing_of_railway_station(self):
+        for key in MAPS + (ICEBERG, AUTOSERVICE, "arena_yard"):
+            text = (REPO / "tools" / "maps" / f"{key.removeprefix('arena_')}.gatesounds.json").read_text(encoding="utf-8")
+            self.assertNotIn("railwaystation", text, key)
+            self.assertNotIn("arena_train", text, key)
+
+    def test_the_clip_lives_in_no_key_source_file_of_any_map(self):
+        files = G.key_source_files()                                         # the base names of every map's sampled streams
+        self.assertNotIn("sharedassets187.resource", files)
+        self.assertNotIn("sharedassets187.assets", files)
+        self.assertNotIn("sharedassets266.assets", files)
+        for clip in self.doc["clips"]:
+            self.assertNotIn(Path(clip["resource"]["file"]).name, files)
+        table = json.loads(G.KEY_SOURCES.read_text(encoding="utf-8"))["maps"][RAILWAY]
+        self.assertEqual(sorted({Path(f).name for entry in table for f in entry["files"]}),
+                         ["sharedassets156.assets.resS", "sharedassets158.assets.resS", "sharedassets159.assets.resS", "sharedassets161.assets.resS"])
+
+    def test_the_client_build_stages_nothing_of_this_map_before_the_promotion(self):
+        # the csproj names the maps it stages one by one (ArenaMapPortStageGateSounds); the promotion adds this map's row, nothing does before
+        text = (REPO / "ArenaMapPort.Client" / "ArenaMapPort.Client.csproj").read_text(encoding="utf-8")
+        self.assertNotIn("arena_railwaystation", text)
+
+
+@unittest.skipUnless(HAVE_ARENA, "Arena is not installed")
+class RealRailwayStationRowTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not (ARENA / "level266").is_file() or not (ARENA / "level159").is_file():
+            raise unittest.SkipTest("Arena has no Railway Station levels")
+        cls.version = G.doors.arena_version(ARENA)
+        cls.mixers = G.MixerBook(ARENA)
+
+    def test_the_tracked_sidecar_is_what_the_installed_arena_gives(self):
+        doc = G.extract_rows(RAILWAY, ARENA, self.version, self.mixers)
+        tracked = (REPO / "tools" / "maps" / "railwaystation.gatesounds.json").read_bytes().decode("utf-8").replace("\r\n", "\n")
+        self.assertEqual(as_read_from(G.render_rows_sidecar(doc), self.version, tracked), tracked)
+
+    def test_the_sound_scene_holds_eight_players_and_the_numbers_are_the_source_ones(self):
+        scene = G.doors.ArenaScene(ARENA, 266)
+        emitters = G.read_emitters(scene, 266)
+        self.assertEqual(len(emitters), 8)
+        by_path = {e.path.removeprefix("ARENA_TRAIN_GATES/"): e.player for e in emitters}
+        self.assertEqual(sorted(by_path), ["Blast_gang/Sliding_door_1", "Blast_gang/Sliding_door_2", "Blast_gang/Sliding_door_3",
+                                           "Blast_gang/Sliding_door_4", "Sliding_door_1", "Sliding_door_2", "Sliding_door_3", "Sliding_door_4"])
+        for path, player in by_path.items():
+            with self.subTest(player=path):
+                self.assertAlmostEqual(player["pitch"], 1.15, places=5)
+                self.assertAlmostEqual(player["volume"], 0.95, places=5)
+                self.assertFalse(player["mixer"][1])                                # no mixer group on any of the eight
+
+    def test_the_default_join_rules_are_enough(self):
+        doc = G.extract_rows(RAILWAY, ARENA, self.version, self.mixers)
+        self.assertEqual(sorted(r["match_distance"] for r in doc["rows"]), [0.002, 0.013, 0.056, 0.059])
+
+
+@unittest.skipUnless(HAVE_RAILWAY_PACKAGE, "work/extract/gate-sounds/arena_railwaystation is not extracted (tools/extract/extract_gate_sounds.py clips --map arena_railwaystation)")
+class RailwayStationPackageTests(unittest.TestCase):
+    """Railway Station's ignored package as the extractor left it: manifest, WAV, seam table, the key-source rule over EVERY map (skips without it)."""
+
+    FRAMES = 92907                                    # int(106844 / 1.15)
+    SEAMS_OK = (8, 10)
+    PICK_AT_HALF = (0.797, 0.903)                      # removal and where the end event lands at SpawnGateDriveScale 0.5
+
+    @classmethod
+    def setUpClass(cls):
+        cls.manifest = json.loads((PACKAGE / RAILWAY / G.MANIFEST_NAME).read_text(encoding="utf-8"))
+
+    def test_manifest_rows_are_the_tracked_rows_and_the_wav_is_intact(self):
+        manifest = self.manifest
+        self.assertEqual((manifest["schema_version"], manifest["map_key"]), (1, RAILWAY))
+        self.assertEqual(manifest["rows"], sidecar_of("railwaystation")["rows"])
+        self.assertEqual(manifest["mixer"], sidecar_of("railwaystation")["mixer"])
+        self.assertEqual(sorted(p.name for p in (PACKAGE / RAILWAY).iterdir()), sorted([G.MANIFEST_NAME, RAILWAY_CLIP + ".wav"]))
+        (clip,) = manifest["clips"]
+        blob = (PACKAGE / RAILWAY / clip["file"]).read_bytes()
+        self.assertEqual((clip["id"], clip["bytes"], clip["sha256"]), (RAILWAY_CLIP, len(blob), hashlib.sha256(blob).hexdigest()))
+        self.assertEqual((clip["channels"], clip["sampleRate"], clip["frames"]), (2, 44100, self.FRAMES))
+        self.assertEqual(len(blob), 44 + 4 * clip["frames"])
+        self.assertEqual((clip["pitch_baked"], clip["baked_pitch"]), (True, 1.15))
+        self.assertEqual(set(clip["source"]), {"asset", "path_id", "format", "resource"})
+        self.assertEqual(self.FRAMES, int(106844 / 1.15))                      # the authored 2.4228 s over the pitch
+
+    def test_the_seam_table_is_consistent_and_the_runtime_pick_is_the_reviewed_one(self):
+        fit = self.manifest["clips"][0]["fit"]
+        self.assertEqual(fit["mode"], "body_cut")
+        self.assertEqual((fit["xfade_s"], fit["xfade_f"]), (0.06, 2646))
+        self.assertEqual((sum(1 for s in fit["seams"] if s["ok"]), len(fit["seams"])), self.SEAMS_OK)
+        lo, hi = fit["body_f"]
+        for seam in fit["seams"]:
+            self.assertAlmostEqual((seam["c1f"] - seam["c0f"]) / 44100, seam["remove_s"], delta=0.001)
+            self.assertGreaterEqual(seam["c0f"] - fit["xfade_f"], lo)
+            self.assertLessEqual(seam["c1f"], hi + int(0.005 * 44100))
+        half = [s for s in fit["seams"] if s["ok"] and s["remove_s"] <= 0.5 * fit["event_s"] + 1e-9]
+        pick = max(half, key=lambda s: s["remove_s"])
+        self.assertEqual(pick["remove_s"], self.PICK_AT_HALF[0])
+        self.assertAlmostEqual(fit["event_s"] - pick["remove_s"], self.PICK_AT_HALF[1], places=3)
+
+    def test_no_shipped_sample_run_occurs_in_a_key_source_file_of_any_map(self):
+        if not (ARENA / "level266").is_file():
+            self.skipTest("Arena is not installed")
+        table = json.loads(G.KEY_SOURCES.read_text(encoding="utf-8"))["maps"]
+        files = sorted({ARENA / Path(f).name for entries in table.values() for entry in entries for f in entry["files"]})
+        present = [f for f in files if f.is_file()]
+        self.assertEqual(len(present), len(files), [f.name for f in files if not f.is_file()])    # every sampled stream of every map is there
+        clip = self.manifest["clips"][0]
+        self.assertNotIn(Path(clip["source"]["resource"]["file"]).name, {f.name for f in files})
+        pcm = wav_pcm(PACKAGE / RAILWAY / clip["file"])
+        for path in present:
+            with self.subTest(file=path.name):
+                self.assertFalse(contains_pcm(path, pcm), f"{clip['id']} occurs in {path.name}")
+
+    @unittest.skipUnless(HAVE_ARENA, "Arena is not installed")
+    def test_the_shipped_clip_is_the_pitch_bake_of_arenas_clip_and_no_copy(self):
+        decode = G.arena_decoder(ARENA)
+        (entry,) = sidecar_of("railwaystation")["clips"]
+        wav, metadata = decode(entry)
+        shipped = (PACKAGE / RAILWAY / (entry["id"] + ".wav")).read_bytes()
+        self.assertEqual(metadata["m_Name"], entry["id"])
+        self.assertEqual(metadata["m_Resource"]["m_Source"], entry["resource"]["file"])
+        samples, rate = G.read_wav(wav)
+        self.assertNotEqual(shipped, wav)
+        self.assertEqual(shipped, G.write_wav(G.resample_speed(samples, 1.15), rate))
+        # and not even the unbaked decode occurs in the resource file Arena keeps it in: the bake is what the key-source rule asks for elsewhere
+        self.assertFalse(contains_pcm(ARENA / entry["resource"]["file"], wav_pcm(PACKAGE / RAILWAY / (entry["id"] + ".wav"))))
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Prison (2026-11-28, PLAN-PRISON item 9): two players of the Sound scene (level 205, ARENA_SOUND_GATES) serve the two portcullis gates, both
+# PCM16 clips of 3.348 s that the client fits to the halved drives; a third player (another mode's gate) is skipped. The player names no mixer
+# group (null, 0 dB: the plan's "the tool bakes ArenaGates" was wrong, the source wins). Catalog-only until the promotion.
+# ---------------------------------------------------------------------------------------------------------------------------------
+
+PRISON = "arena_prison"
+PRISON_NORTH = "DOORS/SPAWN_GATE_DEF"
+PRISON_SOUTH = "DOORS/Tower_spawn_gate"
+PRISON_NORTH_CLIP = "arena_prison_metal_gates_02_full"
+PRISON_SOUTH_CLIP = "arena_prison_metal_gates_01_full"
+HAVE_PRISON_PACKAGE = (PACKAGE / PRISON / G.MANIFEST_NAME).is_file()
+
+
+class PrisonRowSidecarTests(unittest.TestCase):
+    """tools/maps/prison.gatesounds.json (tracked): what it says, and that both gates of the port have exactly one sound."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.path = REPO / "tools" / "maps" / "prison.gatesounds.json"
+        cls.doc = json.loads(cls.path.read_text(encoding="utf-8"))
+        cls.rows = cls.doc["rows"]
+        cls.doors = json.loads((REPO / "tools" / "maps" / "prison.doors.json").read_text(encoding="utf-8"))
+
+    def test_two_rows_two_clips_one_skipped_and_the_mixer_block_of_the_other_maps(self):
+        self.assertEqual((self.doc["schema_version"], self.doc["key"]), (1, PRISON))
+        self.assertEqual(len(self.rows), 2)
+        self.assertEqual({c["id"] for c in self.doc["clips"]}, {PRISON_NORTH_CLIP, PRISON_SOUTH_CLIP})
+        self.assertEqual(self.doc["mixer"], sidecar("arena_equator")["mixer"])                      # one mixer block on every map
+        self.assertEqual(self.doc["source"]["gate_scene"], {"scene": "Arena_Prison_TeamFight_DesignStuff", "level": 103})
+        self.assertEqual(self.doc["source"]["sound_scene"], {"level": 205})
+        self.assertEqual(len(self.doc["skipped"]), 1)                                               # GATE_TER (1): 28.3 m from the south gate
+        self.assertEqual(self.doc["skipped"][0]["origin"], "level205 ARENA_SOUND_GATES/GATE_TER (1)")
+        self.assertIn("another mode", self.doc["skipped"][0]["reason"])
+        for clip in self.doc["clips"]:
+            self.assertEqual((clip["asset"], clip["resource"]["file"], clip["format"], clip["channels"], clip["sample_rate"]),
+                             ("sharedassets205.assets", "sharedassets205.resource", "PCM16", 2, 44100), clip["id"])
+            self.assertEqual((clip["seconds"], clip["resource"]["size"]), (3.3483, 590784), clip["id"])
+        self.assertEqual({c["id"]: c["path_id"] for c in self.doc["clips"]}, {PRISON_NORTH_CLIP: 6, PRISON_SOUTH_CLIP: 11})
+
+    def test_each_gate_has_one_sound_on_its_root_and_the_player_names_no_mixer(self):
+        by_barrier = {r["barrier"]: r for r in self.rows}
+        self.assertEqual(sorted(by_barrier), [PRISON_NORTH, PRISON_SOUTH])
+        north, south = by_barrier[PRISON_NORTH], by_barrier[PRISON_SOUTH]
+        self.assertEqual((north["clip"], south["clip"]), (PRISON_NORTH_CLIP, PRISON_SOUTH_CLIP))
+        self.assertEqual((north["emitter"], south["emitter"]), ([1.834, 6.886, -6.997], [-6.552, 1.92, -95.117]))
+        self.assertEqual((north["origin"], south["origin"]), ("level205 ARENA_SOUND_GATES/GATE_CS", "level205 ARENA_SOUND_GATES/GATE_TER"))
+        self.assertEqual((north["match_distance"], south["match_distance"]), (0.058, 0.529))
+        self.assertEqual((north["min_distance"], south["min_distance"], north["max_distance"], south["max_distance"]), (0.2, 0.15, 30.0, 30.0))
+        for row in self.rows:
+            self.assertEqual((row["part"], row["at"], row["closed_position"]), ("", None, None))   # the gate root itself moves
+            self.assertEqual((row["mixer"], row["mixer_db"], row["source_mixer"]), (None, 0.0, None))
+            self.assertEqual((row["source_volume"], row["player_volume"], row["authored_pitch"], row["pitch"]), (1.0, 0.9, 1.0, 1.0))
+            self.assertAlmostEqual(gain_db(row), 20 * math.log10(0.9), places=6)                      # 0 dB mixer: 15 dB louder than Yard's rows
+
+    def test_every_row_resolves_and_every_moving_part_has_exactly_one_sound(self):
+        units = part_units_from(self.doors)
+        self.assertEqual({(u[0], u[1]) for u in units}, {(PRISON_NORTH, ""), (PRISON_SOUTH, "")})
+        for unit in units:
+            found = [r for r in self.rows if G.row_applies(r, unit[0], unit[1], unit[2], unit[3])]
+            self.assertEqual(len(found), 1, f"{unit} has {len(found)} sounds")
+        for row in self.rows:
+            self.assertTrue(G.row_resolves(row, self.doors["poses"]), row["origin"])
+
+    def test_the_validator_accepts_the_sidecar_against_the_descriptor_and_the_door_rows(self):
+        descriptor = json.loads((REPO / "tools" / "maps" / "prison.json").read_text(encoding="utf-8"))
+        self.assertEqual(VD.gate_sound_errors(descriptor, self.path, REPO / "tools" / "maps" / "prison.doors.json"), [])
+
+    def test_the_text_is_what_the_cli_writes_and_holds_no_hash(self):
+        text = self.path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        self.assertEqual(text, G.render_rows_sidecar(self.doc))
+        self.assertNotRegex(text, r"[0-9a-f]{40,}")
+
+    def test_the_maps_row_needs_no_option_and_the_fit_entries_are_this_maps_own(self):
+        self.assertEqual(G.MAPS[PRISON], {"stem": "prison", "scenes": ("sound",)})                      # default margin and nearest-place rule
+        fit = G.load_fit()
+        self.assertEqual(sorted(fit["map_clips"][PRISON]), sorted([PRISON_NORTH_CLIP, PRISON_SOUTH_CLIP]))
+        self.assertFalse({PRISON_NORTH_CLIP, PRISON_SOUTH_CLIP} & set(fit["clips"]))                    # the shared table is the four older maps'
+        for name in (PRISON_NORTH_CLIP, PRISON_SOUTH_CLIP):
+            self.assertEqual(fit["map_clips"][PRISON][name], {"mode": "body_cut", "event_s": 2.0, "body": [0.5, 1.8]})
+            self.assertNotIn("bake_pitch", fit["map_clips"][PRISON][name])                               # authored pitch 1.0: nothing to bake
+            self.assertIsNone(G.clip_fit(fit, "arena_bowl", name))                                       # no other map sees them
+
+    def test_the_released_maps_sidecars_know_nothing_of_prison(self):
+        for key in MAPS + (ICEBERG, AUTOSERVICE):
+            text = (REPO / "tools" / "maps" / f"{STEM[key]}.gatesounds.json").read_text(encoding="utf-8")
+            self.assertNotIn("arena_prison", text, key)
+        self.assertEqual((len(sidecar(ICEBERG)["rows"]), len(sidecar(AUTOSERVICE)["rows"])), (6, 4))
+        self.assertEqual(len(sidecar_of("yard")["rows"]), 3)
+
+    def test_the_clips_live_in_no_key_source_file_of_any_map(self):
+        files = G.key_source_files()                                         # the base names of every map's sampled streams, Prison's own included
+        self.assertNotIn("sharedassets205.resource", files)
+        self.assertNotIn("sharedassets205.assets", files)
+        for clip in self.doc["clips"]:
+            self.assertNotIn(Path(clip["resource"]["file"]).name, files)
+        table = json.loads(G.KEY_SOURCES.read_text(encoding="utf-8"))["maps"][PRISON]
+        self.assertEqual(sorted({Path(f).name for entry in table for f in entry["files"]}),
+                         ["sharedassets100.assets.resS", "sharedassets102.assets.resS", "sharedassets103.assets.resS", "sharedassets98.assets.resS"])
+        self.assertNotIn(205, {entry["index"] for entry in table})                                       # the Sound scene is no key-source scene of Prison
+
+
+@unittest.skipUnless(HAVE_ARENA, "Arena is not installed")
+class RealPrisonRowTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not (ARENA / "level205").is_file() or not (ARENA / "level103").is_file():
+            raise unittest.SkipTest("Arena has no Prison levels")
+        cls.version = G.doors.arena_version(ARENA)
+        cls.mixers = G.MixerBook(ARENA)
+
+    def test_the_tracked_sidecar_is_what_the_installed_arena_gives(self):
+        doc = G.extract_rows(PRISON, ARENA, self.version, self.mixers)
+        tracked = (REPO / "tools" / "maps" / "prison.gatesounds.json").read_bytes().decode("utf-8").replace("\r\n", "\n")
+        self.assertEqual(as_read_from(G.render_rows_sidecar(doc), self.version, tracked), tracked)
+
+    def test_the_sound_scene_holds_three_players_and_the_numbers_are_the_survey_ones(self):
+        scene = G.doors.ArenaScene(ARENA, 205)
+        emitters = G.read_emitters(scene, 205)
+        self.assertEqual(len(emitters), 3)
+        by_path = {e.path.removeprefix("ARENA_SOUND_GATES/"): e.player for e in emitters}
+        self.assertEqual(sorted(by_path), ["GATE_CS", "GATE_TER", "GATE_TER (1)"])
+        for player in by_path.values():
+            self.assertEqual(player["pitch"], 1.0)
+            self.assertEqual(player["mixer"][1], 0)                                                       # no mixer group named
+        self.assertAlmostEqual(by_path["GATE_CS"]["volume"], 0.9, places=5)
+        self.assertAlmostEqual(by_path["GATE_TER (1)"]["volume"], 0.95, places=5)
+
+    def test_the_default_join_rules_are_enough(self):
+        doc = G.extract_rows(PRISON, ARENA, self.version, self.mixers)
+        self.assertEqual(sorted(r["match_distance"] for r in doc["rows"]), [0.058, 0.529])
+
+
+@unittest.skipUnless(HAVE_PRISON_PACKAGE, "work/extract/gate-sounds/arena_prison is not extracted (tools/extract/extract_gate_sounds.py clips --map arena_prison)")
+class PrisonPackageTests(unittest.TestCase):
+    """Prison's ignored package as the extractor left it: manifest, WAVs, seam tables, the key-source rule over EVERY map (skips without it)."""
+
+    FRAMES = 147662                                                      # 3.3483 s at 44.1 kHz, as decoded (no pitch bake)
+    PICKS_AT_HALF = {PRISON_NORTH_CLIP: (0.999, 1.001), PRISON_SOUTH_CLIP: (0.803, 1.197)}    # removal and where the end event lands at SpawnGateDriveScale 0.5
+    SEAMS_OK = {PRISON_NORTH_CLIP: (10, 11), PRISON_SOUTH_CLIP: (9, 11)}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.manifest = json.loads((PACKAGE / PRISON / G.MANIFEST_NAME).read_text(encoding="utf-8"))
+
+    def test_manifest_rows_are_the_tracked_rows_and_every_wav_is_intact(self):
+        manifest = self.manifest
+        self.assertEqual((manifest["schema_version"], manifest["map_key"]), (1, PRISON))
+        self.assertEqual(manifest["rows"], sidecar_of("prison")["rows"])
+        self.assertEqual(manifest["mixer"], sidecar_of("prison")["mixer"])
+        self.assertEqual(sorted(p.name for p in (PACKAGE / PRISON).iterdir()), sorted([G.MANIFEST_NAME] + [c["file"] for c in manifest["clips"]]))
+        self.assertEqual({c["id"] for c in manifest["clips"]}, {PRISON_NORTH_CLIP, PRISON_SOUTH_CLIP})
+        for clip in manifest["clips"]:
+            with self.subTest(clip=clip["id"]):
+                blob = (PACKAGE / PRISON / clip["file"]).read_bytes()
+                self.assertEqual((clip["bytes"], clip["sha256"]), (len(blob), hashlib.sha256(blob).hexdigest()))
+                self.assertEqual((clip["channels"], clip["sampleRate"], clip["frames"]), (2, 44100, self.FRAMES))
+                self.assertEqual(len(blob), 44 + 4 * clip["frames"])
+                self.assertEqual((clip["pitch_baked"], clip["baked_pitch"]), (False, 1.0))
+                self.assertEqual(set(clip["source"]), {"asset", "path_id", "format", "resource"})
+
+    def test_seam_tables_are_consistent_and_the_runtime_picks_are_the_reviewed_ones(self):
+        for clip in self.manifest["clips"]:
+            fit = clip["fit"]
+            with self.subTest(clip=clip["id"]):
+                self.assertEqual(fit["mode"], "body_cut")
+                self.assertEqual((fit["xfade_s"], fit["xfade_f"], fit["event_s"], fit["body_f"]), (0.06, 2646, 2.0, [22050, 79380]))
+                self.assertEqual((sum(1 for s in fit["seams"] if s["ok"]), len(fit["seams"])), self.SEAMS_OK[clip["id"]])
+                lo, hi = fit["body_f"]
+                for seam in fit["seams"]:
+                    self.assertAlmostEqual((seam["c1f"] - seam["c0f"]) / 44100, seam["remove_s"], delta=0.001)
+                    self.assertGreaterEqual(seam["c0f"] - fit["xfade_f"], lo)
+                    self.assertLessEqual(seam["c1f"], hi + int(0.005 * 44100))
+                half = [s for s in fit["seams"] if s["ok"] and s["remove_s"] <= 0.5 * fit["event_s"] + 1e-9]
+                pick = max(half, key=lambda s: s["remove_s"])
+                removal, lands = self.PICKS_AT_HALF[clip["id"]]
+                self.assertEqual(pick["remove_s"], removal)
+                self.assertAlmostEqual(fit["event_s"] - pick["remove_s"], lands, places=3)
+        # the end step lands 1.0 s after the north gate's halved drive (1.05 s) and 1.2 s after the south gate's (1.0 s): the south clip's 1.0 s seam is not ok
+        # (its removal grid has ok seams at 0.803 and 1.004 only; 1.004 exceeds the 1.0 s the half scale allows)
+        late = {c["id"]: round(self.PICKS_AT_HALF[c["id"]][1] - 0.5 * c["fit"]["event_s"], 3) for c in self.manifest["clips"]}
+        self.assertEqual(late, {PRISON_NORTH_CLIP: 0.001, PRISON_SOUTH_CLIP: 0.197})
+
+    def test_no_shipped_sample_run_occurs_in_a_key_source_file_of_any_map(self):
+        if not (ARENA / "level205").is_file():
+            self.skipTest("Arena is not installed")
+        table = json.loads(G.KEY_SOURCES.read_text(encoding="utf-8"))["maps"]
+        files = sorted({ARENA / Path(f).name for entries in table.values() for entry in entries for f in entry["files"]})
+        present = [f for f in files if f.is_file()]
+        self.assertEqual(len(present), len(files), [f.name for f in files if not f.is_file()])    # every sampled stream of the nine maps is there
+        for clip in self.manifest["clips"]:
+            self.assertNotIn(Path(clip["source"]["resource"]["file"]).name, {f.name for f in files})
+            pcm = wav_pcm(PACKAGE / PRISON / clip["file"])
+            for path in present:
+                with self.subTest(clip=clip["id"], file=path.name):
+                    self.assertFalse(contains_pcm(path, pcm), f"{clip['id']} occurs in {path.name}")
+
+    @unittest.skipUnless(HAVE_ARENA, "Arena is not installed")
+    def test_every_shipped_clip_is_the_decode_of_arenas_clip(self):
+        decode = G.arena_decoder(ARENA)
+        for entry in sidecar_of("prison")["clips"]:
+            with self.subTest(clip=entry["id"]):
+                wav, metadata = decode(entry)
+                shipped = (PACKAGE / PRISON / (entry["id"] + ".wav")).read_bytes()
+                self.assertEqual(metadata["m_Name"], entry["id"])
+                self.assertEqual(metadata["m_Resource"]["m_Source"], entry["resource"]["file"])
+                self.assertEqual(shipped, wav)                                                            # authored pitch 1.0: shipped as decoded
 
 
 if __name__ == "__main__":

@@ -53,6 +53,14 @@ namespace ArenaMapPort.Client
     /// Amplify <c>Impostors/Examples/StandardCrossfade</c> trunk shader (2 renderers, plain <c>Diffuse</c>: no cutoff, no keyword, no alpha to misread).
     /// Both substitutes are inferred, not Arena's look; the switch <c>YardShaderStandins</c> (MaterialFixes, developer key) turns them off. The octahedron impostor shader
     /// (<c>sharedassets5</c>, loaded in process like the cloth) and <c>Custom/WireNetting</c> (EFT's shader bundle) need no row.</item>
+    /// <item>Railway Station (release 1.0.0 PLAN-RAILWAYSTATION item 12, 2026-11-28; Catalog-only until the lock-step promotion, so nothing here is reached by a raid
+    /// before it): three names, AutoService's list without the fog sheet (the station has none): <c>Cloth/ClothShader</c> (156 renderers, 150 of them inside the play box),
+    /// <c>Cloth/ClothShader_backface</c> (25, all inside) and <c>p0/Reflective/Bumped Specular SMap Baked</c> (3 renderers, all outside the play box: background buildings).
+    /// The same rows as AutoService (the cloth with the extended handling, the backface cloth two-sided, Baked to the plain SMap row), its own switch
+    /// <c>RailwayStationShaderStandins</c> (bound by the promotion, the seventh parameter of <see cref="FallbacksActive"/>). The 260 ANGRYMESH rocks inside the play box and
+    /// the olive trees (<c>Nature/SpeedTree8</c>) have no row, as on Iceberg: EFT carries those shaders in scene shared assets that the raid loads in process, and
+    /// <c>[RebindShaders]</c> on the first host raid decides. Prison needs no case: its three <c>Hidden/</c> names are in EFT's global shader bundle and its
+    /// global game manager assets, and its four other not-in-bundle names are the set Iceberg resolves in process with no row.</item>
     /// <item>Every other map, Equator included: an empty list, no fallback table. A name not allowed keeps the
     /// stand-in and is logged as unresolved (Error).</item>
     /// </list>
@@ -95,6 +103,7 @@ namespace ArenaMapPort.Client
         internal const bool BowlStandinsDefault = true;   // first-run default of BowlShaderStandins (new key, no migration)
         internal const bool AutoServiceStandinsDefault = true;   // first-run default of AutoServiceShaderStandins (new key, no migration)
         internal const bool YardStandinsDefault = true;          // first-run default of YardShaderStandins (new key bound by item 15, no migration)
+        internal const bool RailwayStationStandinsDefault = true;   // first-run default of RailwayStationShaderStandins (the key is bound by the promotion; no saved key can exist before)
         internal const FogSheetMode FogSheetModeDefault = FogSheetMode.StandIn;
         internal const float FogSheetOpacityDefault = 1f;
         internal const float FogSheetOpacityMin = 0f;
@@ -142,14 +151,23 @@ namespace ArenaMapPort.Client
             [StandardCrossfadeShader] = DiffuseShader,
         };
 
+        // Railway Station's own row (PLAN-RAILWAYSTATION item 12): the backface cloth draws from both sides, as on AirPit, AutoService and Yard. Its other two names
+        // (Cloth/ClothShader, p0/Reflective/Bumped Specular SMap Baked) keep the shipped rows.
+        static readonly Dictionary<string, string> RailwayStationTargets = new Dictionary<string, string>
+        {
+            [ClothBackfaceShader] = TwoSidedClothShader,
+        };
+
         internal static IReadOnlyDictionary<string, string> FallbackTable => Table;
         internal static IReadOnlyDictionary<string, string> YardFallbackTable => YardTargets;
+        internal static IReadOnlyDictionary<string, string> RailwayStationFallbackTable => RailwayStationTargets;
 
         static bool IsBay5(string mapKey) => mapKey == ArenaMapRegistry.Bay5.Key;
         static bool IsAirPit(string mapKey) => mapKey == ArenaMapRegistry.AirPit.Key;
         static bool IsBowl(string mapKey) => mapKey == ArenaMapRegistry.Bowl.Key;
         static bool IsAutoService(string mapKey) => mapKey == ArenaMapRegistry.AutoService.Key;
         static bool IsYard(string mapKey) => mapKey == ArenaMapRegistry.Yard.Key;
+        static bool IsRailwayStation(string mapKey) => mapKey == ArenaMapRegistry.RailwayStation.Key;
 
         /// <summary>
         /// The Arena shader names this map may rebind to an SPT substitute: its descriptor's
@@ -172,11 +190,13 @@ namespace ArenaMapPort.Client
         /// Whether the table is switched on for this map's raid: Bay5 follows the legacy
         /// <c>EnableShaderFallbacks</c> value only, AirPit its own key only (<c>AirPitShaderStandins</c>), Bowl its
         /// own key only (<c>BowlShaderStandins</c>), AutoService its own key only (<c>AutoServiceShaderStandins</c>), Yard its own key only
-        /// (<c>YardShaderStandins</c>, the sixth parameter, off unless a caller passes it), every other map is never on.
+        /// (<c>YardShaderStandins</c>, the sixth parameter, off unless a caller passes it), Railway Station its own key only
+        /// (<c>RailwayStationShaderStandins</c>, the seventh parameter, off unless a caller passes it), every other map is never on.
         /// </summary>
-        internal static bool FallbacksActive(string mapKey, bool bay5LegacySwitch, bool airPitSwitch, bool bowlSwitch, bool autoServiceSwitch = false, bool yardSwitch = false) =>
+        internal static bool FallbacksActive(string mapKey, bool bay5LegacySwitch, bool airPitSwitch, bool bowlSwitch, bool autoServiceSwitch = false, bool yardSwitch = false,
+            bool railwayStationSwitch = false) =>
             IsBay5(mapKey) ? bay5LegacySwitch : IsAirPit(mapKey) ? airPitSwitch : IsBowl(mapKey) ? bowlSwitch :
-            IsAutoService(mapKey) ? autoServiceSwitch : IsYard(mapKey) && yardSwitch;
+            IsAutoService(mapKey) ? autoServiceSwitch : IsYard(mapKey) ? yardSwitch : IsRailwayStation(mapKey) && railwayStationSwitch;
 
         /// <summary>The SPT shader allowed to stand in for <paramref name="originalName"/> on this map, if any.</summary>
         internal static bool TryGetFallback(string mapKey, string originalName, out string fallbackName)
@@ -189,15 +209,16 @@ namespace ArenaMapPort.Client
                          (IsBowl(mapKey) && BowlTargets.TryGetValue(originalName, out target)) ||
                          (IsAutoService(mapKey) && AutoServiceTargets.TryGetValue(originalName, out target)) ||
                          (IsYard(mapKey) && YardTargets.TryGetValue(originalName, out target)) ||
+                         (IsRailwayStation(mapKey) && RailwayStationTargets.TryGetValue(originalName, out target)) ||
                          Table.TryGetValue(originalName, out target);
             if (!found) return false;
             fallbackName = target;
             return true;
         }
 
-        /// <summary>Texture and float handling beyond the shader swap is AirPit, AutoService and Yard only (the cloth fix); Bay5 and Bowl keep a plain swap.
+        /// <summary>Texture and float handling beyond the shader swap is AirPit, AutoService, Yard and Railway Station only (the cloth fix); Bay5 and Bowl keep a plain swap.
         /// Yard's two extra names (SpeedTree leaves, Amplify bark) have no fix: <see cref="FixFor"/> returns <c>None</c> for them.</summary>
-        internal static bool UsesExtendedStandins(string mapKey) => IsAirPit(mapKey) || IsAutoService(mapKey) || IsYard(mapKey);
+        internal static bool UsesExtendedStandins(string mapKey) => IsAirPit(mapKey) || IsAutoService(mapKey) || IsYard(mapKey) || IsRailwayStation(mapKey);
 
         /// <summary>The fog-sheet quads are disabled (rather than rebound) only on AirPit in Hidden mode.</summary>
         internal static bool HidesFogSheets(string mapKey, FogSheetMode mode) =>

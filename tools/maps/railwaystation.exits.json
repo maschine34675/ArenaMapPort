@@ -1,0 +1,39 @@
+{
+  "_comment": "PLAN-RAILWAYSTATION item 7 (docs/progress/railwaystation-release.md, 2026-11-28): optional sidecar read by tools/server/make_base_json.py next to tools/maps/railwaystation.json; emits base.json 'exits'. The client authors the ExfiltrationPoint objects at runtime from the descriptor's Exits (ArenaMapPort.Shared/ArenaMapDescriptor.cs, added with the lock-step promotion): names, positions and box sizes there must equal this file. OFFLINE DRAFT, not walked on the host; Arena authors no extraction on this map. Rule R3 from the first layout (docs/progress/spawn-rows-and-pocket-exits.md): one exit per team pocket, the 4 x 3 x 4 m box (rotation 0, 8 s, chance 100, Individual) stands INSIDE its pocket with its centre inside the pocket's initial spawn bound of tools/maps/railwaystation.modes.json, so the green flare marks the team's start area; every Player row keeps at least 2.5 m to the box EDGE; the NavMesh has floor under the centre and no solid stands in the box between floor + 0.3 and floor + 2.5 m (port colliders of railwaystation-native-v2, the solid index of tools/validate/spawn_coverage.py). EntryPoints is always the map's infiltration name; names double as locale keys. Skybridge West Gate (-57.0, 0.55, -2.5): the west pocket (behind the sliding gates (1) and (2), floor 0.55 m, 213.8 m2 with the gates closed), the box x -59..-55, z -4.5..-0.5 lies wholly inside the initial spawn bound (x -67.71..-49.08, z -14.55..6.61), all 81 points of a 0.5 m lattice under it are on Arena's mesh, 5.62 m from the box edge to the gates' swept footprint, border clearance 4.29 m at the centre; one pocket marker stands inside the box (Bear house (6)), no Player row uses it; 2.78 m from the box edge to the nearest Player row (Bear house (7)). It is the plan's first option for this pocket (8 of 10 markers keep 2.5 m to the edge). Skybridge East Gate (78.5, -0.53, -10.5): the east pocket (behind the sliding gates (3) and (4), floor -0.53 m, 140.9 m2), the box x 76.5..80.5, z -12.5..-8.5 lies wholly inside the initial spawn bound (x 69.00..83.04, z -14.72..0.11; at least 2.2 m to its edges), 81 of 81 lattice points on the mesh, 6.79 m from the box edge to the gates' swept footprint, border clearance 2.56 m at the centre; one pocket marker stands inside the box (Usec house (5)), no Player row uses it; 3.28 m from the box edge to the nearest Player row (Usec house (9)). The plan's first option for this pocket, (73.5, -0.53, -3.0), is 1.8 m from the gates and holds Usec house (10), which the 'All' Player row uses, so the far south-east corner was taken (the plan's second option (79.0, -0.53, -10.5), moved 0.5 m west because its box then reached the collider of a tarpaulin wall at x 80.54 and stood 0.5 m from the invisible border cubes; six of the ten markers keep 2.5 m to the edge). R4 (accepted): in a plain raid all four gates are parked open and a player spawns a few metres from an 8 s exit; bots never trigger exits. The names say 'Skybridge' after the map's player-facing name 'Arena: Skybridge' (decisions.md item 2); a rename is a locale/descriptor change. The y values are Arena's NavMesh surface at the centre; ExfilRepairs samples the floor within 1 m of the authored point at runtime.",
+  "exits": [
+    {
+      "name": "Skybridge West Gate",
+      "position": [
+        -57.0,
+        0.55,
+        -2.5
+      ],
+      "box_size": [
+        4.0,
+        3.0,
+        4.0
+      ],
+      "rotation": 0.0,
+      "exfiltration_time": 8,
+      "chance": 100,
+      "type": "Individual"
+    },
+    {
+      "name": "Skybridge East Gate",
+      "position": [
+        78.5,
+        -0.53,
+        -10.5
+      ],
+      "box_size": [
+        4.0,
+        3.0,
+        4.0
+      ],
+      "rotation": 0.0,
+      "exfiltration_time": 8,
+      "chance": 100,
+      "type": "Individual"
+    }
+  ]
+}

@@ -627,7 +627,7 @@ DOOR_CLOSED_TOLERANCE = 0.05   # m: rows that repeat a part name are told apart 
 # EMPTY; main() refuses a map here that is already a released one. The tuple is empty again since 2026-11-21: PLAN-YARD item 10 puts the sidecars and the
 # Yard descriptor row in ONE commit (the DoorPoses and ScoreMonitors literals are in the row), so every sidecar is mirrored and none is pending. The seam
 # stays for the next map whose sidecars land ahead of its descriptor.
-PENDING_MIRROR_KEYS: tuple[str, ...] = ()
+PENDING_MIRROR_KEYS: tuple[str, ...] = ("arena_prison", "arena_railwaystation")   # 2026-11-28 (RailwayStation too: its doors/gatesounds/monitors sidecars land ahead of its descriptor row, PLAN-RAILWAYSTATION item 8 -> 9; the promotion empties this); Prison's doors/monitors sidecars land ahead of its descriptor row (PLAN-PRISON item 9 -> 10); the promotion empties this
                                # (ArenaDoorPose.ClosedPositionTolerance, DoorPoseModel.SelectRowsForNode)
 # Pose barriers that are NOT opened_barriers entries. Equator's booth doors are opened by BoothDoorRepairs.OpenDoors by the NAME of
 # their leaves, not as barriers; their poses name the assembly root (SPAWN_DOORS/Door_Sliding_Respawn[ (n)], and the fifth door

@@ -138,11 +138,57 @@ public sealed class WeatherRigDefaultsTests
     }
 
     [Fact]
+    public void PrisonAndRailwayStationHaveReserveRigRowsWithZeroLevelsDerivedFromTheirSpawnFloors()
+    {
+        // Release 1.0.0 Phase B (2026-11-28), PLAN-PRISON item 13 and PLAN-RAILWAYSTATION item 12; INFERRED by the 4.4 m rule, not measured (the first host raid compares
+        // ZeroLevelOverride values). Prison's 20 spawn markers stand at y -0.46 (south pocket) and 4.11..4.18 (north pocket): -0.46 - 4.4 = -4.86, started at -4.9. Railway
+        // Station's stand at y -0.56 and 0.53..0.54: -0.56 - 4.4 = -4.96, started at -5.0. Without these rows an unlisted map silently gets Donor Off and ZeroLevel 0.
+        var bowl = Row.Of(ArenaMapRegistry.Bowl.Key);
+        var prison = Row.Of(ArenaMapRegistry.Prison.Key);
+        Assert.Equal("Reserve_Base_Scripts", prison.Donor);
+        Assert.True(prison.UseDonorCameraPrefab);
+        Assert.True(prison.ReserveTextureBudget);
+        Assert.Equal(-4.9f, prison.ZeroLevel);
+        Assert.Equal(bowl with { ZeroLevel = -4.9f }, prison);
+        Assert.True(prison.ZeroLevel < -0.46f - 4f);                       // the dome sits well below the lowest spawn floor
+        var railway = Row.Of(ArenaMapRegistry.RailwayStation.Key);
+        Assert.Equal("Reserve_Base_Scripts", railway.Donor);
+        Assert.True(railway.UseDonorCameraPrefab);
+        Assert.True(railway.ReserveTextureBudget);
+        Assert.Equal(-5.0f, railway.ZeroLevel);
+        Assert.Equal(bowl with { ZeroLevel = -5.0f }, railway);
+        Assert.True(railway.ZeroLevel < -0.56f - 4f);
+        // no Directional light in either map's imported scenes: nothing for the authored-sun keys to scale
+        Assert.False(MapLightingDefaults.BindsAuthoredSunKeys(ArenaMapRegistry.Prison));
+        Assert.False(MapLightingDefaults.BindsAuthoredSunKeys(ArenaMapRegistry.RailwayStation));
+    }
+
+    [Fact]
+    public void TheSevenReleasedMapsKeepEveryValueOfTheirRigRowWithTheTwoNewRowsInPlace()
+    {
+        // The whole row of each released map, spelled out here (values pinned by the tests above and by their released builds) and compared with the table: a Prison or
+        // Railway Station condition that leaks into the shared expressions (`bool rig`, the ZeroLevel ternary) moves one of these.
+        static Row Reserve(float zero) => new("Reserve_Base_Scripts", zero, 0.025f, true, true, 1f, 1f, 0.5f, 50, 1f, false, 1f);
+        Assert.Equal(Equator, Row.Of(ArenaMapRegistry.Equator.Key));
+        Assert.Equal(Bay5, Row.Of(ArenaMapRegistry.Bay5.Key));
+        Assert.Equal(Reserve(-4.4f), Row.Of(ArenaMapRegistry.AirPit.Key));
+        Assert.Equal(Reserve(-4.4f), Row.Of(ArenaMapRegistry.Bowl.Key));
+        Assert.Equal(Reserve(-3.7f), Row.Of(ArenaMapRegistry.Iceberg.Key));
+        Assert.Equal(Reserve(-8.2f), Row.Of(ArenaMapRegistry.AutoService.Key));
+        Assert.Equal(Reserve(1.7f), Row.Of(ArenaMapRegistry.Yard.Key));
+        // and the keys the table was never given stay neutral
+        Assert.Equal(Neutral, Row.Of("arena_prison_spike"));
+        Assert.Equal(Neutral, Row.Of(""));
+    }
+
+    [Fact]
     public void EveryOtherCatalogMapKeepsDonorOffAndNeutralValues()
     {
         // Yard (PLAN-YARD item 13) has its own rig row; since its promotion (item 15) it is in All and drops out of the Except.
-        var parked = ArenaMapRegistry.Catalog.Except(ArenaMapRegistry.All).ToArray();
-        Assert.Equal(7, parked.Length);
+        // Prison and Railway Station (release 1.0.0 Phase B) have rig rows of their own too and are excluded by key, so the count is the same before and after their promotion.
+        var pendingNewMaps = new[] { ArenaMapRegistry.Prison.Key, ArenaMapRegistry.RailwayStation.Key };
+        var parked = ArenaMapRegistry.Catalog.Except(ArenaMapRegistry.All).Where(m => !pendingNewMaps.Contains(m.Key)).ToArray();
+        Assert.Equal(5, parked.Length);
         foreach (var map in parked) Assert.Equal(Neutral, Row.Of(map.Key));
         Assert.Equal(Neutral, Row.Of("bigmap"));
         Assert.Equal(Neutral, Row.Of(null));
@@ -154,7 +200,9 @@ public sealed class WeatherRigDefaultsTests
         var active = ArenaMapRegistry.Catalog.Where(m => MapLightingDefaults.Rig(m.Key).Donor != MapLightingDefaults.OffDonor)
             .Select(m => m.Key);
         // Yard's row exists from PLAN-YARD item 13 on and it joined ArenaMapRegistry.All with item 15: the active rigs are exactly the released set.
-        Assert.Equal(ArenaMapRegistry.All.Select(m => m.Key).Order(), active.Order());
+        // Prison and Railway Station (release 1.0.0 Phase B) have their rows before their promotion: the union is the released set both before and after it.
+        var pendingNewMaps = new[] { ArenaMapRegistry.Prison.Key, ArenaMapRegistry.RailwayStation.Key };
+        Assert.Equal(ArenaMapRegistry.All.Select(m => m.Key).Union(pendingNewMaps).Order(), active.Order());
     }
 
     [Fact]

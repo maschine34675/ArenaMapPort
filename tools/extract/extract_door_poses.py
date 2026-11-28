@@ -266,6 +266,23 @@ DOT_SOURCES = {
         "descriptor": REPO / "tools" / "maps" / "yard.json",
         "scans": [{"root": "DOORS", "depth": 2, "at": False}],
     },
+    # Railway Station (2026-11-28, plan item 8 of PLAN-RAILWAYSTATION): eight DotAnimators below DOORS, no Animator, no clip, no lamp.
+    # Barrier = DOORS/Sliding_Doors (n) (depth 2; the four names are unique in the scene, so no `at`), part = the moved leaf
+    # Sliding_Door_05_Left / Sliding_Door_05_Right (kind 1 local moves along y, linear). Base and Frame stay static.
+    "arena_railwaystation": {
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "descriptor": REPO / "tools" / "maps" / "railwaystation.json",
+        "scans": [{"root": "DOORS", "depth": 2, "at": False}],
+    },
+    # Prison (2026-11-28, PLAN-PRISON item 9): DOORS holds exactly two DotAnimators (one kind-1 move element each, no rotation, no
+    # switch, no lamp group, linear): DOORS/SPAWN_GATE_DEF (the north portcullis) and DOORS/Tower_spawn_gate (the south gate). The
+    # animator sits on the gate unit itself, so with depth 2 the barrier is the unit and the part is "" (the Iceberg pattern); both
+    # unit paths are unique in the scene, so no `at`. DOORS/Tower_spawn_gate (1) is a static look-alike without an animator (no row).
+    "arena_prison": {
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "descriptor": REPO / "tools" / "maps" / "prison.json",
+        "scans": [{"root": "DOORS", "depth": 2, "at": False}],
+    },
 }
 DOT_SCRIPT = "CommonAssets.Scripts.Game.Modes.Data.DotAnimator"
 DOTWEEN_EASE = {1: EASE_LINEAR, 16: EASE_IN_OUT_QUINT, 27: EASE_OUT_BACK, 37: EASE_CURVE}   # DOTween.Ease numbers (EFT's Managed/DOTween.dll)

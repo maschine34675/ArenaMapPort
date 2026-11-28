@@ -14,6 +14,7 @@ Output is BSG-derived data and belongs only in ignored work/ or dist/ paths.
 Maps (the MAPS table below; every row is a reviewed fact about one Arena scene, nothing is searched for):
   arena_bay5     level84   Arena_Bay5_Main    container 'Sea' -> surface 'Sea/Plane'   work/extract/bay5-water
   arena_iceberg  level256  Arena_Sanatorium   container 'Sea' -> surface 'Sea/Plane'   work/extract/iceberg-water
+  arena_prison   level98   Arena_Prison       container 'Sea' -> surface 'Sea/Plane'   work/extract/prison-water
 Both scenes also hold a second container ('WaterForSSrv3') whose only target is empty; it renders nothing and is tolerated. A container
 with a REAL target besides the selected one stops the export ("additional water surfaces need investigation"), and so does a
 WaterContainer with a real target in any other level file of the map (the row's census_levels).
@@ -82,7 +83,18 @@ MAPS = {wm.map_key: wm for wm in (
              census_levels=(79, 80, 81, 82, 83, 85, 86, 88, 89)),
     WaterMap("arena_iceberg", "iceberg", 256, "Arena_Sanatorium", "Sea", "Sea/Plane",
              census_levels=(255, 257, 258, 259, 260, 375, 376, 377, 378)),
+    # Prison (2026-11-28, docs/progress/prison-release.md): the sea of Arena_Prison (98); the census levels are the other scenes of
+    # tools/extract/plans/prison.json (Scripts 97, AI 99, DesignStuff 100, Light 101, TeamFight 102, TeamFight_DesignStuff 103,
+    # Grass 226) plus the Winter Scripts 234, the Sound 205 and the TeamFight_Culling 239 scenes.
+    WaterMap("arena_prison", "prison", 98, "Arena_Prison", "Sea", "Sea/Plane",
+             census_levels=(97, 99, 100, 101, 102, 103, 226, 234, 205, 239)),
 )}
+
+
+# Rows of maps that are not released yet (Catalog-only until the lock-step promotion of 1.0.0): the extractor knows them and can write their
+# package, but no release list, no staging row of the client build and no sidecar flag names them. The promotion empties this tuple
+# (tools/tests/test_native_water.py compares MAPS minus this tuple with the release list).
+PENDING_MAP_KEYS = ("arena_prison",)
 
 
 def resolve_map(name: str) -> WaterMap:

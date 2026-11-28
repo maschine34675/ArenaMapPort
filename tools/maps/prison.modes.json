@@ -1,0 +1,431 @@
+{
+  "_comment": "Arena TeamFight mode objects (positions only) composed from the extracted scenes by tools/extract/extract_mode_objects.py; schema and method in docs/progress/airpit-release.md. Data for ArenaMode, not read by the map mod itself.",
+  "capture_point": {
+    "lights": [
+      {
+        "path": "CAPTURE_POINT/PRISON_CAPTURE_POINT_LIGHT",
+        "position": [
+          1.1455,
+          3.9562,
+          -52.4013
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff"
+      },
+      {
+        "path": "CAPTURE_POINT/PRISON_CAPTURE_POINT_LIGHT (1)",
+        "position": [
+          -36.2265,
+          1.6662,
+          -55.9183
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff"
+      }
+    ],
+    "method": "capture_point_light_centroid",
+    "position": [
+      -17.5405,
+      2.8112,
+      -54.1598
+    ]
+  },
+  "capture_zones": [],
+  "counts": {
+    "capture_zones": 0,
+    "spawn_bounds": 2,
+    "spawn_markers_north": 10,
+    "spawn_markers_south": 10
+  },
+  "map_key": "arena_prison",
+  "schema_version": 1,
+  "side_rule": {
+    "cut_distance": 92.6774,
+    "method": "pocket_split",
+    "naming": "north = the pocket with the larger mean z, south = the other",
+    "pocket_spread": 24.2749,
+    "pockets": {
+      "north": {
+        "centroid_xz": [
+          1.5964,
+          -0.3598
+        ],
+        "markers": 10
+      },
+      "south": {
+        "centroid_xz": [
+          -8.4012,
+          -102.5593
+        ],
+        "markers": 10
+      }
+    }
+  },
+  "source_package": {
+    "extracted_utc": "2026-11-28T10:19:52Z",
+    "extractor_script": "tools/extract/extract_map.py",
+    "name": "prison-native-v2",
+    "scenes": [
+      "Arena_Prison",
+      "Arena_Prison_Grass",
+      "Arena_Prison_DesignStuff",
+      "Arena_Prison_TeamFight",
+      "Arena_Prison_Light",
+      "Arena_Prison_TeamFight_DesignStuff"
+    ]
+  },
+  "spawn_bounds": [
+    {
+      "active": true,
+      "center": [
+        1.9509,
+        6.2753,
+        0.6548
+      ],
+      "name": "SPAWN_BOUND_DEFENCE",
+      "path": "SPAWNS/SPAWN_BOUND_DEFENCE",
+      "rotation": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "scene": "Arena_Prison_TeamFight_DesignStuff",
+      "side": "north",
+      "size": [
+        13.0538,
+        7.9432,
+        16.7024
+      ],
+      "yaw": 179.9999
+    },
+    {
+      "active": true,
+      "center": [
+        -9.0134,
+        0.6316,
+        -103.4461
+      ],
+      "name": "SPAWN_BOUND_FIGHTER",
+      "path": "SPAWNS/SPAWN_BOUND_FIGHTER",
+      "rotation": [
+        0.0,
+        -0.6072,
+        0.0,
+        0.7945
+      ],
+      "scene": "Arena_Prison_TeamFight_DesignStuff",
+      "side": "south",
+      "size": [
+        20.9424,
+        11.1386,
+        33.8347
+      ],
+      "yaw": 285.2254
+    }
+  ],
+  "spawn_markers": {
+    "north": [
+      {
+        "active": true,
+        "index": 5,
+        "name": "Usec house (5)",
+        "path": "SPAWNS/Usec house (5)",
+        "position": [
+          1.5848,
+          4.1083,
+          -3.674
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Usec house",
+        "yaw": 180.3192
+      },
+      {
+        "active": true,
+        "index": 6,
+        "name": "Usec house (6)",
+        "path": "SPAWNS/Usec house (6)",
+        "position": [
+          -0.2202,
+          4.1723,
+          -1.868
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Usec house",
+        "yaw": 178.2442
+      },
+      {
+        "active": true,
+        "index": 7,
+        "name": "Usec house (7)",
+        "path": "SPAWNS/Usec house (7)",
+        "position": [
+          3.1978,
+          4.1793,
+          -1.5
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Usec house",
+        "yaw": 177.3113
+      },
+      {
+        "active": true,
+        "index": 8,
+        "name": "Usec house (8)",
+        "path": "SPAWNS/Usec house (8)",
+        "position": [
+          0.1218,
+          4.1393,
+          -5.589
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Usec house",
+        "yaw": 178.2446
+      },
+      {
+        "active": true,
+        "index": 9,
+        "name": "Usec house (9)",
+        "path": "SPAWNS/Usec house (9)",
+        "position": [
+          2.9408,
+          4.1413,
+          -5.695
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Usec house",
+        "yaw": 178.2447
+      },
+      {
+        "active": true,
+        "index": 10,
+        "name": "Usec house (10)",
+        "path": "SPAWNS/Usec house (10)",
+        "position": [
+          3.1698,
+          4.1413,
+          0.924
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Usec house",
+        "yaw": 178.2447
+      },
+      {
+        "active": true,
+        "index": 11,
+        "name": "Usec house (11)",
+        "path": "SPAWNS/Usec house (11)",
+        "position": [
+          -0.2152,
+          4.1413,
+          1.136
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Usec house",
+        "yaw": 156.4048
+      },
+      {
+        "active": true,
+        "index": 12,
+        "name": "Usec house (12)",
+        "path": "SPAWNS/Usec house (12)",
+        "position": [
+          2.9448,
+          4.1413,
+          3.886
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Usec house",
+        "yaw": 190.0521
+      },
+      {
+        "active": true,
+        "index": 13,
+        "name": "Usec house (13)",
+        "path": "SPAWNS/Usec house (13)",
+        "position": [
+          0.5348,
+          4.1413,
+          3.316
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Usec house",
+        "yaw": 174.4831
+      },
+      {
+        "active": true,
+        "index": 14,
+        "name": "Usec house (14)",
+        "path": "SPAWNS/Usec house (14)",
+        "position": [
+          1.9048,
+          4.1413,
+          5.466
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Usec house",
+        "yaw": 174.4831
+      }
+    ],
+    "south": [
+      {
+        "active": true,
+        "index": 5,
+        "name": "Bear house (5)",
+        "path": "SPAWNS/Bear house (5)",
+        "position": [
+          -0.5882,
+          -0.4587,
+          -104.329
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Bear house",
+        "yaw": 326.5087
+      },
+      {
+        "active": true,
+        "index": 6,
+        "name": "Bear house (6)",
+        "path": "SPAWNS/Bear house (6)",
+        "position": [
+          -4.6452,
+          -0.4577,
+          -104.344
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Bear house",
+        "yaw": 342.5384
+      },
+      {
+        "active": true,
+        "index": 7,
+        "name": "Bear house (7)",
+        "path": "SPAWNS/Bear house (7)",
+        "position": [
+          -15.3092,
+          -0.4457,
+          -97.9759
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Bear house",
+        "yaw": 93.1341
+      },
+      {
+        "active": true,
+        "index": 8,
+        "name": "Bear house (8)",
+        "path": "SPAWNS/Bear house (8)",
+        "position": [
+          -14.9642,
+          -0.4547,
+          -101.393
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Bear house",
+        "yaw": 70.3582
+      },
+      {
+        "active": true,
+        "index": 9,
+        "name": "Bear house (9)",
+        "path": "SPAWNS/Bear house (9)",
+        "position": [
+          -0.9002,
+          -0.4577,
+          -107.857
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Bear house",
+        "yaw": 331.4964
+      },
+      {
+        "active": true,
+        "index": 10,
+        "name": "Bear house (10)",
+        "path": "SPAWNS/Bear house (10)",
+        "position": [
+          3.3398,
+          -0.4587,
+          -102.568
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Bear house",
+        "yaw": 221.5088
+      },
+      {
+        "active": true,
+        "index": 11,
+        "name": "Bear house (11)",
+        "path": "SPAWNS/Bear house (11)",
+        "position": [
+          -1.3022,
+          -0.4587,
+          -112.544
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Bear house",
+        "yaw": 3.906
+      },
+      {
+        "active": true,
+        "index": 12,
+        "name": "Bear house (12)",
+        "path": "SPAWNS/Bear house (12)",
+        "position": [
+          -11.2352,
+          -0.4587,
+          -97.804
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Bear house",
+        "yaw": 111.4523
+      },
+      {
+        "active": true,
+        "index": 13,
+        "name": "Bear house (13)",
+        "path": "SPAWNS/Bear house (13)",
+        "position": [
+          -19.2652,
+          -0.4587,
+          -96.216
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Bear house",
+        "yaw": 108.9875
+      },
+      {
+        "active": true,
+        "index": 14,
+        "name": "Bear house (14)",
+        "path": "SPAWNS/Bear house (14)",
+        "position": [
+          -19.1422,
+          -0.4587,
+          -100.562
+        ],
+        "scene": "Arena_Prison_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Bear house",
+        "yaw": 78.3513
+      }
+    ]
+  }
+}

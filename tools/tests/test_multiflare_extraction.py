@@ -317,5 +317,112 @@ class AutoservicePinTests(unittest.TestCase):
         self.assertEqual(len(d["textures"]), 2)
 
 
+class PrisonPinTests(unittest.TestCase):
+    """2026-11-28: Prison joins the exporter tables (PLAN-PRISON item 14); the package is not staged until the lock-step promotion."""
+
+    def test_prison_pins_scene_table_and_census(self):
+        self.assertEqual(M.SCENES["arena_prison"], {
+            97: "Arena_Prison_Scripts", 98: "Arena_Prison", 226: "Arena_Prison_Grass", 100: "Arena_Prison_DesignStuff",
+            102: "Arena_Prison_TeamFight", 101: "Arena_Prison_Light", 103: "Arena_Prison_TeamFight_DesignStuff"})
+        # 128 FlareLight in level101 and 6 in level98: 134 lights, 94 active, 309 flare elements, 213 of them active.
+        self.assertEqual(M.EXPECTED_CENSUS["arena_prison"], (134, 94, 309, 213))
+
+    def test_prison_scene_names_are_the_sidecars_all_scene_names(self):
+        # The exporter refuses a map whose sidecar's all_scene_names differs from the table row (extract_multiflare.export).
+        sidecar = json.loads((Path(__file__).resolve().parents[1] / "maps" / "prison.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(sidecar["all_scene_names"]), set(M.SCENES["arena_prison"].values()))
+
+    def test_winter_scenes_and_scenes_without_flare_components_are_not_owned(self):
+        # 234 (Scripts_Winter) has its own FlareSceneSettings and 235 (Light_Winter) 133 FlareLights: either would break the one-settings rule or the census.
+        # 263 is a stripped copy of the Light scene (128 lights), 99, 205, 239 and 240 hold none.
+        owned = set(M.SCENES["arena_prison"])
+        self.assertFalse(owned & {234, 235, 240, 263})
+        self.assertFalse(owned & {99, 205, 239})
+
+    def test_graph_scene_ownership_covers_the_light_and_main_scenes_only_for_prison(self):
+        d = InactiveLightRuleAndBowlPinTests.bowl_graph()
+        d["map_key"] = "arena_prison"
+        for i, l in enumerate(d["lights"]):
+            l["scene"] = "Arena_Prison_Light" if i % 2 else "Arena_Prison"
+        M.validate_graph(d)
+        d["lights"][0]["scene"] = "Arena_Bowl_Light"
+        with self.assertRaises(ValueError):
+            M.validate_graph(d)
+
+    def test_released_maps_keep_their_pins(self):
+        self.assertEqual(M.EXPECTED_CENSUS["arena_equator"], (28, 25, 48, 33))
+        self.assertEqual(M.EXPECTED_CENSUS["arena_bay5"], (25, 24, 116, 111))
+        self.assertEqual(M.EXPECTED_CENSUS["arena_bowl"], (28, 4, 130, 20))
+        self.assertEqual(M.EXPECTED_CENSUS["arena_autoservice"], (21, 8, 77, 32))
+
+    def test_exported_package_matches_the_pins_when_the_work_folder_is_available(self):
+        import os
+        root = os.environ.get("ARENAMAPPORT_WORK_DIR")
+        path = Path(root) / "extract" / "multiflare" / "arena_prison" / "flares.json" if root else None
+        if path is None or not path.is_file():
+            self.skipTest("ARENAMAPPORT_WORK_DIR with the exported Prison flare package not set")
+        d = json.loads(path.read_text(encoding="utf-8"))
+        M.validate_graph(d)
+        active = [l for l in d["lights"] if M.light_is_active(l)]
+        self.assertEqual((len(d["lights"]), len(active), sum(len(l["flares"]) for l in d["lights"]),
+                          sum(len(l["flares"]) for l in active)), M.EXPECTED_CENSUS["arena_prison"])
+        self.assertEqual({l["scene"] for l in d["lights"]}, {"Arena_Prison", "Arena_Prison_Light"})
+        self.assertEqual(sum(1 for l in d["lights"] if l["scene"] == "Arena_Prison_Light"), 128)
+        self.assertEqual(d["settings"]["scene"], "Arena_Prison_Scripts")
+        self.assertEqual(len(d["textures"]), 2)
+
+
+class RailwayStationPinTests(unittest.TestCase):
+    """2026-11-28: Railway Station joins the exporter tables (PLAN-RAILWAYSTATION item 13); the package is not staged until the lock-step promotion."""
+
+    def test_railwaystation_pins_scene_table_and_census(self):
+        self.assertEqual(M.SCENES["arena_railwaystation"], {
+            155: "Arena_Train_DesignStuff", 156: "Arena_Train_Light_TeamFight", 157: "Arena_RailwayStation_Scripts",
+            158: "Arena_Train_TeamFight", 159: "Arena_Train_TeamFight_DesignStuff", 161: "Arena_Train", 192: "Arena_Train_Grass"})
+        # 50 FlareLight in level156 (the TeamFight Light scene), 21 of them active (all under SBG_Arena_Train_Light/OO/FLARES), 199 elements, 84 of them active
+        self.assertEqual(M.EXPECTED_CENSUS["arena_railwaystation"], (50, 21, 199, 84))
+
+    def test_railwaystation_scene_names_are_the_sidecars_all_scene_names(self):
+        sidecar = json.loads((Path(__file__).resolve().parents[1] / "maps" / "railwaystation.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(sidecar["all_scene_names"]), set(M.SCENES["arena_railwaystation"].values()))
+
+    def test_other_modes_and_scenes_without_flare_components_are_not_owned(self):
+        # 198 (Light_BlastGang) holds 45 FlareLights of another mode (21 of them active, 174 elements); the AI, culling and sound scenes (154, 202, 266, 187) hold none
+        owned = set(M.SCENES["arena_railwaystation"])
+        self.assertFalse(owned & {154, 198, 202, 266, 187})
+
+    def test_graph_scene_ownership_covers_the_light_scene_only_for_railwaystation(self):
+        d = InactiveLightRuleAndBowlPinTests.bowl_graph()
+        d["map_key"] = "arena_railwaystation"
+        for l in d["lights"]:
+            l["scene"] = "Arena_Train_Light_TeamFight"
+        M.validate_graph(d)
+        d["lights"][0]["scene"] = "Arena_Bowl_Light"
+        with self.assertRaises(ValueError):
+            M.validate_graph(d)
+
+    def test_the_other_maps_keep_their_pins(self):
+        self.assertEqual(M.EXPECTED_CENSUS["arena_equator"], (28, 25, 48, 33))
+        self.assertEqual(M.EXPECTED_CENSUS["arena_bay5"], (25, 24, 116, 111))
+        self.assertEqual(M.EXPECTED_CENSUS["arena_bowl"], (28, 4, 130, 20))
+        self.assertEqual(M.EXPECTED_CENSUS["arena_autoservice"], (21, 8, 77, 32))
+
+    def test_exported_package_matches_the_pins_when_the_work_folder_is_available(self):
+        import os
+        root = os.environ.get("ARENAMAPPORT_WORK_DIR")
+        path = Path(root) / "extract" / "multiflare" / "arena_railwaystation" / "flares.json" if root else None
+        if path is None or not path.is_file():
+            self.skipTest("ARENAMAPPORT_WORK_DIR with the exported Railway Station flare package not set")
+        d = json.loads(path.read_text(encoding="utf-8"))
+        M.validate_graph(d)
+        active = [l for l in d["lights"] if M.light_is_active(l)]
+        self.assertEqual((len(d["lights"]), len(active), sum(len(l["flares"]) for l in d["lights"]),
+                          sum(len(l["flares"]) for l in active)), M.EXPECTED_CENSUS["arena_railwaystation"])
+        self.assertEqual({l["scene"] for l in d["lights"]}, {"Arena_Train_Light_TeamFight"})
+        self.assertEqual({l["hierarchy_path"].split("/")[0:3][-1] for l in active}, {"FLARES"})
+        self.assertEqual(d["settings"]["scene"], "Arena_RailwayStation_Scripts")
+        self.assertEqual(len(d["textures"]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

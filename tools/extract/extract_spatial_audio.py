@@ -18,6 +18,13 @@ baked routes that use the portal ID 66 for a second doorway (``REVIEWED_BAKE_REP
 shipped ``source.audiobakedata`` keeps its size and name and differs from Arena's file in those 533 IDs, the export records the
 original SHA-256 and the rewrite counts under ``bake_repair``). A map without a reviewed rule keeps the strict checks unchanged.
 
+Prison (``--map arena_prison``, level205) needs two reviewed tolerances of the same kind (REVIEWED_ROOM_BOUNDS_TOLERANCES: the room bounds of
+Outdoor_gates, whose two mirrored areas are counted in REVIEWED_MIRRORED_VOLUMES, differ from Arena's cached bounds by 0.0228 m;
+REVIEWED_OBB_EXCEPTIONS: one Tower_3 area whose hierarchy box differs from Arena's cached OBB by 0.1493 m). Each is keyed by map and room
+(and area), and its numbers and the inference are at the tables. It needs no bake repair: the strict route check passes.
+Its inactive duplicate room ID 5 also carries two null portal pointers that the client cannot read; REVIEWED_NULL_PORTAL_REFS drops them (and
+records ``dropped_null_portal_refs``), see ``drop_null_portal_refs``.
+
     python tools/extract/extract_spatial_audio.py                       (equator + bay5, as before)
     python tools/extract/extract_spatial_audio.py --map arena_airpit    (work/extract/spatial-audio/arena_airpit)
 
@@ -128,7 +135,65 @@ REVIEWED_BAKE_REPAIRS={
 # released maps (Equator, Bay5, AirPit, Bowl) have no negative node at all.
 #  arena_iceberg: ten AudioTriggerArea own nodes in corridor_2_1 (3 mirrored in X) and coffe_hall (7 mirrored in Z), each a unit box centred on
 #  its pivot with a normalised yaw rotation (docs/progress/iceberg-release.md, 2026-10-30 "Spatial acoustics").
-REVIEWED_MIRRORED_VOLUMES={'arena_iceberg':10}
+#  arena_prison: two AudioTriggerArea own nodes of room 11 Outdoor_gates (X scale -15.736 and -3.194, collider centre 0, size 1), both
+#  agreeing with Arena's signed cached OBB; they are the reason for the room-bounds tolerance below (re-measured 2026-11-28).
+REVIEWED_MIRRORED_VOLUMES={'arena_iceberg':10,'arena_prison':2}
+
+# Two reviewed tolerances of validate_graph, each scoped to ONE map and the exact room (and area); a map or room absent from the tables keeps the strict
+# 0.005 m limits of every other map, and a deviation above the reviewed number stops the export. Measured on Arena 0.6.2.0.48473 (2026-11-28) by
+# comparing the exported graph with Arena's own cached records; both records are provenance (EFT uses the live hierarchy), neither decides what a
+# player hears, which is why a small stale value is accepted here and a new one is not.
+#
+#  REVIEWED_ROOM_BOUNDS_TOLERANCES, (map, native room id, room path) -> the largest accepted difference in metres between the union of the room's
+#  collider corners and the room bounds Arena cached. The strict check runs only for a room with a mirrored volume. Prison room 11 Outdoor_gates
+#  (two mirrored areas of three): centre 0.0103 m, extents 0.0228 m (z), limit 0.005, accepted up to 0.023. The same comparison on the other 40
+#  active rooms of Prison finds 3 more over 0.005 and none of them has a mirrored volume (Outdoor_back 0.0857 m, Outdoor_small 0.0126,
+#  Outdoor_up_left 0.0094; the other 37 are within 1e-5), so a few centimetres of stale cached bounds is a property of Arena's outdoor rooms of
+#  this map, not of the mirroring (inferred: bounds cached before a small edit of an area; a mirrored box about a centre of 0 is the same box,
+#  which is checked separately by the signed OBB test that Prison's two volumes pass). Runtime effect: none found, the client rebuilds the
+#  bounds from the live colliders (docs/progress/prison-release.md, "Spatial acoustics").
+REVIEWED_ROOM_BOUNDS_TOLERANCES={
+ ('arena_prison',11,'SpatialAudioSystem/Outdoor/Outdoor_gates'):0.023,
+}
+
+#  REVIEWED_OBB_EXCEPTIONS, (map, native room id, area id) -> the accepted difference in metres between an area's hierarchy box and Arena's cached
+#  OBB of that area. Prison room 22 Tower_3, area 1952 'AudioTriggerArea (1)' (scale 0.782 x 1.0 x 1.0228, not mirrored): the hierarchy half
+#  extent in X is 0.3767 m, Arena's cached record 0.2274 m (centre agrees to 1e-5), the difference is 0.1493 m on that axis (the area also differs by 0.028 m in Z, covered by the same 0.15 limit); the 142 other
+#  areas of the map are within 0.0011 m. The cached record equals the one of the sibling area (2) in centre and nearly in extents (0.2274 against
+#  0.2303 / 2.7285 against 2.7282), so it looks like a copy cached before the box was edited (inferred). The exception also requires that the
+#  area's own corner box lies inside the union of the room's OTHER areas, i.e. that the room's bounds do not depend on it; the room's cached bounds
+#  agree with that union to 1e-5. Accepted up to 0.15; the centre keeps the strict limit.
+REVIEWED_OBB_EXCEPTIONS={
+ ('arena_prison',22,1952):0.15,
+}
+
+# Null portal references in the connection list of an INACTIVE room, which the client could not read: SpatialAudioRoom.roomConnections holds, per
+# neighbour, the portals that join them, and Prison's inactive duplicate of room ID 5 (Respawn_1/Respawn_1_to_circle, 0.388 x 0.213 x 1 m, type 0x4,
+# in no group and in no bake route) has one connection to Outdoor_main whose two portal pointers are null (destroyed portal objects, measured
+# 2026-11-28). NativeSpatialAudio reads every room's list with ``portals[(long)id]``, and Newtonsoft's cast of a null token throws, which would
+# refuse the whole native graph of the map. No other map's graph has a null reference there. The rule: a null portal reference of an inactive room is
+# dropped (the neighbour entry stays, with a shorter list) and the number is pinned per map and room; an ACTIVE room, or a number that differs from the
+# table, stops the export. The export records what it dropped under ``dropped_null_portal_refs``; a graph without such a reference gets no key.
+REVIEWED_NULL_PORTAL_REFS={
+ ('arena_prison',5,'SpatialAudioSystem/Respawn_1/Respawn_1_to_circle'):2,
+}
+
+def drop_null_portal_refs(data,reviewed=None):
+ """Remove null portal references from the connection lists of inactive rooms as REVIEWED_NULL_PORTAL_REFS allows; returns the dropped records."""
+ reviewed=REVIEWED_NULL_PORTAL_REFS if reviewed is None else reviewed
+ dropped=[];seen=set()
+ for room in data['rooms']:
+  nulls=sum(1 for c in room['connections'] for pid in c['portal_ids'] if pid is None)
+  if any(c['room_id'] is None for c in room['connections']):raise ValueError('room %s has a null neighbour reference'%room['path'])
+  key=(data['map_key'],room['room_id'],room.get('path'))
+  if not nulls:continue
+  if room['enabled'] and room['active_in_hierarchy']:raise ValueError('active room %s has a null portal reference'%room['path'])
+  if reviewed.get(key)!=nulls:raise ValueError('%s has %d null portal reference(s), the review accepted %s; review the new data first'%(room['path'],nulls,reviewed.get(key,0)))
+  for c in room['connections']:c['portal_ids']=[pid for pid in c['portal_ids'] if pid is not None]
+  dropped.append({'room_id':room['room_id'],'path':room['path'],'count':nulls});seen.add(key)
+ missing=[k for k in reviewed if k[0]==data['map_key'] and k not in seen]
+ if missing:raise ValueError('the reviewed null portal reference of %s is gone; review the new data first'%(missing,))
+ return dropped
 
 def check_reviewed_mirrored_volumes(data,reviewed=None):
  """The number of mirrored (negative local scale) nodes of an exported graph must be the one the review accepted for the map
@@ -183,6 +248,8 @@ def export(source, output, key, scene=None):
   for pid in sorted(relevant_nodes):ensure_node(pid)
   validate_graph(result)
   check_reviewed_mirrored_volumes(result)
+  dropped=drop_null_portal_refs(result)
+  if dropped:result['dropped_null_portal_refs']=dropped
   result['mixer_effects']=room_reverb.extract(f,ROOT,result)
   info=result['systems'][0]['location_info']
   bakepath=ROOT/'StreamingAssets'/Path(info['relative_bake_data_path'].replace('\\','/'))
@@ -234,8 +301,11 @@ def mirrored_volume_nodes(data):
  parents={n['parent_id'] for n in data['nodes'] if n['parent_id'] is not None}
  return {a['node_id'] for a in data['areas']}-elsewhere-parents
 
-def validate_graph(data):
- """Check source topology, activity and volume transforms before invoking native EFT."""
+def validate_graph(data,bounds_tolerances=None,obb_exceptions=None):
+ """Check source topology, activity and volume transforms before invoking native EFT.
+
+ The two optional tables default to REVIEWED_ROOM_BOUNDS_TOLERANCES and REVIEWED_OBB_EXCEPTIONS (one map and one room or area each); every other
+ room and area keeps the 0.005 m limits."""
  import itertools
  import numpy as np
  from extract_raincover import _local_trs_matrix
@@ -245,6 +315,8 @@ def validate_graph(data):
   slots[key]={item['id']:item for item in data[key]}
   if len(slots[key])!=len(data[key]):raise ValueError('duplicate component identity')
  nodes=slots['nodes'];cols=slots['colliders'];rooms=slots['rooms'];portals=slots['portals'];areas=slots['areas']
+ bounds_tolerances=REVIEWED_ROOM_BOUNDS_TOLERANCES if bounds_tolerances is None else bounds_tolerances
+ obb_exceptions=REVIEWED_OBB_EXCEPTIONS if obb_exceptions is None else obb_exceptions
  mirrored=mirrored_volume_nodes(data)
  negative={nid for nid,node in nodes.items() if any(x<0 for x in node['scale'].values())}
  matrices={};states={};visiting=set()
@@ -276,6 +348,10 @@ def validate_graph(data):
  unchecked={a['id'] for a in areas.values() if a['node_id'] in negative}-{aid for r in ar for aid in r['area_ids']}
  if unchecked:raise ValueError('mirrored volume without source OBB')
  if len({r['room_id'] for r in ar})!=len(ar) or len({p['portal_id'] for p in ap})!=len(ap):raise ValueError('duplicate active native ID')
+ def area_corner_box(area):
+  c=cols[area['collider_id']];m=world(c['node_id']);half=np.array([c['size'][axis] for axis in ('x','y','z')])/2;mid=np.array([c['center'][axis] for axis in ('x','y','z')])
+  corners=np.array([(m@np.array([*(mid+np.array(sign)*half),1]))[:3] for sign in itertools.product((-1,1),repeat=3)])
+  return corners.min(axis=0),corners.max(axis=0)
  for r in ar:
   if not r['area_ids'] or len(r['area_ids'])!=len(set(r['area_ids'])) or not 0<=r['wall_occlusion']<=1:raise ValueError('invalid room geometry')
   if len(r['area_ids'])!=len(r['source_area_obbs']):raise ValueError('source OBB count')
@@ -289,7 +365,14 @@ def validate_graph(data):
    # Arena caches lossyScale x size / 2, so a mirrored axis carries a NEGATIVE extent (all ten of Iceberg's: the sign of the node's own scale).
    # The sign is compared too: a mirrored volume is accepted only where Arena's own record mirrors the same axis.
    extents=size*np.array([-1.0 if nodes[c['node_id']]['scale'][axis]<0 else 1.0 for axis in ('x','y','z')])
-   if any(size<=0) or max(abs(center[:3]-obb['center']))>0.005 or max(abs(extents-obb['extents']))>0.005:raise ValueError('source OBB differs from hierarchy')
+   obb_limit=obb_exceptions.get((data['map_key'],r['room_id'],aid),0.005)
+   if any(size<=0) or max(abs(center[:3]-obb['center']))>0.005 or max(abs(extents-obb['extents']))>obb_limit:raise ValueError('source OBB differs from hierarchy')
+   if obb_limit!=0.005:
+    # A reviewed OBB exception is valid only while the room's bounds do not depend on that area: its corner box must lie inside the union of
+    # the room's other areas (the client takes a room's bounds from the union of its colliders).
+    own=area_corner_box(area);others=[area_corner_box(areas[o]) for o in r['area_ids'] if o!=aid]
+    if not others:raise ValueError('reviewed OBB exception on the only area of a room')
+    if any(own[0]<np.minimum.reduce([o[0] for o in others])-0.005) or any(own[1]>np.maximum.reduce([o[1] for o in others])+0.005):raise ValueError('reviewed OBB exception on an area that decides the room bounds')
   # Room bounds are what the client finds a room by (SpatialAudioRoom.GetRoomBounds = union of Collider.bounds). Arena stored the ones
   # Unity computed for it, so for a room with a mirrored volume they are an independent record of how Unity bounds a mirrored box.
   if any(areas[aid]['node_id'] in negative for aid in r['area_ids']):
@@ -298,7 +381,8 @@ def validate_graph(data):
     c=cols[areas[aid]['collider_id']];m=world(c['node_id']);half=np.array([c['size'][axis] for axis in ('x','y','z')])/2;mid=np.array([c['center'][axis] for axis in ('x','y','z')])
     corners=np.array([(m@np.array([*(mid+np.array(sign)*half),1]))[:3] for sign in itertools.product((-1,1),repeat=3)])
     lo=corners.min(axis=0) if lo is None else np.minimum(lo,corners.min(axis=0));hi=corners.max(axis=0) if hi is None else np.maximum(hi,corners.max(axis=0))
-   if max(abs((lo+hi)/2-r['bounds']['center']))>0.005 or max(abs((hi-lo)/2-r['bounds']['extents']))>0.005:raise ValueError('mirrored room bounds differ from the source')
+   bounds_limit=bounds_tolerances.get((data['map_key'],r['room_id'],r.get('path')),0.005)
+   if max(abs((lo+hi)/2-r['bounds']['center']))>bounds_limit or max(abs((hi-lo)/2-r['bounds']['extents']))>bounds_limit:raise ValueError('mirrored room bounds differ from the source')
   for c in r['connections']:
    other=rooms[c['room_id']]
    if not active(other):raise ValueError('inactive connected room')

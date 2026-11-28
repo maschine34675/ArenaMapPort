@@ -1,0 +1,39 @@
+{
+  "_comment": "PLAN-PRISON item 8 (docs/progress/prison-release.md, 2026-11-28): optional sidecar read by tools/server/make_base_json.py next to tools/maps/prison.json; emits base.json 'exits'. The client authors the ExfiltrationPoint objects at runtime from the descriptor's Exits (ArenaMapPort.Shared/ArenaMapDescriptor.cs, added with the Prison descriptor row): names, positions and box sizes there must equal this file. OFFLINE DRAFT, not walked on the host; Arena authors no extraction on this map. Rule R3 from the first layout (docs/progress/spawn-rows-and-pocket-exits.md): one exit per team pocket, the 4 x 3 x 4 m box (rotation 0, 8 s, chance 100, Individual) stands INSIDE its pocket with its centre inside the pocket's initial spawn bound of tools/maps/prison.modes.json, so the green flare marks the team's start area; every Player row keeps at least 2.5 m to the box EDGE; the NavMesh has floor under the centre and no solid stands in the box between floor + 0.3 and floor + 2.5 m (port colliders of prison-native-v2, spawn_coverage exit_metrics on Arena's own mesh). Fort North Gate (1.45, 4.17, 1.15): the north corridor (about 4 m of walkable mesh at the gate line, a 6.1 m wide gate leaf) behind the portcullis DOORS/SPAWN_GATE_DEF (z -7.0); the box x -0.55..3.45, z -0.85..3.15 lies wholly inside the initial spawn bound DEFENCE (4.03 m to its nearest edge), all four corners and the centre are on Arena's mesh (the mesh ends at z 3.2, the box at 3.15; the port bakes the pocket to z 10), 6.1 m from the gate's footprint, two pocket markers stand inside the box (Usec house (10) and (11)): information, no Player row uses one; 2.82 m from the box edge to the nearest Player row (Usec house (5)). The scan of the corridor on a 0.5 m lattice found four valid boxes for the row pair (5) and (9), all around x 1.5 to 2.0, z 1.2 to 1.7, and none for a pair that holds (10) or (11). Fort South Gate (-12.5, -0.42, -99.95): inside the sealed room behind DOORS/Tower_spawn_gate (z -95), the box x -14.5..-10.5, z -101.95..-97.95 lies wholly inside the initial spawn bound FIGHTER (5.56 m to its nearest edge; the bound is about 700 m2 and also covers open yard in front of the gate, the exit stands in the room), 2.9 m from the gate's footprint, no pocket marker inside the box, 6.32 m to the nearest Player row (Bear house (6)). R4 (accepted): in a plain raid both gates are parked open and a player spawns 2.8 m (north) from an 8 s exit; bots never trigger exits. The names say 'Fort' after the map's player-facing name 'Arena: Fort' (decision 2 of the 1.0.0 plan, Arena's own name for the map); a rename is a locale/descriptor change. The y values are Arena's NavMesh surface at the centre; ExfilRepairs samples the floor within 1 m of the authored point at runtime.",
+  "exits": [
+    {
+      "name": "Fort North Gate",
+      "position": [
+        1.45,
+        4.17,
+        1.15
+      ],
+      "box_size": [
+        4.0,
+        3.0,
+        4.0
+      ],
+      "rotation": 0.0,
+      "exfiltration_time": 8,
+      "chance": 100,
+      "type": "Individual"
+    },
+    {
+      "name": "Fort South Gate",
+      "position": [
+        -12.5,
+        -0.42,
+        -99.95
+      ],
+      "box_size": [
+        4.0,
+        3.0,
+        4.0
+      ],
+      "rotation": 0.0,
+      "exfiltration_time": 8,
+      "chance": 100,
+      "type": "Individual"
+    }
+  ]
+}

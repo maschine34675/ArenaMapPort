@@ -1300,7 +1300,7 @@ DONOR_IDS = {k: list(v) for k, v in DONOR_ROWS.items()}
 # Maps registered here that ArenaMode has NOT compiled a donor row for yet: DONOR_ROWS keeps meaning "rows ArenaMode pins" (it refuses a changed row),
 # so a map without that hand-off is listed here instead and its check tests no donor row. Yard (plan item 28 is the user's hand-off): when ArenaMode
 # adopts a row, move the stem to DONOR_ROWS with the exact sidecar floats; from then on the row is append-only.
-PENDING_DONOR_MAPS = ("yard",)
+PENDING_DONOR_MAPS = ("yard", "railwaystation", "prison")
 FORBIDDEN_ID_PART = "-tdm-v1-"        # ArenaMode's own row ids ("arena-<map>-tdm-v1-..."): no row of this repository may carry one
 EXPECTED_BOX = [4.0, 3.0, 4.0]
 

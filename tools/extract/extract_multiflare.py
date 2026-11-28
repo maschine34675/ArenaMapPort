@@ -47,11 +47,27 @@ SCENES = {
     # (census in docs/progress/autoservice-release.md); the winter set (243-246) is not part of the map.
     "arena_autoservice": {62: "Arena_AutoService", 65: "Arena_AutoService_DesignStuff", 66: "Arena_AutoService_Light",
                           69: "Arena_AutoService_Scripts", 136: "Arena_AutoService_TeamFight_DesignStuff"},
+    # Prison (2026-11-28): 128 FlareLight in the Light scene (101) and 6 in the main scene (98); the one
+    # FlareSceneSettings belongs to the summer Scripts scene (97). The AI, sound, culling and Winter scenes (99, 205, 239,
+    # 240) hold none; the Winter Scripts scene (234) carries a second FlareSceneSettings and Light_Winter (235) 133 lights,
+    # both belong to the Winter presets and are not part of the map; level 263 is a stripped copy of the Light scene
+    # (docs/progress/prison-release.md, flare census).
+    "arena_prison": {97: "Arena_Prison_Scripts", 98: "Arena_Prison", 226: "Arena_Prison_Grass", 100: "Arena_Prison_DesignStuff",
+                     102: "Arena_Prison_TeamFight", 101: "Arena_Prison_Light", 103: "Arena_Prison_TeamFight_DesignStuff"},
+    # Railway Station (2026-11-28): the 50 FlareLight sit in the TeamFight Light scene (156); the one FlareSceneSettings belongs
+    # to the Scripts scene (157, the port's authored name Arena_RailwayStation_Scripts, the real scene is Arena_Train_Scripts).
+    # The AI, sound, culling and base scenes hold none; level 198 (Light_BlastGang, 45 lights) is another mode's
+    # (docs/progress/railwaystation-release.md, flare census).
+    "arena_railwaystation": {155: "Arena_Train_DesignStuff", 156: "Arena_Train_Light_TeamFight", 157: "Arena_RailwayStation_Scripts",
+                             158: "Arena_Train_TeamFight", 159: "Arena_Train_TeamFight_DesignStuff", 161: "Arena_Train",
+                             192: "Arena_Train_Grass"},
 }
 # (source lights, active lights, source flare elements, active elements); a drifting Arena source fails the export.
 EXPECTED_CENSUS = {"arena_equator": (28, 25, 48, 33), "arena_bay5": (25, 24, 116, 111),
                    "arena_bowl": (28, 4, 130, 20),
-                   "arena_autoservice": (21, 8, 77, 32)}
+                   "arena_autoservice": (21, 8, 77, 32),
+                   "arena_prison": (134, 94, 309, 213),
+                   "arena_railwaystation": (50, 21, 199, 84)}
 
 
 def require(value, message):

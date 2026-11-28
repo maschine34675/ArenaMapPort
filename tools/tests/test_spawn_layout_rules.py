@@ -48,6 +48,8 @@ LAYOUTS = {
     # measured on the built mesh); its two south Player rows (1.29 and 1.32 m, Arena's own markers) need membership only, as everywhere.
     # At publication, or when rows are appended, move the first-new id to the first appended row, as the released maps do.
     "yard": ("yard", "yard-native-v2", "arena_yard-bot-core-01", (), ()),
+    "prison": ("prison", "prison-native-v2", "arena_prison-bot-core-01", (), ()),
+    "railwaystation": ("railwaystation", "railwaystation-native-v2", "arena_railwaystation-bot-core-01", (), ()),
 }
 
 

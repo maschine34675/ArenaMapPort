@@ -36,6 +36,12 @@ YARD_NAMES = [
     "Nature/SpeedTree",
     "Impostors/Examples/StandardCrossfade",
 ]
+# Railway Station (release 1.0.0 PLAN-RAILWAYSTATION item 12, 2026-11-28): the cloth pair and the Baked reflective; no fog sheet, no rock, no tree rows.
+RAILWAY_STATION_NAMES = [
+    "Cloth/ClothShader",
+    "Cloth/ClothShader_backface",
+    "p0/Reflective/Bumped Specular SMap Baked",
+]
 BAY5_NAMES = [
     "Custom/WorldTriplanarFresnelPro",
     "ANGRYMESH/PBR Rocks/PBR BlendTopDetail (Legacy)",
@@ -59,13 +65,21 @@ class ShaderFallbackNamesSidecarTests(unittest.TestCase):
         # Autoservice (PLAN-AUTOSERVICE item 11/12, 2026-11-11): the four of its 28 shaders that live only in scene shared assets.
         self.assertEqual(sidecar("autoservice")["shader_fallback_names"], AUTOSERVICE_NAMES)
         for path in sorted((REPO / "tools" / "maps").glob("*.json")):
-            if "." in path.stem or path.stem in ("airpit", "bay5", "bowl", "iceberg", "autoservice", "yard"):      # Iceberg: test_iceberg_bake_inputs.py pins that it has no row; Yard: below
+            if "." in path.stem or path.stem in ("airpit", "bay5", "bowl", "iceberg", "autoservice", "yard", "railwaystation"):      # Iceberg: test_iceberg_bake_inputs.py pins that it has no row; Yard and Railway Station: below
                 continue
             self.assertNotIn("shader_fallback_names", json.loads(path.read_text(encoding="utf-8")), path.name)
 
     def test_yard_has_exactly_the_decided_six(self):
         self.assertEqual(sidecar("yard")["shader_fallback_names"], YARD_NAMES)
         self.assertEqual(VD.shader_fallback_errors(sidecar("yard")), [])
+
+    def test_railway_station_has_no_list_yet_or_exactly_the_decided_three(self):
+        # Release 1.0.0 Phase B (2026-11-28), PLAN-RAILWAYSTATION item 12: AutoService's list without the fog sheet (the station has none); the descriptor and the sidecar
+        # row come with Phase B part 2. Prison has no row (test_prison_shaders_lighting.py): the loop above still holds it to "no key".
+        names = sidecar("railwaystation").get("shader_fallback_names")
+        self.assertTrue(names is None or names == RAILWAY_STATION_NAMES, names)
+        if names is not None:
+            self.assertEqual(VD.shader_fallback_errors(sidecar("railwaystation")), [])
 
     def test_the_shipped_sidecars_and_registry_agree(self):
         # The full validator run covers every map; this pins that the new field is part of it.

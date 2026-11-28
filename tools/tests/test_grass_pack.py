@@ -336,15 +336,22 @@ class ExtractorRuleTests(unittest.TestCase):
         self.assertIn("refusing to write", err.getvalue())
 
     def test_the_maps_table(self):
-        self.assertEqual(sorted(eg.MAPS), ["bowl", "iceberg", "yard"])
+        self.assertEqual(sorted(eg.MAPS)[:3], ["bowl", "iceberg", "prison"])    # the rows of the Catalog-only maps of 1.0.0 follow the three released ones
         self.assertEqual([eg.MAPS[s]["key"] for s in ("bowl", "iceberg", "yard")], ["arena_bowl", "arena_iceberg", "arena_yard"])
         self.assertEqual([eg.MAPS[s]["pcl"] for s in ("bowl", "iceberg", "yard")], ["ArenaGrassPrefabs_Bowl.pcl", "ArenaGrassPrefabs_Sanatorium.pcl", "ArenaGrassPrefabs_Yard.pcl"])
+        # Prison (2026-11-28): scene 226 of Arena_Prison's family, Arena's own placement file name
+        self.assertEqual(eg.MAPS["prison"], dict(key="arena_prison", level="level226", pcl="ArenaGrassPrefabs_Prison.pcl", scene="Arena_Prison_Grass"))
         for stem, row in eg.MAPS.items():
             sidecar = json.loads((REPO / "tools" / "maps" / (stem + ".json")).read_text(encoding="utf-8"))
             self.assertIn(row["scene"], sidecar["all_scene_names"], stem)
         with self.assertRaises(eg.ExtractError):
             eg.resolve_maps("equator")
-        self.assertEqual(eg.resolve_maps("all"), ["bowl", "iceberg", "yard"])
+        self.assertEqual(eg.resolve_maps("all")[:4], ["bowl", "iceberg", "yard", "prison"])
+        self.assertEqual(eg.resolve_maps("prison"), ["prison"])
+        # Railway Station (2026-11-28): Grass scene 192 of the Arena_Train family; Arena names the file after the family (Train), the port's stem differs
+        self.assertEqual(eg.MAPS["railwaystation"], dict(key="arena_railwaystation", level="level192", pcl="ArenaGrassPrefabs_Train.pcl", scene="Arena_Train_Grass"))
+        self.assertEqual(eg.resolve_maps("railwaystation"), ["railwaystation"])
+        self.assertIn("railwaystation", eg.resolve_maps("all"))
 
     def test_the_client_summer_lists_are_parsed(self):
         dry, healthy = eg.client_summer_lists()
@@ -433,12 +440,16 @@ class InstalledArenaTests(unittest.TestCase):
         "bowl": dict(key="arena_bowl", count=113643, hist=[0, 26265, 62125, 11315, 13938], size=7727724),
         "iceberg": dict(key="arena_iceberg", count=15410, hist=[6, 1064, 6357, 1301, 6682], size=1047880),
         "yard": dict(key="arena_yard", count=10132, hist=[0, 8, 8103, 1457, 564], size=688976),
+        # Prison (2026-11-28, Arena 0.6.2.0.48473): tilts up to 47.8 degrees, non-uniform scale up to 0.85, extent x -77.46..37.62, y -1.75..4.39, z -95.85..11.85
+        "prison": dict(key="arena_prison", count=27081, hist=[71, 1164, 9043, 1707, 15096], size=1841508),
+        # Railway Station (2026-11-28): tilts up to 24.5 degrees, uniform scale 0.174..0.869, extent x -64.24..63.61, y 0.70..6.53, z -21.26..6.69; pack 11,346,116 B
+        "railwaystation": dict(key="arena_railwaystation", count=2365, hist=[66, 1205, 790, 304, 0], size=160820),
     }
     ART_TOTAL = 6990640 + 3495320 + 699064
 
     @classmethod
     def setUpClass(cls):
-        quiet(eg.cmd_pack, ["bowl", "iceberg", "yard"], cls.OUT)
+        quiet(eg.cmd_pack, list(cls.EXPECTED), cls.OUT)
 
     def pack_of(self, stem):
         return eg.pack_path(self.OUT, self.EXPECTED[stem]["key"])
@@ -466,7 +477,7 @@ class InstalledArenaTests(unittest.TestCase):
     def test_the_three_packs_share_the_same_art_bytes(self):
         arts = [gp.parse(self.pack_of(s).read_bytes()) for s in self.EXPECTED]
         for kind in (gp.KIND_ALBEDO, gp.KIND_NORMAL_ARRAY, gp.KIND_NORMAL_TEXTURE):
-            self.assertTrue(arts[0].payload(kind) == arts[1].payload(kind) == arts[2].payload(kind))
+            self.assertTrue(all(a.payload(kind) == arts[0].payload(kind) for a in arts[1:]))
 
     def test_the_placement_is_the_installed_file_byte_for_byte(self):
         for stem in self.EXPECTED:
@@ -475,13 +486,13 @@ class InstalledArenaTests(unittest.TestCase):
 
     def test_the_tool_is_deterministic(self):
         second = eg.work_root() / "tmp" / "grass2" / "pack" / "test-out-2"
-        quiet(eg.cmd_pack, ["bowl", "iceberg", "yard"], second)
+        quiet(eg.cmd_pack, list(self.EXPECTED), second)
         for stem in self.EXPECTED:
             with self.subTest(map=stem):
                 self.assertEqual(self.pack_of(stem).read_bytes(), eg.pack_path(second, self.EXPECTED[stem]["key"]).read_bytes())
 
     def test_verify_passes_and_notices_a_damaged_pack(self):
-        quiet(eg.cmd_verify, ["bowl", "iceberg", "yard"], self.OUT)
+        quiet(eg.cmd_verify, list(self.EXPECTED), self.OUT)
         damaged = eg.work_root() / "tmp" / "grass2" / "pack" / "test-out-damaged"
         damaged.mkdir(parents=True, exist_ok=True)
         blob = bytearray(self.pack_of("yard").read_bytes())

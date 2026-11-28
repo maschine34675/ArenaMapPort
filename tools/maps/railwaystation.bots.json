@@ -1,0 +1,361 @@
+{
+  "_comment": "PLAN-RAILWAYSTATION item 7 (docs/progress/railwaystation-release.md, 2026-11-28): optional sidecar read by tools/server/make_base_json.py next to tools/maps/railwaystation.json. OFFLINE DRAFT, not walked on the host: the first Skybridge raid must confirm every row with uibridge_teleport dryRun=true, and tools/validate/spawn_coverage.py on the BUILT NavMesh (plan item 22) replaces the Arena-mesh numbers below. Positions are measured on Arena's own NavMeshData of this map (sharedassets154.assets path 2, identity placement, main component 4,143.7 m2 on three floors) and on the port's colliders of package railwaystation-native-v2 (spawn_placement_probe), Arena 0.6.2.0.48473. Player rows: four of Arena's 20 TeamFight SpawnPointMarkers at their world positions and yaws (rounded to 0.01 m and 0.1 degree), two in each pocket: the east pocket (the 'Usec house' markers, 1 to 2 m below the main floor) holds 'All' = Usec house (10) and 'Usec' = Usec house (9); the west pocket (the 'Bear house' markers) holds 'Bear' = Bear house (7) and a second 'All' = Bear house (9). They were chosen after the exit boxes: every Player row keeps at least 2.5 m to the box EDGE (rule R3: 2.78 m and 3.38 m in the west pocket, 3.52 m and more in the east one) and the two rows of a pocket stand 3.5 m or more apart. Bot rows: 18, all from Arena's own AI points of Arena_Train_AI (the 9 AICorePoints and the 29 born points p1..p1 (28) of tools/maps/railwaystation.ai.json; 8 born points stand inside the pockets and are no candidates), picked by the greedy selection of tools/validate/spawn_coverage.py run on Arena's mesh with the rules of the appended rows of the released maps: at least 2.5 m from a gate's swept footprint (the four sliding gates, leaves in the open pose), 1.5 m outside both spawn bounds, 5 m from every Player row, 7 m from every other row, border clearance of at least 1.35 m in Arena's mesh, the offline standing-room probe passing, inside the proposed bake bounds (x -70..86, y -3..9, z -38..38, decisions.md item 11). 10 born or core points kept less than 1.35 m of clearance (the born points of this scene stand against walls: 0.20 to 1.12 m) and moved onto open floor, each by the tool's largest allowed move of 2.0 m: core-06, born-04, born-07, born-10, born-16, born-17, born-19, born-21, born-22, born-24. Every other row stands on its point within 0.02 m. No fill row is needed: the 18 native rows alone leave every walkable cell outside the pockets with at least 10 rows farther than 25 m (3D, 1 m cells, 3,828 cells; median 15), the rule ArenaMode applies when it places a bot; the cells with the fewest (10) lie in the middle of the hall, x -32..8, z -18..29. Rows on other levels: core-08, core-09 and born-10 stand on the upper floor (y 6.0), core-01 on the sunken west end (y 0.55) and core-07 on the sunken east end (y -0.52, 6.0 m outside the east gates). Every Bot row is in BotZone_Main with radius 25 and the categories Bot and BotPmc; no id starts with arena_railwaystation-tdm-v1- (ArenaMode's own prefix) and ArenaMode has no donor row on this map yet. waves and boss_waves are the released maps' (identical on AirPit, Bowl, Iceberg, Chop Shop and Block), BotMax 8. No loot, no scav raids.",
+  "zone": "BotZone_Main",
+  "max_bots": 8,
+  "player_spawns": [
+    {
+      "id": "arena_railwaystation-player-all",
+      "name": "SpawnPoint_Player_All",
+      "sides": [
+        "All"
+      ],
+      "position": [
+        72.91,
+        -0.56,
+        -2.85
+      ],
+      "rotation": 266.3,
+      "radius": 5
+    },
+    {
+      "id": "arena_railwaystation-player-usec",
+      "name": "SpawnPoint_Player_Usec",
+      "sides": [
+        "Usec"
+      ],
+      "position": [
+        75.09,
+        -0.56,
+        -5.54
+      ],
+      "rotation": 283.2,
+      "radius": 5
+    },
+    {
+      "id": "arena_railwaystation-player-bear",
+      "name": "SpawnPoint_Player_Bear",
+      "sides": [
+        "Bear"
+      ],
+      "position": [
+        -58.73,
+        0.53,
+        -7.28
+      ],
+      "rotation": 90.0,
+      "radius": 5
+    },
+    {
+      "id": "arena_railwaystation-player-north-all",
+      "name": "SpawnPoint_Player_North_All",
+      "sides": [
+        "All"
+      ],
+      "position": [
+        -62.38,
+        0.54,
+        -2.96
+      ],
+      "rotation": 118.3,
+      "radius": 5
+    }
+  ],
+  "bot_spawns": [
+    {
+      "id": "arena_railwaystation-bot-core-01",
+      "position": [
+        -44.53,
+        0.55,
+        0.7
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-core-02",
+      "position": [
+        -42.04,
+        1.43,
+        12.9
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-core-03",
+      "position": [
+        -18.65,
+        1.47,
+        21.92
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-core-04",
+      "position": [
+        -0.9,
+        1.43,
+        30.44
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-core-05",
+      "position": [
+        30.53,
+        1.43,
+        30.46
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-core-06",
+      "position": [
+        45.58,
+        1.5,
+        13.15
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-core-07",
+      "position": [
+        63.23,
+        -0.52,
+        -5.73
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-core-08",
+      "position": [
+        13.57,
+        6.02,
+        -25.72
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-core-09",
+      "position": [
+        -9.6,
+        6.01,
+        -16.15
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-born-04",
+      "position": [
+        -36.79,
+        1.43,
+        18.65
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-born-07",
+      "position": [
+        -30.83,
+        1.43,
+        8.61
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-born-10",
+      "position": [
+        41.44,
+        6.01,
+        -30.36
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-born-16",
+      "position": [
+        48.36,
+        1.43,
+        20.75
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-born-17",
+      "position": [
+        36.4,
+        1.43,
+        9.78
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-born-19",
+      "position": [
+        -7.38,
+        1.43,
+        9.76
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-born-21",
+      "position": [
+        -23.22,
+        1.43,
+        31.03
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-born-22",
+      "position": [
+        -14.96,
+        1.43,
+        31.43
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    },
+    {
+      "id": "arena_railwaystation-bot-born-24",
+      "position": [
+        18.19,
+        1.43,
+        31.08
+      ],
+      "radius": 25,
+      "categories": [
+        "Bot",
+        "BotPmc"
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "time_min": 10,
+      "time_max": 30,
+      "slots_min": 2,
+      "slots_max": 3
+    },
+    {
+      "time_min": 90,
+      "time_max": 150,
+      "slots_min": 1,
+      "slots_max": 2
+    },
+    {
+      "time_min": 240,
+      "time_max": 330,
+      "slots_min": 2,
+      "slots_max": 3
+    },
+    {
+      "time_min": 420,
+      "time_max": 540,
+      "slots_min": 1,
+      "slots_max": 2
+    },
+    {
+      "time_min": 600,
+      "time_max": 720,
+      "slots_min": 1,
+      "slots_max": 2
+    }
+  ],
+  "boss_waves": [
+    {
+      "boss_name": "pmcUSEC",
+      "escort_type": "pmcUSEC",
+      "boss_zone": "BotZone_Main",
+      "boss_chance": 50,
+      "escort_amount": "0,0,0,0,2,2,2,1,1,1,1,1,0,2,3"
+    },
+    {
+      "boss_name": "pmcUSEC",
+      "escort_type": "pmcUSEC",
+      "boss_zone": "BotZone_Main",
+      "boss_chance": 50,
+      "escort_amount": "0,0,0,0,2,2,2,1,1,1,1,1,0,2,3"
+    },
+    {
+      "boss_name": "pmcBEAR",
+      "escort_type": "pmcBEAR",
+      "boss_zone": "BotZone_Main",
+      "boss_chance": 50,
+      "escort_amount": "0,0,0,0,2,2,2,1,1,1,1,1,0,2,3"
+    },
+    {
+      "boss_name": "pmcBEAR",
+      "escort_type": "pmcBEAR",
+      "boss_zone": "BotZone_Main",
+      "boss_chance": 50,
+      "escort_amount": "0,0,0,0,2,2,2,1,1,1,1,1,0,2,3"
+    }
+  ]
+}

@@ -77,7 +77,7 @@ class MirroredVolumeTests(unittest.TestCase):
     def test_the_number_of_mirrored_volumes_is_pinned_per_map(self):
         # validate_graph judges each mirrored node; the count the review accepted is a separate pin, so a volume that an Arena update
         # mirrors (or un-mirrors) stops the export of that map. A map that is not listed must have none.
-        self.assertEqual(S.REVIEWED_MIRRORED_VOLUMES, {'arena_iceberg': 10})
+        self.assertEqual(S.REVIEWED_MIRRORED_VOLUMES, {'arena_iceberg': 10, 'arena_prison': 2})
         control = synthetic_graph()
         S.check_reviewed_mirrored_volumes(control)                                    # no mirrored node, no rule: fine
         mirrored = mirrored_graph()

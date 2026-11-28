@@ -39,6 +39,8 @@ public sealed class AiAnchorsTests
     [InlineData("iceberg.ai.json", 11, 0, 0)] // PLAN-ICEBERG item 7: 11 core points; the scene's 4 hubs / 40 sub points lie off the map and are not shipped
     [InlineData("autoservice.ai.json", 7, 5, 54)] // PLAN-AUTOSERVICE item 6: 7 core points, one 5-hub PatrolWay with 54 sub points, all on the map
     [InlineData("yard.ai.json", 7, 4, 48)] // PLAN-YARD item 8/15: 7 core points, one 4-hub PatrolWay with 48 sub points
+    [InlineData("railwaystation.ai.json", 9, 3, 35)] // PLAN-RAILWAYSTATION item 7: 9 core points, one 3-hub PatrolWay with 35 sub points, all on the map
+    [InlineData("prison.ai.json", 10, 8, 82)] // PLAN-PRISON item 8: 10 core points, one 8-hub PatrolWay with 82 sub points, all on the map
     public void CountsMatchTheResearchPass(string file, int expectedCorePoints, int expectedHubs, int expectedSubPoints)
     {
         using var doc = JsonDocument.Parse(File.ReadAllText(Sidecar(file)));
@@ -57,6 +59,8 @@ public sealed class AiAnchorsTests
     [InlineData("iceberg.ai.json")]
     [InlineData("autoservice.ai.json")]
     [InlineData("yard.ai.json")]
+    [InlineData("railwaystation.ai.json")]
+    [InlineData("prison.ai.json")]
     public void CorePointIdsAreUniqueWithFinitePositionsInTheBakeVolume(string file)
     {
         using var doc = JsonDocument.Parse(File.ReadAllText(Sidecar(file)));
@@ -79,6 +83,8 @@ public sealed class AiAnchorsTests
     [InlineData("iceberg.ai.json")]
     [InlineData("autoservice.ai.json")]
     [InlineData("yard.ai.json")]
+    [InlineData("railwaystation.ai.json")]
+    [InlineData("prison.ai.json")]
     public void EveryHubCorePointIdExistsAndEveryPositionIsValid(string file)
     {
         using var doc = JsonDocument.Parse(File.ReadAllText(Sidecar(file)));
@@ -108,6 +114,8 @@ public sealed class AiAnchorsTests
     [InlineData("iceberg.ai.json")]
     [InlineData("autoservice.ai.json")]
     [InlineData("yard.ai.json")]
+    [InlineData("railwaystation.ai.json")]
+    [InlineData("prison.ai.json")]
     public void NoConnectionOrEdgeFieldsAreShipped(string file)
     {
         // Deliberate -- extract_ai_anchors.py's own module docstring: AICorePoint.ConnectionsAtNet is
@@ -285,6 +293,74 @@ public sealed class AiAnchorsTests
             // the extractor's play area (Arena's surface volume rounded outward): x -66.4..20.8, z -19.1..161.1
             Assert.InRange(p[0], -66.4f, 20.8f);
             Assert.InRange(p[2], -19.1f, 161.1f);
+        }
+    }
+
+    [Fact]
+    public void RailwayStationsAnchorsSitInsideTheProposedBakeBoundsAndThePlayArea()
+    {
+        // PLAN-RAILWAYSTATION item 7. The descriptor row (part 2) does not exist yet, so the start values of decisions.md item 11 are literals here
+        // (x -70..86, y -3..9, z -38..38); at the promotion replace them with ArenaMapRegistry.RailwayStation.BakeBounds. Every anchor the sidecar keeps
+        // (core points, hubs and their sub points, born and mine points) must lie inside, or the client could not snap it to the NavMesh the bots walk.
+        float[] bounds = { -70f, 86f, -3f, 9f, -38f, 38f };
+        using var doc = JsonDocument.Parse(File.ReadAllText(Sidecar("railwaystation.ai.json")));
+        var anchors = new List<JsonElement>();
+        anchors.AddRange(doc.RootElement.GetProperty("core_points").EnumerateArray().Select(cp => cp.GetProperty("position")));
+        anchors.AddRange(doc.RootElement.GetProperty("born_points").EnumerateArray().Select(p => p.GetProperty("position")));
+        anchors.AddRange(doc.RootElement.GetProperty("mine_points").EnumerateArray().Select(p => p.GetProperty("position")));
+        foreach (var hub in doc.RootElement.GetProperty("patrol_ways").EnumerateArray().SelectMany(way => way.GetProperty("hubs").EnumerateArray()))
+        {
+            anchors.Add(hub.GetProperty("position"));
+            anchors.AddRange(hub.GetProperty("sub_points").EnumerateArray());
+        }
+        // nothing is dropped (Arena_Train_AI lies on the map): 29 bot born points and 85 AIMinePoints (AI data, not minefields) come with the 9 core points and the 3 hubs with 35 sub points
+        Assert.False(doc.RootElement.TryGetProperty("dropped", out _));
+        Assert.Equal(29, doc.RootElement.GetProperty("born_points").GetArrayLength());
+        Assert.Equal(85, doc.RootElement.GetProperty("mine_points").GetArrayLength());
+        Assert.Equal(9 + 29 + 85 + 3 + 35, anchors.Count);
+        foreach (var position in anchors)
+        {
+            var p = position.EnumerateArray().Select(v => v.GetSingle()).ToArray();
+            Assert.InRange(p[0], bounds[0], bounds[1]);
+            Assert.InRange(p[1], bounds[2], bounds[3]);
+            Assert.InRange(p[2], bounds[4], bounds[5]);
+            // the extractor's play area (Arena's surface volume rounded outward): x -85.0..88.6, z -60.7..65.2
+            Assert.InRange(p[0], -85.0f, 88.6f);
+            Assert.InRange(p[2], -60.7f, 65.2f);
+        }
+    }
+
+    [Fact]
+    public void PrisonsAnchorsSitInsideTheProposedBakeBoundsAndThePlayArea()
+    {
+        // PLAN-PRISON item 8. The descriptor row (part 2) does not exist yet, so the start values of decisions.md item 11 are literals here
+        // (x -75..45, y -4..16, z -113..10); at the promotion replace them with ArenaMapRegistry.Prison.BakeBounds. Every anchor the sidecar keeps
+        // (core points, hubs and their sub points, born and mine points) must lie inside, or the client could not snap it to the NavMesh the bots walk.
+        float[] bounds = { -75f, 45f, -4f, 16f, -113f, 10f };
+        using var doc = JsonDocument.Parse(File.ReadAllText(Sidecar("prison.ai.json")));
+        var anchors = new List<JsonElement>();
+        anchors.AddRange(doc.RootElement.GetProperty("core_points").EnumerateArray().Select(cp => cp.GetProperty("position")));
+        anchors.AddRange(doc.RootElement.GetProperty("born_points").EnumerateArray().Select(p => p.GetProperty("position")));
+        anchors.AddRange(doc.RootElement.GetProperty("mine_points").EnumerateArray().Select(p => p.GetProperty("position")));
+        foreach (var hub in doc.RootElement.GetProperty("patrol_ways").EnumerateArray().SelectMany(way => way.GetProperty("hubs").EnumerateArray()))
+        {
+            anchors.Add(hub.GetProperty("position"));
+            anchors.AddRange(hub.GetProperty("sub_points").EnumerateArray());
+        }
+        // nothing is dropped (Arena_Prison_Ai lies on the map): 31 bot born points and 77 AIMinePoints (AI data, not minefields) come with the 10 core points and the 8 hubs with 82 sub points
+        Assert.False(doc.RootElement.TryGetProperty("dropped", out _));
+        Assert.Equal(31, doc.RootElement.GetProperty("born_points").GetArrayLength());
+        Assert.Equal(77, doc.RootElement.GetProperty("mine_points").GetArrayLength());
+        Assert.Equal(10 + 31 + 77 + 8 + 82, anchors.Count);
+        foreach (var position in anchors)
+        {
+            var p = position.EnumerateArray().Select(v => v.GetSingle()).ToArray();
+            Assert.InRange(p[0], bounds[0], bounds[1]);
+            Assert.InRange(p[1], bounds[2], bounds[3]);
+            Assert.InRange(p[2], bounds[4], bounds[5]);
+            // the extractor's play area (Arena's surface volume rounded outward): x -80.3..63.7, z -126.7..3.2
+            Assert.InRange(p[0], -80.3f, 63.7f);
+            Assert.InRange(p[2], -126.7f, 3.2f);
         }
     }
 

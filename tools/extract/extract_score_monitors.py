@@ -114,6 +114,12 @@ MAPS = {
     # PLAN-YARD item 9 (2026-11-20), registered since item 15 (2026-11-21): only the TeamFight design scene (317) carries holders (8: 5 timer, 3 alive);
     # the accepted package is v2
     "arena_yard": {"stem": "yard", "package": "yard-native-v2"},
+    # PLAN-PRISON item 9 (2026-11-28), Catalog-only until the promotion: the map's scenes of key-sources.json are 98, 100, 101, 102, 103 and 226;
+    # only the TeamFight design scene (103) carries holders (12: 6 timer, 6 alive); the accepted package is v2
+    "arena_prison": {"stem": "prison", "package": "prison-native-v2"},
+    # PLAN-RAILWAYSTATION item 8 (2026-11-28), Catalog-only until the promotion: the map's scenes of key-sources.json are 155, 156, 158, 159, 161 and 192;
+    # the holders are counted by the extractor (the plan's survey says 15 in the TeamFight design scene 159); the accepted package is v2
+    "arena_railwaystation": {"stem": "railwaystation", "package": "railwaystation-native-v2"},
 }
 
 

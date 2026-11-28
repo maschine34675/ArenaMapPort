@@ -92,6 +92,12 @@ namespace ArenaMapPort.Client
         internal static bool YardStandinsEnabled =>
             _yardStandins != null ? _yardStandins.Value : ShaderStandinPolicy.YardStandinsDefault;
 
+        // Railway Station (PLAN-RAILWAYSTATION item 12, 2026-11-28): Catalog-only until the lock-step promotion, so no config key is bound yet (a Bind would put
+        // "MaterialFixes/RailwayStationShaderStandins" into every user's developer archive although no raid of the map can run). Until then the switch is the
+        // policy default; the promotion adds the field, the Bind ("RailwayStationShaderStandins", ShaderStandinPolicy.RailwayStationStandinsDefault; the checklist test
+        // reads that exact key text) and passes this property as the seventh argument of FallbacksActive in ShaderRebind.
+        internal static bool RailwayStationStandinsEnabled => ShaderStandinPolicy.RailwayStationStandinsDefault;
+
         internal static FogSheetMode FogMode =>
             _fogSheetMode != null ? _fogSheetMode.Value : ShaderStandinPolicy.FogSheetModeDefault;
 

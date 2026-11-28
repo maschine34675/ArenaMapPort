@@ -101,6 +101,14 @@ MAPS = {
     # (gate_door_1 and gate_door_2 of DOORS/Metal_gate_1, the cradle of DOORS/Construction_Cradle_02), four serve ShootOut (west pockets) and
     # have no gate of the port near: they are listed as skipped. The default join rules (2.0 m, 4.0 m margin) are tried first.
     "arena_yard": {"stem": "yard", "scenes": ("sound",)},
+    # Prison (2026-11-28, PLAN-PRISON item 9): the Sound scene (level205, ARENA_SOUND_GATES) holds three EntitySoundPlayers: GATE_CS (joins
+    # DOORS/SPAWN_GATE_DEF), GATE_TER (joins DOORS/Tower_spawn_gate) and GATE_TER (1), another mode's gate 28.3 m from the south gate, which
+    # the join rule skips. The default join rules (2.0 m, 4.0 m margin) are tried first.
+    "arena_prison": {"stem": "prison", "scenes": ("sound",)},
+    # Railway Station (2026-11-28, PLAN-RAILWAYSTATION item 8): the Sound scene (level266, ARENA_TRAIN_GATES) holds eight EntitySoundPlayers: four
+    # TeamFight Sliding_door_1..4 on the gate roots and four BlastGang players (two above gates 1 and 2, two with no gate near). The default
+    # join rules (2.0 m, 4.0 m margin) are tried first; the numbers of the rows are read from the source by the rows step, not from the plan.
+    "arena_railwaystation": {"stem": "railwaystation", "scenes": ("sound",)},
 }
 
 # fit search (the 2026-10-25 prototype, numbers unchanged)

@@ -1,0 +1,453 @@
+{
+  "_comment": "Arena TeamFight mode objects (positions only) composed from the extracted scenes by tools/extract/extract_mode_objects.py; schema and method in docs/progress/airpit-release.md. Data for ArenaMode, not read by the map mod itself.",
+  "capture_point": {
+    "lights": [
+      {
+        "path": "CAPTURE_POINT/YARD_CAPTURE_POINT_LIGHT_02",
+        "position": [
+          9.6025,
+          1.3962,
+          20.0387
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff"
+      },
+      {
+        "path": "CAPTURE_POINT/YARD_CAPTURE_POINT_LIGHT_02 (1)",
+        "position": [
+          8.5455,
+          5.8362,
+          -23.4783
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff"
+      }
+    ],
+    "method": "capture_point_light_centroid",
+    "position": [
+      9.074,
+      3.6162,
+      -1.7198
+    ]
+  },
+  "capture_zones": [
+    {
+      "anchor_position": [
+        -13.1639,
+        -0.1395,
+        1.3311
+      ],
+      "at_origin": false,
+      "distance_to_capture_point": 22.7582,
+      "path": "Capture_Zone",
+      "position": [
+        -186.1073,
+        18.0384,
+        -23.5941
+      ],
+      "projection_position": [
+        -13.1639,
+        -0.1395,
+        1.3311
+      ],
+      "scene": "Arena_Train_TeamFight_DesignStuff"
+    }
+  ],
+  "counts": {
+    "capture_zones": 1,
+    "spawn_bounds": 2,
+    "spawn_markers_north": 10,
+    "spawn_markers_south": 10
+  },
+  "map_key": "arena_railwaystation",
+  "schema_version": 1,
+  "side_rule": {
+    "cut_distance": 128.2706,
+    "method": "pocket_split",
+    "naming": "north = the pocket with the larger mean z, south = the other",
+    "pocket_spread": 12.373,
+    "pockets": {
+      "north": {
+        "centroid_xz": [
+          -59.8518,
+          -4.7816
+        ],
+        "markers": 10
+      },
+      "south": {
+        "centroid_xz": [
+          76.0803,
+          -6.4787
+        ],
+        "markers": 10
+      }
+    }
+  },
+  "source_package": {
+    "extracted_utc": "2026-11-28T10:05:59Z",
+    "extractor_script": "tools/extract/extract_map.py",
+    "name": "railwaystation-native-v2",
+    "scenes": [
+      "Arena_Train",
+      "Arena_Train_DesignStuff",
+      "Arena_Train_Grass",
+      "Arena_Train_TeamFight",
+      "Arena_Train_TeamFight_DesignStuff",
+      "Arena_Train_Light_TeamFight"
+    ]
+  },
+  "spawn_bounds": [
+    {
+      "active": true,
+      "center": [
+        -58.396,
+        2.4817,
+        -3.9713
+      ],
+      "name": "SPAWN_BOUND_FIGHTER (1)",
+      "path": "SPAWNS/SPAWN_BOUND_FIGHTER (1)",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scene": "Arena_Train_TeamFight_DesignStuff",
+      "side": "north",
+      "size": [
+        18.6286,
+        5.5884,
+        21.1593
+      ],
+      "yaw": 0.0
+    },
+    {
+      "active": true,
+      "center": [
+        76.0205,
+        0.8517,
+        -7.3035
+      ],
+      "name": "SPAWN_BOUND_FIGHTER",
+      "path": "SPAWNS/SPAWN_BOUND_FIGHTER",
+      "rotation": [
+        0.0,
+        0.7071,
+        0.0,
+        0.7071
+      ],
+      "scene": "Arena_Train_TeamFight_DesignStuff",
+      "side": "south",
+      "size": [
+        14.827,
+        5.5884,
+        14.0423
+      ],
+      "yaw": 90.0
+    }
+  ],
+  "spawn_markers": {
+    "north": [
+      {
+        "active": true,
+        "index": 5,
+        "name": "Bear house (5)",
+        "path": "SPAWNS/Bear house (5)",
+        "position": [
+          -57.4092,
+          0.5373,
+          0.174
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Bear house",
+        "yaw": 90.0
+      },
+      {
+        "active": true,
+        "index": 6,
+        "name": "Bear house (6)",
+        "path": "SPAWNS/Bear house (6)",
+        "position": [
+          -56.9552,
+          0.5423,
+          -3.694
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Bear house",
+        "yaw": 99.3006
+      },
+      {
+        "active": true,
+        "index": 7,
+        "name": "Bear house (7)",
+        "path": "SPAWNS/Bear house (7)",
+        "position": [
+          -58.7332,
+          0.5343,
+          -7.279
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Bear house",
+        "yaw": 89.9995
+      },
+      {
+        "active": true,
+        "index": 8,
+        "name": "Bear house (8)",
+        "path": "SPAWNS/Bear house (8)",
+        "position": [
+          -57.8312,
+          0.5343,
+          -10.549
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Bear house",
+        "yaw": 67.1205
+      },
+      {
+        "active": true,
+        "index": 9,
+        "name": "Bear house (9)",
+        "path": "SPAWNS/Bear house (9)",
+        "position": [
+          -62.3792,
+          0.5363,
+          -2.958
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Bear house",
+        "yaw": 118.2587
+      },
+      {
+        "active": true,
+        "index": 10,
+        "name": "Bear house (10)",
+        "path": "SPAWNS/Bear house (10)",
+        "position": [
+          -61.3812,
+          0.5343,
+          -7.743
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Bear house",
+        "yaw": 73.2586
+      },
+      {
+        "active": true,
+        "index": 11,
+        "name": "Bear house (11)",
+        "path": "SPAWNS/Bear house (11)",
+        "position": [
+          -63.7982,
+          0.5343,
+          -9.419
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Bear house",
+        "yaw": 76.1123
+      },
+      {
+        "active": true,
+        "index": 12,
+        "name": "Bear house (12)",
+        "path": "SPAWNS/Bear house (12)",
+        "position": [
+          -64.0802,
+          0.5373,
+          0.13
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Bear house",
+        "yaw": 122.7909
+      },
+      {
+        "active": true,
+        "index": 13,
+        "name": "Bear house (13)",
+        "path": "SPAWNS/Bear house (13)",
+        "position": [
+          -60.6952,
+          0.5273,
+          1.456
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Bear house",
+        "yaw": 104.6875
+      },
+      {
+        "active": true,
+        "index": 14,
+        "name": "Bear house (14)",
+        "path": "SPAWNS/Bear house (14)",
+        "position": [
+          -55.2552,
+          0.5273,
+          -7.934
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "north",
+        "stem": "Bear house",
+        "yaw": 89.6875
+      }
+    ],
+    "south": [
+      {
+        "active": true,
+        "index": 5,
+        "name": "Usec house (5)",
+        "path": "SPAWNS/Usec house (5)",
+        "position": [
+          79.1718,
+          -0.5627,
+          -9.7799
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Usec house",
+        "yaw": 270.319
+      },
+      {
+        "active": true,
+        "index": 6,
+        "name": "Usec house (6)",
+        "path": "SPAWNS/Usec house (6)",
+        "position": [
+          79.5708,
+          -0.5627,
+          -5.5379
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Usec house",
+        "yaw": 268.244
+      },
+      {
+        "active": true,
+        "index": 7,
+        "name": "Usec house (7)",
+        "path": "SPAWNS/Usec house (7)",
+        "position": [
+          78.2598,
+          -0.5627,
+          -2.3189
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Usec house",
+        "yaw": 219.8881
+      },
+      {
+        "active": true,
+        "index": 8,
+        "name": "Usec house (8)",
+        "path": "SPAWNS/Usec house (8)",
+        "position": [
+          75.4398,
+          -0.5627,
+          -9.826
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Usec house",
+        "yaw": 268.2441
+      },
+      {
+        "active": true,
+        "index": 9,
+        "name": "Usec house (9)",
+        "path": "SPAWNS/Usec house (9)",
+        "position": [
+          75.0898,
+          -0.5627,
+          -5.5409
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Usec house",
+        "yaw": 283.2444
+      },
+      {
+        "active": true,
+        "index": 10,
+        "name": "Usec house (10)",
+        "path": "SPAWNS/Usec house (10)",
+        "position": [
+          72.9148,
+          -0.5627,
+          -2.854
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Usec house",
+        "yaw": 266.3286
+      },
+      {
+        "active": true,
+        "index": 11,
+        "name": "Usec house (11)",
+        "path": "SPAWNS/Usec house (11)",
+        "position": [
+          74.0848,
+          -0.5627,
+          -11.494
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Usec house",
+        "yaw": 310.8971
+      },
+      {
+        "active": true,
+        "index": 12,
+        "name": "Usec house (12)",
+        "path": "SPAWNS/Usec house (12)",
+        "position": [
+          75.8118,
+          -0.5627,
+          -1.8479
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Usec house",
+        "yaw": 176.152
+      },
+      {
+        "active": true,
+        "index": 13,
+        "name": "Usec house (13)",
+        "path": "SPAWNS/Usec house (13)",
+        "position": [
+          76.8848,
+          -0.5627,
+          -7.614
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Usec house",
+        "yaw": 269.603
+      },
+      {
+        "active": true,
+        "index": 14,
+        "name": "Usec house (14)",
+        "path": "SPAWNS/Usec house (14)",
+        "position": [
+          73.5748,
+          -0.5627,
+          -7.974
+        ],
+        "scene": "Arena_Train_TeamFight_DesignStuff",
+        "side": "south",
+        "stem": "Usec house",
+        "yaw": 275.1978
+      }
+    ]
+  }
+}

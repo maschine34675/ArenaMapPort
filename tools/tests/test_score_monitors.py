@@ -536,8 +536,8 @@ class SidecarTests(unittest.TestCase):
         self.assertEqual(len(entries["Yard"]["ScoreMonitors"]), 8)
         # exactly the released maps and Yard have a sidecar (the scaffolding that lets a sidecar exist ahead of its promotion,
         # VD.PENDING_MIRROR_KEYS, was empty after Autoservice's item 12, held Yard from PLAN-YARD item 9 (2026-11-20) and is empty again since item 10 part 2)
-        self.assertEqual(VD.PENDING_MIRROR_KEYS, ())
-        staged = ["yard"]
+        self.assertEqual([k for k in VD.PENDING_MIRROR_KEYS if k not in ("arena_prison", "arena_railwaystation")], [])    # Prison's sidecars wait for its descriptor row (PLAN-PRISON item 9 -> 10), Railway Station's for its own (PLAN-RAILWAYSTATION item 8 -> 9)
+        staged = ["yard", "prison", "railwaystation"]
         self.assertEqual(sorted(p.name.removesuffix(".monitors.json") for p in (REPO / "tools" / "maps").glob("*.monitors.json")), sorted(STEMS + tuple(staged)))
         self.assertEqual(len(entries["AutoService"]["ScoreMonitors"]), 4)
         self.assertEqual(sorted([*KEYS.values(), "arena_yard"]), sorted(VD.RELEASE_MAP_KEYS))   # Yard joined with PLAN-YARD item 15 (STEMS stays the six older maps)
@@ -868,9 +868,9 @@ class IcebergTypeWordTests(unittest.TestCase):
 
     def test_the_maps_table_has_the_iceberg_row_with_its_package(self):
         self.assertEqual(E.MAPS["arena_iceberg"], {"stem": "iceberg", "package": "iceberg-native-v2"})
-        self.assertEqual([k for k in E.MAPS if k not in ("arena_iceberg", "arena_autoservice", "arena_yard")],
+        self.assertEqual([k for k in E.MAPS if k not in ("arena_iceberg", "arena_autoservice", "arena_yard", "arena_prison", "arena_railwaystation")],
                          ["arena_equator", "arena_bay5", "arena_airpit", "arena_bowl"])   # the released rows are untouched (Yard's staged row is the last one)
-        self.assertEqual(list(E.MAPS)[-2:], ["arena_autoservice", "arena_yard"])
+        self.assertEqual([k for k in E.MAPS if k not in ("arena_prison", "arena_railwaystation")][-2:], ["arena_autoservice", "arena_yard"])
         self.assertEqual(E.MAPS["arena_bowl"], {"stem": "bowl", "package": "bowl-native-v2"})
 
     def test_the_map_scenes_follow_the_descriptors_load_order_and_the_key_table(self):
@@ -1238,6 +1238,338 @@ class RealYardMonitorTests(unittest.TestCase):
                 _gf, _gp, _en, _sf, _sp, _name, tail_at = DOORS.parse_mono_head(obj.get_raw_data())
                 words.append(struct.unpack("<ii", obj.get_raw_data()[tail_at:])[1])
         self.assertEqual(sorted(words), [0, 0, 0, 0, 0, 2, 2, 2])
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Prison (PLAN-PRISON item 9, 2026-11-28): the TeamFight design scene (103) carries twelve holders, six timer (type 0) and six alive (type 2) boards on
+# props named "Arena_Home_theater TIMER (n)" / "ALIVE (n)". Catalog-only until the promotion: the sidecar is validated in itself (PENDING_MIRROR_KEYS)
+# and the registry has no ScoreMonitors row yet.
+# ---------------------------------------------------------------------------------------------------------------------------------
+
+PRISON = "arena_prison"
+PRISON_SCENE = "Arena_Prison_TeamFight_DesignStuff"
+PRISON_ROWS = [
+    ("TV/Arena_Home_theater ALIVE (1)", [-31.767, 7.0939, -42.172], 2, 1.5, 251.5),
+    ("TV/Arena_Home_theater ALIVE (2)", [-47.0447, 4.886, -52.707], 2, 1.5, 172.5),
+    ("TV/Arena_Home_theater ALIVE (4)", [16.2993, 6.4169, -26.0697], 2, 1.5, 210.1),
+    ("TV/Arena_Home_theater ALIVE (5)", [-1.6129, 5.8845, -54.7403], 2, 1.5, 30.2),
+    ("TV/Arena_Home_theater ALIVE (7)", [25.634, 5.9539, -42.491], 2, 1.5, 300.0),
+    ("TV/Arena_Home_theater ALIVE (10)", [-34.6887, 3.2923, -51.3567], 2, 2.0, 177.6),
+    ("TV/Arena_Home_theater TIMER (3)", [14.39, 6.4169, -24.956], 0, 1.5, 210.2),
+    ("TV/Arena_Home_theater TIMER (4)", [0.2672, 5.8845, -55.8182], 0, 1.5, 30.2),
+    ("TV/Arena_Home_theater TIMER (6)", [-49.47, 4.8939, -52.98], 0, 1.5, 173.3),
+    ("TV/Arena_Home_theater TIMER (7)", [-32.16, 7.1339, -38.52], 0, 1.5, 266.5),
+    ("TV/Arena_Home_theater TIMER (9)", [24.199, 5.9519, -44.95], 0, 1.5, 300.0),
+    ("TV/Arena_Home_theater TIMER (11)", [-30.6815, 4.1435, -58.7226], 0, 2.0, 248.0),
+]
+
+
+class PrisonMonitorSidecarTests(unittest.TestCase):
+    """tools/maps/prison.monitors.json (tracked): no Arena file, no registry row yet."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = sidecar_doc("prison")
+        cls.rows = cls.doc["monitors"]
+
+    def test_header_scenes_and_mount(self):
+        key_sources = json.loads((REPO / "tools" / "bundle" / "key-sources.json").read_text(encoding="utf-8"))["maps"][PRISON]
+        table = {e["scene"]: e["index"] for e in key_sources}
+        descriptor = map_json("prison")
+        self.assertEqual((self.doc["schema_version"], self.doc["key"]), (1, PRISON))
+        self.assertEqual(self.doc["source"]["tool"], "tools/extract/extract_score_monitors.py")
+        self.assertEqual(self.doc["_comment"], E.SIDECAR_COMMENT)
+        # every scene of the map that key-sources lists was read, in the map's load order (the Scripts scene has no level in the table)
+        self.assertEqual([(e["scene"], e["level"]) for e in self.doc["source"]["scenes"]], [(n, table[n]) for n in descriptor["all_scene_names"] if n in table])
+        self.assertEqual([e["level"] for e in self.doc["source"]["scenes"]], [98, 226, 100, 102, 101, 103])
+        self.assertEqual(self.doc["mount"], E.MOUNT)
+
+    def test_twelve_holders_all_in_the_teamfight_design_scene_all_active_with_a_face(self):
+        self.assertEqual(len(self.rows), 12)
+        self.assertEqual({r["scene"] for r in self.rows}, {PRISON_SCENE})                  # the main, grass, design, TeamFight and light scenes hold none
+        self.assertTrue(all(r["active_in_scene"] for r in self.rows))
+        for row in self.rows:
+            with self.subTest(path=row["path"], at=row["at"]):
+                self.assertEqual(tuple(row), ROW_KEYS)
+                self.assertEqual((row["template"], row["confirmed"], row["face"]), E.TYPE_WORDS[row["arena_type"]])
+                self.assertRegex(row["path"], r"^TV/Arena_Home_theater (TIMER|ALIVE) \(\d+\)$")
+                self.assertTrue(all(math.isfinite(v) for v in row["at"]))
+                self.assertEqual(row["world_size_m"], [round(1930 * 0.00054 * row["prop_scale"], 3), round(1163 * 0.00054 * row["prop_scale"], 3)])
+        E.check_unique_rows(PRISON, self.rows)
+        self.assertEqual(len({r["path"] for r in self.rows}), 12)                           # twelve distinct props
+        # a claim lights every row that is active in the imported scene and carries a face (type words 0, 1, 2 and 6): all twelve
+        self.assertEqual(sum(1 for r in self.rows if r["active_in_scene"] and r["face"] != "none"), 12)
+
+    def test_six_timers_six_alive_boards_no_score_word_and_the_names_agree_with_the_type(self):
+        self.assertEqual(sorted((r["arena_type"], r["face"]) for r in self.rows), [(0, "timer")] * 6 + [(2, "alive")] * 6)
+        self.assertEqual([(r["path"], r["at"], r["arena_type"], r["prop_scale"], r["viewer_yaw"]) for r in self.rows],
+                         [(p, a, t, s, y) for p, a, t, s, y in PRISON_ROWS])
+        for row in self.rows:
+            self.assertEqual("TIMER" in row["path"], row["arena_type"] == 0, row["path"])      # the prop's name and the holder's type word say the same
+            self.assertEqual("ALIVE" in row["path"], row["arena_type"] == 2, row["path"])
+        self.assertFalse([r for r in self.rows if r["arena_type"] in (1, 6)])                # no score board: the Team Deathmatch score has no screen here
+        self.assertEqual({r["template"] for r in self.rows}, {"MonitorTimer", "MonitorAlivePlayers"})
+        # prop scale 1.5 on ten, 2.0 on TIMER (11) and ALIVE (10)
+        self.assertEqual(sorted(r["prop_scale"] for r in self.rows), [1.5] * 10 + [2.0] * 2)
+        self.assertEqual({r["path"] for r in self.rows if r["prop_scale"] == 2.0}, {"TV/Arena_Home_theater TIMER (11)", "TV/Arena_Home_theater ALIVE (10)"})
+
+    def test_the_text_is_what_the_cli_writes(self):
+        text = sidecar_path("prison").read_text(encoding="utf-8")                            # text mode: CRLF reads as LF
+        self.assertEqual(E.render_sidecar(self.doc), text)
+        self.assertNotRegex(text, r"[0-9a-fA-F]{32,}")
+        self.assertNotIn("sharedassets", text)
+
+    def test_the_extractor_row_and_the_map_scenes(self):
+        self.assertEqual(E.MAPS[PRISON], {"stem": "prison", "package": "prison-native-v2"})
+        self.assertEqual(E.map_scenes(PRISON), [("Arena_Prison", 98), ("Arena_Prison_Grass", 226), ("Arena_Prison_DesignStuff", 100), ("Arena_Prison_TeamFight", 102),
+                                                ("Arena_Prison_Light", 101), ("Arena_Prison_TeamFight_DesignStuff", 103)])
+
+    def test_the_registry_literals_parse_back_and_the_sidecar_waits_for_the_descriptor_row(self):
+        literals = E.render_csharp(self.rows).split("\n")
+        self.assertEqual(len(literals), 12)
+        registry_rows = [VD.parse_cs_value(line.strip().rstrip(",")) for line in literals]
+        self.assertEqual(registry_rows, [{k: r[k] for k in VD.SCORE_MONITOR_MIRRORED} for r in self.rows])
+        # Catalog-only: the key is pending (the lead's promotion empties the tuple), so the sidecar is validated in itself and a missing registry row is waived
+        self.assertIn(PRISON, VD.PENDING_MIRROR_KEYS)
+        self.assertNotIn(PRISON, VD.RELEASE_MAP_KEYS)
+        self.assertIsNone(registry()["Prison"].get("ScoreMonitors"))
+        self.assertEqual(VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), None), [])
+        # the mirror is judged like any other map's once the rows exist: equal rows pass, a wrong count and a changed number are reported
+        self.assertEqual(VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), registry_rows), [])
+        changed = copy.deepcopy(registry_rows)
+        changed[1]["arena_type"] = 0
+        self.assertTrue(any("differs from the registry in arena_type" in e for e in VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), changed)))
+        self.assertTrue(any("registry's ScoreMonitors" in e for e in VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), registry_rows[:11])))
+        with patch.object(VD, "PENDING_MIRROR_KEYS", ()):                                    # without the waiver a missing mirror is an error
+            self.assertTrue(any("registry's ScoreMonitors" in e for e in VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), None)))
+
+    def test_the_client_draws_a_face_on_all_twelve(self):
+        # ScoreMonitorLayout.FaceOf (ArenaMapPort.Client) knows 0, 1, 6 and 2 and gives every other word none
+        text = (REPO / "ArenaMapPort.Client" / "ScoreMonitorLayout.cs").read_text(encoding="utf-8")
+        body = text[text.index("internal static ScoreMonitorFace FaceOf(int arenaType)"):]
+        body = body[:body.index("}\n        }") + 10]
+        known = {int(n) for n in re.findall(r"case (\d+):", body)}
+        self.assertTrue({r["arena_type"] for r in self.rows} <= known)
+
+    def test_the_released_maps_sidecars_are_untouched(self):
+        for stem in STEMS:
+            self.assertNotIn("arena_prison", sidecar_path(stem).read_text(encoding="utf-8"), stem)
+        self.assertEqual({stem: len(sidecar_doc(stem)["monitors"]) for stem in STEMS},
+                         {"equator": 11, "bay5": 8, "airpit": 8, "bowl": 16, "iceberg": 6, "autoservice": 4})
+        self.assertEqual(len(sidecar_doc("yard")["monitors"]), 8)
+
+
+@unittest.skipUnless(HAVE_ARENA, "Arena is not installed")
+class RealPrisonMonitorTests(unittest.TestCase):
+    """Prison's sidecar against the installed Arena (skipped without it). ARENAMAPPORT_EXTRACT_ROOT points the package cross-check at
+    another work/extract (a worktree has no ignored work/ folder)."""
+
+    @classmethod
+    def setUpClass(cls):
+        if not (ARENA_DATA / "level103").is_file() or not (ARENA_DATA / "level100").is_file():
+            raise unittest.SkipTest("Arena has no Prison levels")
+        try:
+            import UnityPy  # noqa: F401
+        except ImportError:
+            raise unittest.SkipTest("UnityPy is not installed")
+        cls.data_dir, cls.version = DOORS.find_arena("auto")
+        cls.root = Path(os.environ.get("ARENAMAPPORT_EXTRACT_ROOT", E.EXTRACT_ROOT))
+        cls.doc, cls.notes = E.extract_map(PRISON, cls.data_dir, cls.version, cls.root)
+
+    def test_the_tracked_sidecar_is_what_the_installed_arena_yields(self):
+        tracked = sidecar_doc("prison")
+        self.assertEqual(self.doc["monitors"], tracked["monitors"])
+        self.assertEqual(self.doc["mount"], tracked["mount"])
+        self.assertEqual(self.doc["source"]["scenes"], tracked["source"]["scenes"])
+        self.assertEqual(E.render_sidecar(dict(self.doc, source=tracked["source"])), sidecar_path("prison").read_text(encoding="utf-8"))
+
+    def test_the_rows_are_cross_checked_against_the_v2_package_when_it_exists(self):
+        if not (self.root / E.MAPS[PRISON]["package"]).is_dir():
+            self.skipTest("work/extract/prison-native-v2 is not present")
+        self.assertTrue(any("12 prop(s) found once in prison-native-v2" in n for n in self.notes), self.notes)
+
+    def test_no_holder_hides_in_a_scene_the_sidecar_did_not_list(self):
+        counted = {}
+        for name, level in E.map_scenes(PRISON):
+            scene = DOORS.ArenaScene(self.data_dir, level)
+            counted[name] = sum(1 for obj in scene.files[scene.level_name].values() if obj.type.name == "MonoBehaviour" and scene.mono_class(obj) == E.HOLDER_CLASS)
+        self.assertEqual(counted, {"Arena_Prison": 0, "Arena_Prison_Grass": 0, "Arena_Prison_DesignStuff": 0, "Arena_Prison_TeamFight": 0,
+                                   "Arena_Prison_Light": 0, PRISON_SCENE: 12})
+
+    def test_the_type_words_are_the_confirmed_ones(self):
+        scene = DOORS.ArenaScene(self.data_dir, 103)
+        words = []
+        for pid, obj in scene.files[scene.level_name].items():
+            if obj.type.name == "MonoBehaviour" and scene.mono_class(obj) == E.HOLDER_CLASS:
+                _gf, _gp, _en, _sf, _sp, _name, tail_at = DOORS.parse_mono_head(obj.get_raw_data())
+                words.append(struct.unpack("<ii", obj.get_raw_data()[tail_at:])[1])
+        self.assertEqual(sorted(words), [0] * 6 + [2] * 6)
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Railway Station (PLAN-RAILWAYSTATION item 8, 2026-11-28): the TeamFight design scene (159) carries fifteen holders on props named
+# "Arena_Home_theater (n)": seven timer (type 0), seven alive (type 2) and one round score (type 1) board, all active, all with a face. Catalog-only
+# until the promotion: the sidecar is validated in itself (PENDING_MIRROR_KEYS) and the registry has no ScoreMonitors row yet.
+# ---------------------------------------------------------------------------------------------------------------------------------
+
+RAILWAY = "arena_railwaystation"
+RAILWAY_SCENE = "Arena_Train_TeamFight_DesignStuff"
+RAILWAY_LEVELS = {"Arena_Train_DesignStuff": 155, "Arena_Train_Light_TeamFight": 156, "Arena_Train_TeamFight": 158, RAILWAY_SCENE: 159, "Arena_Train": 161,
+                  "Arena_Train_Grass": 192}
+RAILWAY_ROWS = [
+    ("TV/Arena_Home_theater (3)", [3.5862, 11.52, -8.5193], 1, 4.0732, 180.0),
+    ("TV/Arena_Home_theater (5)", [14.8482, 9.2493, 6.2307], 0, 2.0, 180.0),
+    ("TV/Arena_Home_theater (6)", [8.6662, 11.52, -8.5193], 0, 4.0732, 180.0),
+    ("TV/Arena_Home_theater (7)", [13.7062, 11.52, -8.5193], 2, 4.0732, 180.0),
+    ("TV/Arena_Home_theater (8)", [26.7322, 8.4343, 4.5472], 2, 1.5, 180.0),
+    ("TV/Arena_Home_theater (11)", [-11.0128, 5.1691, 6.8092], 0, 1.8679, 0.0),
+    ("TV/Arena_Home_theater (12)", [46.9092, 5.2311, 6.8142], 2, 1.8679, 0.0),
+    ("TV/Arena_Home_theater (13)", [-7.6758, 5.2923, 20.0022], 0, 1.5, 90.0),
+    ("TV/Arena_Home_theater (14)", [15.1382, 5.2873, 19.9992], 2, 1.5, 270.0),
+    ("TV/Arena_Home_theater (15)", [16.3392, 5.2873, 19.9992], 2, 1.5, 90.0),
+    ("TV/Arena_Home_theater (16)", [51.1242, 5.5247, 19.8647], 0, 1.5, 270.0),
+    ("TV/Arena_Home_theater (21)", [57.9362, 11.2829, 28.6852], 0, 1.9668, 180.0),
+    ("TV/Arena_Home_theater (22)", [32.8662, 9.6626, -5.2198], 2, 1.9668, 90.0),
+    ("TV/Arena_Home_theater (24)", [-14.3338, 9.6627, 2.1282], 2, 1.9668, 270.0),
+    ("TV/Arena_Home_theater (25)", [-14.3338, 9.6596, -5.2208], 0, 1.9668, 270.0),
+]
+
+
+class RailwayStationMonitorSidecarTests(unittest.TestCase):
+    """tools/maps/railwaystation.monitors.json (tracked): no Arena file, no registry row yet."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = sidecar_doc("railwaystation")
+        cls.rows = cls.doc["monitors"]
+
+    def test_header_scenes_and_mount(self):
+        key_sources = json.loads((REPO / "tools" / "bundle" / "key-sources.json").read_text(encoding="utf-8"))["maps"][RAILWAY]
+        table = {e["scene"]: e["index"] for e in key_sources}
+        descriptor = map_json("railwaystation")
+        self.assertEqual((self.doc["schema_version"], self.doc["key"]), (1, RAILWAY))
+        self.assertEqual(self.doc["source"]["tool"], "tools/extract/extract_score_monitors.py")
+        self.assertEqual(self.doc["_comment"], E.SIDECAR_COMMENT)
+        # every scene of the map that key-sources lists was read (the Scripts scene has no level in the table); the ORDER is the descriptor's
+        # load order and is not pinned here: PLAN-RAILWAYSTATION item 9 rewrites the descriptor row and the sidecar is regenerated with --check then
+        listed = {(e["scene"], e["level"]) for e in self.doc["source"]["scenes"]}
+        self.assertEqual(listed, {(n, table[n]) for n in descriptor["all_scene_names"] if n in table})
+        self.assertEqual({n: lv for n, lv in listed}, RAILWAY_LEVELS)
+        self.assertEqual(self.doc["mount"], E.MOUNT)
+
+    def test_fifteen_holders_all_in_the_teamfight_design_scene_all_active_with_a_face(self):
+        self.assertEqual(len(self.rows), 15)
+        self.assertEqual({r["scene"] for r in self.rows}, {RAILWAY_SCENE})                 # the main, grass, design, TeamFight and light scenes hold none
+        self.assertTrue(all(r["active_in_scene"] for r in self.rows))
+        for row in self.rows:
+            with self.subTest(path=row["path"], at=row["at"]):
+                self.assertEqual(tuple(row), ROW_KEYS)
+                self.assertEqual((row["template"], row["confirmed"], row["face"]), E.TYPE_WORDS[row["arena_type"]])
+                self.assertRegex(row["path"], r"^TV/Arena_Home_theater \(\d+\)$")
+                self.assertTrue(all(math.isfinite(v) for v in row["at"]))
+                self.assertEqual(row["world_size_m"], [round(1930 * 0.00054 * row["prop_scale"], 3), round(1163 * 0.00054 * row["prop_scale"], 3)])
+        E.check_unique_rows(RAILWAY, self.rows)
+        self.assertEqual(len({r["path"] for r in self.rows}), 15)                           # fifteen distinct props
+        # a claim lights every row that is active in the imported scene and carries a face (type words 0, 1, 2 and 6): all fifteen
+        self.assertEqual(sum(1 for r in self.rows if r["active_in_scene"] and r["face"] != "none"), 15)
+
+    def test_seven_timers_seven_alive_boards_one_score_board(self):
+        self.assertEqual(sorted((r["arena_type"], r["face"]) for r in self.rows), [(0, "timer")] * 7 + [(1, "score")] + [(2, "alive")] * 7)
+        self.assertEqual([(r["path"], r["at"], r["arena_type"], r["prop_scale"], r["viewer_yaw"]) for r in self.rows],
+                         [(p, a, t, s, y) for p, a, t, s, y in RAILWAY_ROWS])
+        self.assertEqual({r["template"] for r in self.rows}, {"MonitorTimer", "MonitorAlivePlayers", "MonitorTeamsCommonRoundScore"})
+        self.assertEqual([r["path"] for r in self.rows if r["arena_type"] == 1], ["TV/Arena_Home_theater (3)"])
+
+    def test_the_text_is_what_the_cli_writes(self):
+        text = sidecar_path("railwaystation").read_text(encoding="utf-8")                  # text mode: CRLF reads as LF
+        self.assertEqual(E.render_sidecar(self.doc), text)
+        self.assertNotRegex(text, r"[0-9a-fA-F]{32,}")
+        self.assertNotIn("sharedassets", text)
+
+    def test_the_extractor_row(self):
+        self.assertEqual(E.MAPS[RAILWAY], {"stem": "railwaystation", "package": "railwaystation-native-v2"})
+        self.assertEqual({n: lv for n, lv in E.map_scenes(RAILWAY)}, RAILWAY_LEVELS)
+
+    def test_the_registry_literals_parse_back_and_the_sidecar_waits_for_the_descriptor_row(self):
+        literals = E.render_csharp(self.rows).split("\n")
+        self.assertEqual(len(literals), 15)
+        registry_rows = [VD.parse_cs_value(line.strip().rstrip(",")) for line in literals]
+        self.assertEqual(registry_rows, [{k: r[k] for k in VD.SCORE_MONITOR_MIRRORED} for r in self.rows])
+        # Catalog-only: the key is pending (the lead's promotion empties the tuple), so the sidecar is validated in itself and a missing registry row is waived
+        self.assertIn(RAILWAY, VD.PENDING_MIRROR_KEYS)
+        self.assertNotIn(RAILWAY, VD.RELEASE_MAP_KEYS)
+        self.assertIsNone(registry()["RailwayStation"].get("ScoreMonitors"))
+        self.assertEqual(VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), None), [])
+        # the mirror is judged like any other map's once the rows exist: equal rows pass, a wrong count and a changed number are reported
+        self.assertEqual(VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), registry_rows), [])
+        changed = copy.deepcopy(registry_rows)
+        changed[1]["arena_type"] = 2
+        self.assertTrue(any("differs from the registry in arena_type" in e for e in VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), changed)))
+        self.assertTrue(any("registry's ScoreMonitors" in e for e in VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), registry_rows[:14])))
+        with patch.object(VD, "PENDING_MIRROR_KEYS", ()):                                    # without the waiver a missing mirror is an error
+            self.assertTrue(any("registry's ScoreMonitors" in e for e in VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), None)))
+
+    def test_the_client_draws_a_face_on_all_fifteen(self):
+        # ScoreMonitorLayout.FaceOf (ArenaMapPort.Client) knows 0, 1, 6 and 2 and gives every other word none
+        text = (REPO / "ArenaMapPort.Client" / "ScoreMonitorLayout.cs").read_text(encoding="utf-8")
+        body = text[text.index("internal static ScoreMonitorFace FaceOf(int arenaType)"):]
+        body = body[:body.index("}\n        }") + 10]
+        known = {int(n) for n in re.findall(r"case (\d+):", body)}
+        self.assertTrue({r["arena_type"] for r in self.rows} <= known)
+
+    def test_the_released_maps_sidecars_are_untouched(self):
+        for stem in STEMS + ("yard",):
+            self.assertNotIn("arena_railwaystation", sidecar_path(stem).read_text(encoding="utf-8"), stem)
+            self.assertNotIn("Arena_Train", sidecar_path(stem).read_text(encoding="utf-8"), stem)
+        self.assertEqual({stem: len(sidecar_doc(stem)["monitors"]) for stem in STEMS},
+                         {"equator": 11, "bay5": 8, "airpit": 8, "bowl": 16, "iceberg": 6, "autoservice": 4})
+        self.assertEqual(len(sidecar_doc("yard")["monitors"]), 8)
+
+
+@unittest.skipUnless(HAVE_ARENA, "Arena is not installed")
+class RealRailwayStationMonitorTests(unittest.TestCase):
+    """Railway Station's sidecar against the installed Arena (skipped without it). ARENAMAPPORT_EXTRACT_ROOT points the package cross-check at
+    another work/extract (a worktree has no ignored work/ folder)."""
+
+    @classmethod
+    def setUpClass(cls):
+        if not (ARENA_DATA / "level159").is_file() or not (ARENA_DATA / "level155").is_file():
+            raise unittest.SkipTest("Arena has no Railway Station levels")
+        try:
+            import UnityPy  # noqa: F401
+        except ImportError:
+            raise unittest.SkipTest("UnityPy is not installed")
+        cls.data_dir, cls.version = DOORS.find_arena("auto")
+        cls.root = Path(os.environ.get("ARENAMAPPORT_EXTRACT_ROOT", E.EXTRACT_ROOT))
+        cls.doc, cls.notes = E.extract_map(RAILWAY, cls.data_dir, cls.version, cls.root)
+
+    def test_the_tracked_sidecar_is_what_the_installed_arena_yields(self):
+        tracked = sidecar_doc("railwaystation")
+        self.assertEqual(self.doc["monitors"], tracked["monitors"])
+        self.assertEqual(self.doc["mount"], tracked["mount"])
+        self.assertEqual({(e["scene"], e["level"]) for e in self.doc["source"]["scenes"]}, {(e["scene"], e["level"]) for e in tracked["source"]["scenes"]})
+
+    def test_the_rows_are_cross_checked_against_the_v2_package_when_it_exists(self):
+        if not (self.root / E.MAPS[RAILWAY]["package"]).is_dir():
+            self.skipTest("work/extract/railwaystation-native-v2 is not present")
+        self.assertTrue(any("15 prop(s) found once in railwaystation-native-v2" in n for n in self.notes), self.notes)
+
+    def test_no_holder_hides_in_a_scene_the_sidecar_did_not_list(self):
+        counted = {}
+        for name, level in E.map_scenes(RAILWAY):
+            scene = DOORS.ArenaScene(self.data_dir, level)
+            counted[name] = sum(1 for obj in scene.files[scene.level_name].values() if obj.type.name == "MonoBehaviour" and scene.mono_class(obj) == E.HOLDER_CLASS)
+        self.assertEqual(counted, {"Arena_Train": 0, "Arena_Train_DesignStuff": 0, "Arena_Train_Grass": 0, "Arena_Train_TeamFight": 0,
+                                   "Arena_Train_Light_TeamFight": 0, RAILWAY_SCENE: 15})
+
+    def test_the_type_words_are_the_confirmed_ones(self):
+        scene = DOORS.ArenaScene(self.data_dir, 159)
+        words = []
+        for pid, obj in scene.files[scene.level_name].items():
+            if obj.type.name == "MonoBehaviour" and scene.mono_class(obj) == E.HOLDER_CLASS:
+                _gf, _gp, _en, _sf, _sp, _name, tail_at = DOORS.parse_mono_head(obj.get_raw_data())
+                words.append(struct.unpack("<ii", obj.get_raw_data()[tail_at:])[1])
+        self.assertEqual(sorted(words), [0] * 7 + [1] + [2] * 7)
 
 
 if __name__ == "__main__":

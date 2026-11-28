@@ -117,11 +117,12 @@ EMPTY = dict(name="WaterForSSrv3", path_id=101, targets=[(0, 0)], owner="WaterFo
 
 
 class WaterMapTableTests(unittest.TestCase):
-    def test_the_rows_are_bay5_and_iceberg_with_their_reviewed_facts(self):
-        self.assertEqual(sorted(W.MAPS), ["arena_bay5", "arena_iceberg"])
-        bay5, iceberg = W.MAPS["arena_bay5"], W.MAPS["arena_iceberg"]
+    def test_the_rows_are_bay5_iceberg_and_prison_with_their_reviewed_facts(self):
+        self.assertEqual(sorted(W.MAPS), ["arena_bay5", "arena_iceberg", "arena_prison"])
+        bay5, iceberg, prison = W.MAPS["arena_bay5"], W.MAPS["arena_iceberg"], W.MAPS["arena_prison"]
         self.assertEqual((bay5.stem, bay5.level_index, bay5.scene), ("bay5", 84, "Arena_Bay5_Main"))
         self.assertEqual((iceberg.stem, iceberg.level_index, iceberg.scene), ("iceberg", 256, "Arena_Sanatorium"))
+        self.assertEqual((prison.stem, prison.level_index, prison.scene), ("prison", 98, "Arena_Prison"))
         for row in W.MAPS.values():
             self.assertEqual((row.container_path, row.target_path), ("Sea", "Sea/Plane"))
             self.assertNotIn(row.level_index, row.census_levels)
@@ -129,7 +130,8 @@ class WaterMapTableTests(unittest.TestCase):
             self.assertEqual(row.default_output, REPO / "work" / "extract" / f"{row.stem}-water")
 
     def test_a_row_is_found_by_key_or_stem_and_an_unknown_name_is_refused(self):
-        for name, key in (("arena_bay5", "arena_bay5"), ("bay5", "arena_bay5"), ("iceberg", "arena_iceberg"), ("arena_iceberg", "arena_iceberg")):
+        for name, key in (("arena_bay5", "arena_bay5"), ("bay5", "arena_bay5"), ("iceberg", "arena_iceberg"), ("arena_iceberg", "arena_iceberg"),
+                          ("prison", "arena_prison"), ("arena_prison", "arena_prison")):
             self.assertEqual(W.resolve_map(name).map_key, key)
         for name in ("", "equator", "arena_airpit", "Bay5", "iceberg-water"):
             with self.subTest(name=name), self.assertRaises(HardExtractError):
@@ -148,6 +150,17 @@ class WaterMapTableTests(unittest.TestCase):
         row = W.MAPS["arena_iceberg"]
         self.assertIn(row.level_index, indices)
         self.assertEqual(set(row.census_levels), indices - {row.level_index})
+
+    def test_prison_census_levels_are_the_other_scenes_of_its_plan(self):
+        # Scripts 97, AI 99, DesignStuff 100, Light 101, TeamFight 102, TeamFight_DesignStuff 103, Grass 226 (imported, anchor and NavMesh scenes)
+        # plus the excluded Winter Scripts 234, Sound 205 and TeamFight_Culling 239 (2026-11-28).
+        from source_plan import load_plan, unique_records
+        plan = load_plan(REPO / "tools" / "extract" / "plans" / "prison.json")
+        indices = {r["index"] for r in unique_records(plan)} | {r["index"] for r in plan["excluded_scenes"]}
+        row = W.MAPS["arena_prison"]
+        self.assertIn(row.level_index, indices)
+        self.assertEqual(set(row.census_levels), indices - {row.level_index})
+        self.assertEqual(row.census_levels, (97, 99, 100, 101, 102, 103, 226, 234, 205, 239))
 
     def test_bay5_census_levels_are_the_other_scenes_of_its_registry_plus_its_scripts_scene(self):
         import extract_bay5
@@ -350,7 +363,7 @@ class RealSourceTests(unittest.TestCase):
                     streams += 1
                     self.assertEqual(Path(stream["path"]).name, "sharedassets51.assets.resS")
                     self.assertIn("sharedassets51.assets.resS", sources.files)
-        self.assertEqual(streams, 6)                       # normals, details and foam of both maps; the ripple texture sits inline
+        self.assertEqual(streams, 9)                       # normals, details and foam of the three maps (Bay5, Iceberg, Prison); the ripple texture sits inline
 
     def test_the_guard_would_refuse_a_texture_that_sat_on_a_sampled_block_of_that_very_stream(self):
         sources = W.load_key_sources()
@@ -398,6 +411,47 @@ class IcebergPackageTests(unittest.TestCase):
         self.assertEqual(iceberg["textures"], bay5["textures"])
         for texture in iceberg["textures"].values():
             self.assertEqual((ICEBERG_WATER / texture["file"]).read_bytes(), (BAY5_WATER / texture["file"]).read_bytes())
+
+
+PRISON_WATER = WORK / "extract" / "prison-water"
+
+
+@unittest.skipUnless((PRISON_WATER / "water.json").is_file(), "work/extract/prison-water is not exported (extract_water.py --map arena_prison)")
+class PrisonPackageTests(unittest.TestCase):
+    """2026-11-28: Prison's sea (Arena_Prison level98, Sea -> Sea/Plane) is the shared prefab of Bay5 and Iceberg: same settings, same four texture streams."""
+
+    def test_the_package_is_prisons_sea_with_the_four_textures_it_lists(self):
+        data = package(PRISON_WATER)
+        self.assertEqual((data["schema_version"], data["map_key"], data["target_shader"]), (W.SCHEMA_VERSION, "arena_prison", W.TARGET_SHADER))
+        self.assertEqual((data["target"]["scene"], data["target"]["hierarchy_path"]), ("Arena_Prison", "Sea/Plane"))
+        self.assertEqual((data["source"]["file"], data["source"]["owner_path"], data["source"]["container_count"]), ("level98", "Sea", 2))
+        sidecar = json.loads((REPO / "tools" / "maps" / "prison.json").read_text(encoding="utf-8"))
+        self.assertIn(data["target"]["scene"], sidecar["all_scene_names"])
+        self.assertEqual(set(data["textures"]), set(W.TEXTURE_FIELDS))
+        listed = set()
+        total = 0
+        for field, texture in data["textures"].items():
+            blob = (PRISON_WATER / texture["file"]).read_bytes()
+            listed.add(texture["file"])
+            total += len(blob)
+            self.assertEqual(texture["file"], "textures/" + field.lstrip("_") + ".bin")
+            self.assertEqual(len(blob), texture["byte_count"])
+            self.assertEqual(hashlib.sha256(blob).hexdigest(), texture["sha256"])
+            self.assertEqual(W.texture_byte_count(texture["width"], texture["height"], texture["mip_count"], texture["format"]), len(blob))
+        self.assertEqual(total, 2271980)
+        files = {p.relative_to(PRISON_WATER).as_posix() for p in PRISON_WATER.rglob("*") if p.is_file()}
+        self.assertEqual(files, listed | {"water.json"})
+
+    @unittest.skipUnless((BAY5_WATER / "water.json").is_file() and (ICEBERG_WATER / "water.json").is_file(), "the Bay5 and Iceberg water packages are not exported")
+    def test_the_settings_and_textures_are_the_harbors_and_the_sanatoriums(self):
+        prison = package(PRISON_WATER)
+        for other in (BAY5_WATER, ICEBERG_WATER):
+            with self.subTest(other=other.name):
+                theirs = package(other)
+                self.assertEqual(prison["settings"], theirs["settings"])
+                self.assertEqual(prison["textures"], theirs["textures"])
+                for texture in prison["textures"].values():
+                    self.assertEqual((PRISON_WATER / texture["file"]).read_bytes(), (other / texture["file"]).read_bytes())
 
 
 if __name__ == "__main__":

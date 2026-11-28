@@ -75,6 +75,9 @@ MAPS = {
     "bowl": dict(key="arena_bowl", level="level95", pcl="ArenaGrassPrefabs_Bowl.pcl", scene="Arena_Bowl_Grass"),
     "iceberg": dict(key="arena_iceberg", level="level260", pcl="ArenaGrassPrefabs_Sanatorium.pcl", scene="Arena_Sanatorium_Grass"),
     "yard": dict(key="arena_yard", level="level162", pcl="ArenaGrassPrefabs_Yard.pcl", scene="Arena_Yard_Grass"),
+    "prison": dict(key="arena_prison", level="level226", pcl="ArenaGrassPrefabs_Prison.pcl", scene="Arena_Prison_Grass"),
+    # Railway Station (2026-11-28): Arena's file is named after the scene family (Train), not after the port's stem.
+    "railwaystation": dict(key="arena_railwaystation", level="level192", pcl="ArenaGrassPrefabs_Train.pcl", scene="Arena_Train_Grass"),
 }
 
 # What every map's grass scene must reference (G2 section 7): objects of sharedassets95.assets.

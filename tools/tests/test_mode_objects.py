@@ -1506,5 +1506,169 @@ class YardSidecarTests(unittest.TestCase):
             self.assertNotEqual(data["map_key"], "arena_yard")
 
 
+RAILWAYSTATION_PACKAGE = "railwaystation-native-v2"
+
+
+class RailwayStationSidecarTests(unittest.TestCase):
+    """tools/maps/railwaystation.modes.json (PLAN-RAILWAYSTATION item 7, 2026-11-28): the default pocket rule at ratio 10.37, twenty markers,
+    the light-centroid capture point shipped as extracted (it hangs between the two floors; decisions.md item 12)."""
+
+    def data(self):
+        path = MAPS / "railwaystation.modes.json"
+        if not path.is_file():
+            self.skipTest("railwaystation.modes.json not generated yet")
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def test_equals_a_fresh_extraction_of_the_package_it_names(self):
+        text = (MAPS / "railwaystation.modes.json").read_text(encoding="utf-8")
+        package = WORK / "extract" / json.loads(text)["source_package"]["name"]
+        self.assertEqual(package.name, RAILWAYSTATION_PACKAGE)
+        if not (package / "manifest.json").is_file():
+            self.skipTest(f"{package.name} package is local only")
+        data, _ = quiet(M.extract_package, package)
+        self.assertEqual(text, M.dumps(data))
+
+    def test_it_has_no_per_map_rule_the_default_pocket_rule_applies(self):
+        self.assertNotIn("arena_railwaystation", M.TEAM_BOUND_RULES)
+        self.assertNotIn("arena_railwaystation", M.SIDE_BOUND_RULES)
+        data = self.data()
+        self.assertEqual(data["map_key"], "arena_railwaystation")
+        self.assertEqual(data["side_rule"]["method"], "pocket_split")
+        self.assertEqual(sorted(data["spawn_markers"]), ["north", "south"])
+        self.assertNotIn("capture_points", data)
+        self.assertNotIn("stages", data)
+
+    def test_the_pocket_split_passes_at_ratio_10_37_with_twenty_markers_ten_each(self):
+        data = self.data()
+        self.assertEqual(data["counts"], {"capture_zones": 1, "spawn_bounds": 2, "spawn_markers_north": 10, "spawn_markers_south": 10})
+        points = [(m["position"][0], m["position"][2]) for side in data["spawn_markers"].values() for m in side]
+        self.assertEqual(len(points), 20)
+        pockets = M.split_pockets(points)
+        self.assertIsNotNone(pockets)
+        _a, _b, cut, spread = pockets
+        self.assertAlmostEqual(cut, 128.2706, places=3)
+        self.assertAlmostEqual(spread, 12.373, places=3)
+        self.assertAlmostEqual(cut / spread, 10.37, delta=0.01)
+        self.assertGreater(cut / spread, 3.0 * M.POCKET_SEPARATION)      # nowhere near the limit (Chop Shop passed at 2.12 and needed a rule)
+        record = data["side_rule"]
+        self.assertEqual((record["cut_distance"], record["pocket_spread"]), (round(cut, 4), round(spread, 4)))
+        self.assertEqual({k: v["markers"] for k, v in record["pockets"].items()}, {"north": 10, "south": 10})
+        # "north" is the WEST pocket (the larger mean z, -4.78 against -6.48), "south" the east one: the pockets lie 136 m apart in x
+        north, south = record["pockets"]["north"]["centroid_xz"], record["pockets"]["south"]["centroid_xz"]
+        self.assertLess(north[0], -55.0)
+        self.assertGreater(south[0], 70.0)
+        self.assertGreater(north[1], south[1])
+
+    def test_the_two_bounds_belong_to_the_two_pockets_and_hold_their_markers(self):
+        data = self.data()
+        bounds = {b["name"]: b for b in data["spawn_bounds"]}
+        self.assertEqual({n: b["side"] for n, b in bounds.items()}, {"SPAWN_BOUND_FIGHTER": "south", "SPAWN_BOUND_FIGHTER (1)": "north"})
+        for side, name in (("south", "SPAWN_BOUND_FIGHTER"), ("north", "SPAWN_BOUND_FIGHTER (1)")):
+            for marker in data["spawn_markers"][side]:
+                with self.subTest(marker=marker["name"]):
+                    self.assertGreaterEqual(M.box_margin(bounds[name], marker["position"]), -M.BOUND_EDGE_TOLERANCE)
+        self.assertEqual({m["stem"] for m in data["spawn_markers"]["south"]}, {"Usec house"})
+        self.assertEqual({m["stem"] for m in data["spawn_markers"]["north"]}, {"Bear house"})
+
+    def test_the_capture_point_is_the_light_centroid_and_is_recorded_as_leftover_data(self):
+        data = self.data()
+        capture = data["capture_point"]
+        self.assertEqual(capture["method"], "capture_point_light_centroid")
+        self.assertEqual(capture["position"], [9.074, 3.6162, -1.7198])
+        lights = [light["position"] for light in capture["lights"]]
+        self.assertEqual(len(lights), 2)
+        for axis in range(3):
+            self.assertAlmostEqual(sum(light[axis] for light in lights) / 2.0, capture["position"][axis], places=3)
+        # the two lights stand one per floor, 43.6 m apart, and are still named after another map: leftover data, shipped as extracted
+        self.assertTrue(all(light["path"].startswith("CAPTURE_POINT/YARD_CAPTURE_POINT_LIGHT_02") for light in capture["lights"]))
+        self.assertGreater(abs(lights[0][1] - lights[1][1]), 4.0)
+        self.assertEqual(len(data["capture_zones"]), 1)
+        self.assertAlmostEqual(data["capture_zones"][0]["distance_to_capture_point"], 22.76, delta=0.02)
+
+
+PRISON_PACKAGE = "prison-native-v2"
+
+
+class PrisonSidecarTests(unittest.TestCase):
+    """tools/maps/prison.modes.json (PLAN-PRISON item 8, 2026-11-28): the default pocket rule at ratio 3.8, twenty markers, two spawn bounds,
+    the light-centroid capture point shipped as extracted (it lies inside a building, 1.84 m from Arena's mesh; decisions.md item 12)."""
+
+    def data(self):
+        path = MAPS / "prison.modes.json"
+        if not path.is_file():
+            self.skipTest("prison.modes.json not generated yet")
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def test_equals_a_fresh_extraction_of_the_package_it_names(self):
+        text = (MAPS / "prison.modes.json").read_text(encoding="utf-8")
+        package = WORK / "extract" / json.loads(text)["source_package"]["name"]
+        self.assertEqual(package.name, PRISON_PACKAGE)
+        if not (package / "manifest.json").is_file():
+            self.skipTest(f"{package.name} package is local only")
+        data, _ = quiet(M.extract_package, package)
+        self.assertEqual(text, M.dumps(data))
+
+    def test_it_has_no_per_map_rule_the_default_pocket_rule_applies(self):
+        self.assertNotIn("arena_prison", M.TEAM_BOUND_RULES)
+        self.assertNotIn("arena_prison", M.SIDE_BOUND_RULES)
+        self.assertEqual(sorted(M.SIDE_BOUND_RULES), ["arena_autoservice"])       # the tables are untouched by Prison
+        self.assertEqual(sorted(M.TEAM_BOUND_RULES), ["arena_iceberg"])
+        data = self.data()
+        self.assertEqual(data["map_key"], "arena_prison")
+        self.assertEqual(data["side_rule"]["method"], "pocket_split")
+        self.assertEqual(sorted(data["spawn_markers"]), ["north", "south"])
+        self.assertNotIn("capture_points", data)
+        self.assertNotIn("stages", data)
+
+    def test_the_pocket_split_passes_at_ratio_3_8_with_twenty_markers_ten_each(self):
+        data = self.data()
+        self.assertEqual(data["counts"], {"capture_zones": 0, "spawn_bounds": 2, "spawn_markers_north": 10, "spawn_markers_south": 10})
+        points = [(m["position"][0], m["position"][2]) for side in data["spawn_markers"].values() for m in side]
+        self.assertEqual(len(points), 20)
+        pockets = M.split_pockets(points)
+        self.assertIsNotNone(pockets)
+        _a, _b, cut, spread = pockets
+        self.assertAlmostEqual(cut, 92.6774, places=3)
+        self.assertAlmostEqual(spread, 24.2749, places=3)
+        self.assertAlmostEqual(cut / spread, 3.8, delta=0.02)
+        self.assertGreater(cut / spread, M.POCKET_SEPARATION)            # passes the default rule (Chop Shop at 2.12 needed a per-map rule)
+        self.assertLess(cut / spread, 3.0 * M.POCKET_SEPARATION)         # but not by the margin of Yard (7.9) or Railway Station (10.4)
+        record = data["side_rule"]
+        self.assertEqual((record["cut_distance"], record["pocket_spread"]), (round(cut, 4), round(spread, 4)))
+        self.assertEqual({k: v["markers"] for k, v in record["pockets"].items()}, {"north": 10, "south": 10})
+        # the pockets lie 102 m apart in z and 10 m in x
+        north, south = record["pockets"]["north"]["centroid_xz"], record["pockets"]["south"]["centroid_xz"]
+        self.assertGreater(north[1] - south[1], 100.0)
+        self.assertLess(abs(north[0] - south[0]), 12.0)
+
+    def test_the_two_bounds_belong_to_the_two_pockets_and_hold_their_markers(self):
+        data = self.data()
+        bounds = {b["name"]: b for b in data["spawn_bounds"]}
+        self.assertEqual({n: b["side"] for n, b in bounds.items()}, {"SPAWN_BOUND_DEFENCE": "north", "SPAWN_BOUND_FIGHTER": "south"})
+        for side, name in (("north", "SPAWN_BOUND_DEFENCE"), ("south", "SPAWN_BOUND_FIGHTER")):
+            for marker in data["spawn_markers"][side]:
+                with self.subTest(marker=marker["name"]):
+                    self.assertGreaterEqual(M.box_margin(bounds[name], marker["position"]), -M.BOUND_EDGE_TOLERANCE)
+        # the data puts "Usec house" in the NORTH pocket here (Yard has it the other way round): north = the larger mean z, not a team
+        self.assertEqual({m["stem"] for m in data["spawn_markers"]["north"]}, {"Usec house"})
+        self.assertEqual({m["stem"] for m in data["spawn_markers"]["south"]}, {"Bear house"})
+        self.assertEqual(sorted(m["index"] for s in data["spawn_markers"].values() for m in s), sorted(list(range(5, 15)) * 2))
+        # the south bound (about 700 m2) is much larger than its sealed room and covers open yard in front of the gate
+        self.assertGreater(bounds["SPAWN_BOUND_FIGHTER"]["size"][0] * bounds["SPAWN_BOUND_FIGHTER"]["size"][2], 650.0)
+
+    def test_the_capture_point_is_the_light_centroid_and_there_is_no_capture_zone(self):
+        data = self.data()
+        capture = data["capture_point"]
+        self.assertEqual(capture["method"], "capture_point_light_centroid")
+        self.assertEqual(capture["position"], [-17.5405, 2.8112, -54.1598])
+        lights = [light["position"] for light in capture["lights"]]
+        self.assertEqual(len(lights), 2)
+        for axis in range(3):
+            self.assertAlmostEqual(sum(light[axis] for light in lights) / 2.0, capture["position"][axis], places=3)
+        # two spotlights 37.7 m apart; no Capture_Zone object exists in the loaded scenes, so only the centroid method is available
+        self.assertAlmostEqual(math.dist(lights[0], lights[1]), 37.7, delta=0.1)
+        self.assertEqual(data["capture_zones"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

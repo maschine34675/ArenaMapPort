@@ -114,6 +114,21 @@ the transforms under `floor_y - margin` (`below_floor`) and those outside the pl
 Rows without `floor_y` produce the census they always did (the keys are absent and the released and Autoservice sidecars stay byte-identical).
 Nothing counted is exported; the pins are 11 born points and 43 mine points.
 
+Railway Station (PLAN-RAILWAYSTATION item 7, 2026-11-28). `Arena_Train_AI` (plan role `ai`, level154, Arena 0.6.2) is the Yard case without the
+floor problem: the 9 core points, the 3-hub PatrolWay (3 hubs + 35 sub points = 38 PatrolPoints, all consumed), the 29 bot born points (`SpawnPointMarker`s
+`p1` .. `p1 (28)`, 8 of them inside the two pockets) and the 85 `AIMinePoint`s all lie on the map, so `PLAY_AREA` is a fail-closed guard (Arena's
+NavMeshSurface volume x -85.0..88.55, z -60.65..65.2 rounded outward to 0.1 m) and drops nothing. The 2,696 `base_navmesh_point` objects lie within 73 m of the
+play-area centre (no far field) and the map has three floors, so the row has no `floor_y`; the only far-field transforms are the two `BotCellController` ones
+431 to 619 m away. Nothing counted is exported; the pins are 29 born points and 85 mine points.
+
+Prison (PLAN-PRISON item 8, 2026-11-28). `Arena_Prison_Ai` (plan role `ai`, level99, written `Ai`, Arena 0.6.2) is the Yard case without the
+buried leftovers: the 10 core points, the 8-hub PatrolWay (8 hubs + 82 sub points = 90 PatrolPoints, all consumed), the 31 bot born points
+(`SpawnPointMarker`s `p1` .. `p1 (30)`) and the 77 `AIMinePoint`s all lie inside Arena's NavMeshSurface volume (x -80.30..63.66, z -126.70..3.20, rounded
+outward to 0.1 m in the `PLAY_AREA` row), so the row is a fail-closed guard and drops nothing. Unlike Yard's, the 2,696 `base_navmesh_point` objects of
+`ParentOfBearingPoints` lie inside the radius (14 to 125 m from the box centre) and every census group is `near`: the radius names no leftover and the map
+has four terrace levels (y -1..9), so the row has no `floor_y` and the census is the Autoservice kind. Nothing counted is exported; the pins are 31 born
+points and 77 mine points (1 of the mine points lies off Arena's mesh, AMinePlace_264; 76 of 77 within 1.5 m, tools/tests/test_prison_spawns.py).
+
 CLI:
     python extract_ai_anchors.py --map equator --output tools/maps/equator.ai.json
     python extract_ai_anchors.py --map bay5 --output tools/maps/bay5.ai.json
@@ -123,6 +138,8 @@ CLI:
     python extract_ai_anchors.py --plan tools/extract/plans/iceberg.json     (writes tools/maps/iceberg.ai.json)
     python extract_ai_anchors.py --plan tools/extract/plans/autoservice.json (writes tools/maps/autoservice.ai.json)
     python extract_ai_anchors.py --plan tools/extract/plans/yard.json        (writes tools/maps/yard.ai.json)
+    python extract_ai_anchors.py --plan tools/extract/plans/railwaystation.json (writes tools/maps/railwaystation.ai.json)
+    python extract_ai_anchors.py --plan tools/extract/plans/prison.json      (writes tools/maps/prison.ai.json)
 The default without --map stays equator + bay5 (their sidecars are shipped as released); name
 every other map explicitly.
 """
@@ -176,6 +193,12 @@ PLAY_AREA = {
     # Yard: Arena's own NavMeshSurface volume of level281/314/320 (centre (-22.8, 71.0), size 87.2 x 180.1, identity placement) rounded outward to
     # 0.1 m. Nothing is dropped there (module docstring, "Yard"); the row makes a stray point fail the run.
     "yard": {"x": (-66.4, 20.8), "z": (-19.1, 161.1)},
+    # Railway Station: Arena's own NavMeshSurface volume of level154 (centre (1.8, 2.3), size 173.5 x 125.8, identity placement, x -85.0..88.55,
+    # z -60.65..65.2) rounded outward to 0.1 m. Nothing is dropped there (module docstring, "Railway Station"); the row makes a stray point fail the run.
+    "railwaystation": {"x": (-85.0, 88.6), "z": (-60.7, 65.2)},
+    # Prison: Arena's own NavMeshSurface volume of level99 (centre (-8.32, -61.75), size 143.96 x 129.90, identity placement, x -80.30..63.66,
+    # z -126.70..3.20) rounded outward to 0.1 m. Nothing is dropped there (module docstring, "Prison"); the row makes a stray point fail the run.
+    "prison": {"x": (-80.3, 63.7), "z": (-126.7, 3.2)},
 }
 
 # Maps whose sidecar also carries the AI scene's born points, mine points and a far-field census (module docstring,
@@ -189,6 +212,14 @@ AI_SCENE_DATA = {
     "yard": {"born_class": "SpawnPointMarker", "born_count": 11,
              "mine_class": "AIMinePoint", "mine_count": 43,
              "far_field_radius": 400.0, "floor_y": 6.15, "below_floor_margin": 2.0},
+    # Railway Station: 29 born points (`SpawnPointMarker`s under BotZone/BornPositions), 85 mine points; no floor census (three floors, module docstring).
+    "railwaystation": {"born_class": "SpawnPointMarker", "born_count": 29,
+                       "mine_class": "AIMinePoint", "mine_count": 85,
+                       "far_field_radius": 400.0},
+    # Prison: 31 born points (`SpawnPointMarker`s p1 .. p1 (30) under BotZone/BornPositions), 77 mine points; no floor census (four terrace levels, module docstring).
+    "prison": {"born_class": "SpawnPointMarker", "born_count": 31,
+               "mine_class": "AIMinePoint", "mine_count": 77,
+               "far_field_radius": 400.0},
 }
 
 

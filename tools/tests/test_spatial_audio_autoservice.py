@@ -63,7 +63,7 @@ class ExporterRowsTests(unittest.TestCase):
         self.assertNotIn(KEY, S.REVIEWED_BAKE_REPAIRS)
         self.assertNotIn(KEY, S.REVIEWED_MIRRORED_VOLUMES)
         self.assertEqual(set(S.REVIEWED_BAKE_REPAIRS), {'arena_iceberg'})
-        self.assertEqual(S.REVIEWED_MIRRORED_VOLUMES, {'arena_iceberg': 10})
+        self.assertEqual(S.REVIEWED_MIRRORED_VOLUMES, {'arena_iceberg': 10, 'arena_prison': 2})
         self.assertEqual(S.DEFAULT_MAPS, ('arena_equator', 'arena_bay5'))  # a bare run still exports only the two accepted maps
 
     def test_a_failing_route_check_is_not_repaired_for_this_map(self):

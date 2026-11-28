@@ -52,7 +52,7 @@ namespace ArenaMapPort.Client
         }
 
         /// <summary>
-        /// Defaults for <c>Lighting (&lt;mapKey&gt;)</c>. Rig-active maps (Equator, Bay5, AirPit, Bowl, Iceberg, AutoService and Yard) get the
+        /// Defaults for <c>Lighting (&lt;mapKey&gt;)</c>. Rig-active maps (Equator, Bay5, AirPit, Bowl, Iceberg, AutoService, Yard and, pending their promotion, Prison and Railway Station) get the
         /// Reserve donor set; every other key gets Donor "Off" with neutral values, a complete no-op.
         /// The tuned values below the donor set are map-specific on purpose: Equator's were accepted on the
         /// host (ambient 0.5, reflection 0.85, indoor reflection 0.95, specular cap 0.3, cover 30 percent for
@@ -68,7 +68,11 @@ namespace ArenaMapPort.Client
             bool iceberg = mapKey == ArenaMapRegistry.Iceberg.Key; // PLAN-ICEBERG item 12, 2026-10-30
             bool autoService = mapKey == ArenaMapRegistry.AutoService.Key; // PLAN-AUTOSERVICE item 12, 2026-11-11
             bool yard = mapKey == ArenaMapRegistry.Yard.Key; // PLAN-YARD item 13, 2026-11-20 (promoted with item 15, 2026-11-21)
-            bool rig = bay5 || equator || airPit || bowl || iceberg || autoService || yard;
+            // Prison and Railway Station (release 1.0.0 Phase B, 2026-11-28): Catalog-only until the lock-step promotion, so these rows are dormant until it (WeatherRig.BindConfig, the only
+            // caller, takes a map from the registry); an unlisted map would silently get Donor Off and ZeroLevel 0.
+            bool prison = mapKey == ArenaMapRegistry.Prison.Key;
+            bool railwayStation = mapKey == ArenaMapRegistry.RailwayStation.Key;
+            bool rig = bay5 || equator || airPit || bowl || iceberg || autoService || yard || prison || railwayStation;
             return new RigValues
             {
                 Donor = rig ? ReserveDonor : OffDonor,
@@ -87,7 +91,13 @@ namespace ArenaMapPort.Client
                 // materials are the same p0 deferred family that needs the donor ambient; the server clock drives the day, the 27 warm fake-GI fills stay as
                 // authored. A rule of thumb, to be
                 // measured on the host (the dome must sit well above the ground, see ZeroLevelOverride).
-                ZeroLevel = yard ? 1.7f : bay5 || autoService ? -8.2f : iceberg ? -3.7f : (equator || airPit || bowl) ? -4.4f : 0f,
+                // Prison (PLAN-PRISON item 13; INFERRED by the same rule, not measured): its 20 spawn markers stand at y -0.46 (south pocket, 10) and 4.11..4.18 (north
+                // pocket, 10), Arena's walkable ground at y -1.71..8.41 (modal 2.07); the lowest marker floor -0.46 minus 4.4 gives -4.86, started at -4.9 (alternatives for
+                // ZeroLevelOverride: -6.1 from the lowest main-component floor, -2.3 from the modal floor). Railway Station (PLAN-RAILWAYSTATION item 12; INFERRED likewise): its 20
+                // markers stand at y -0.56 (10) and 0.53..0.54 (10), the lowest walkable ground at -0.6; -0.56 minus 4.4 gives -4.96, started at -5.0. Both take the Reserve
+                // donor like every released map: their imported scenes carry no sun, no skybox, no lightmaps, no light probes and no reflection probe (the one sun lives in the
+                // excluded Scripts scene), and the server clock drives the day. Prison has no fake-GI fill lights (611 small lamps), Railway Station three high warm ones.
+                ZeroLevel = yard ? 1.7f : prison ? -4.9f : railwayStation ? -5.0f : bay5 || autoService ? -8.2f : iceberg ? -3.7f : (equator || airPit || bowl) ? -4.4f : 0f,
                 HeightFalloff = rig ? 0.025f : 0.029f,
                 ReserveTextureBudget = rig,
                 UseDonorCameraPrefab = rig,
