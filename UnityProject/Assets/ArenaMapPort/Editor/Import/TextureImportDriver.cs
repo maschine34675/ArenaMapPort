@@ -383,14 +383,31 @@ namespace ArenaMapPort.Editor.Import
                 texture.Apply(true, false);
                 if (format == TextureFormat.RGBA32)
                 {
-                    // LoadImage may hand back ARGB32; the uncompressed plan keeps the eight-bit channels and only fixes the layout.
-                    if (texture.format != TextureFormat.RGBA32)
+                    // Uncompressed plan (Prison's Cobblestone_corner_N). Observed on 2026-11-28: the first import
+                    // wrote m_ColorSpace 0 (Linear) for a plan of sRGB. The decode texture is created with
+                    // linear = !plan.Srgb, and the compressed branches keep that flag (seven released maps), so the
+                    // only step that differs is texture.Reinitialize(...) after an ARGB32 decode (not proven).
+                    // The final texture is therefore built FRESH with the very constructor that works for the
+                    // decode texture (no GraphicsFormat constructor: it validates against the device, and Unity
+                    // runs with -nographics), filled with the decoded Color32 values (no Color, no gamma
+                    // conversion), and a guard fails the import when the flag is not the plan's.
+                    Color32[] decodedPixels = texture.GetPixels32();
+                    var decodedTexture = texture;
+                    var fresh = new Texture2D(width, height, TextureFormat.RGBA32, true, !plan.Srgb)
                     {
-                        Color32[] decodedPixels = texture.GetPixels32();
-                        texture.Reinitialize(width, height, TextureFormat.RGBA32, true);
-                        texture.SetPixels32(decodedPixels);
-                        texture.Apply(true, false);
-                    }
+                        name = texId,
+                        wrapMode = TextureWrapMode.Repeat,
+                        filterMode = FilterMode.Bilinear,
+                        anisoLevel = 1,
+                        mipMapBias = 0,
+                    };
+                    texture = fresh; // the finally block now owns the live texture
+                    UnityEngine.Object.DestroyImmediate(decodedTexture);
+                    texture.SetPixels32(decodedPixels);
+                    texture.Apply(true, false);
+                    if (texture.isDataSRGB != plan.Srgb)
+                        throw new InvalidDataException("Native normal colour space lost on the RGBA32 path: " + texId +
+                            " (isDataSRGB=" + texture.isDataSRGB + ", expected sRGB=" + plan.Srgb + ")");
                 }
                 else EditorUtility.CompressTexture(texture, format, TextureCompressionQuality.Best);
                 int mipCount = 1;
@@ -404,6 +421,19 @@ namespace ArenaMapPort.Editor.Import
                     // Keep the GUID and references on a repeated import; never replace asset class.
                     EditorUtility.CopySerialized(texture, existing);
                     EditorUtility.SetDirty(existing);
+                    if (format == TextureFormat.RGBA32 && ((Texture2D)existing).isDataSRGB != plan.Srgb)
+                    {
+                        // A stale asset of an earlier attempt (Linear) that CopySerialized did not correct: replace
+                        // the asset (new GUID; materials are imported after the textures and bind it by path).
+                        Debug.LogWarning("[TextureImport] colour space of existing asset " + texId + " not carried by CopySerialized; recreating the asset");
+                        if (!AssetDatabase.DeleteAsset(assetPath))
+                            throw new InvalidDataException("Could not delete the stale native normal asset: " + assetPath);
+                        AssetDatabase.CreateAsset(texture, assetPath);
+                        saved = true;
+                        if (texture.isDataSRGB != plan.Srgb)
+                            throw new InvalidDataException("Native normal colour space lost when recreating the asset: " + texId);
+                        return texture;
+                    }
                     return (Texture2D)existing;
                 }
                 AssetDatabase.CreateAsset(texture, assetPath);

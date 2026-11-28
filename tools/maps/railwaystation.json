@@ -12,15 +12,67 @@
     "Arena_Train_Light_TeamFight"
   ],
   "infiltration_name": "ArenaRailwayStation",
-  "locale_name": "Arena: Railway Station (spike)",
-  "locale_description": "Internal test build — TeamFight geometry/collision/NavMesh port.",
+  "locale_name": "Arena: Skybridge",
+  "locale_description": "Skybridge from EFT Arena: a sunken railway station with a polished concourse, escalators, glass skylights and two platforms with parked red and blue trains, turned into a death-fighting arena. A team pocket closed by a pair of sliding gates lies at each end, with the open station between them.",
   "icon_x": 867,
-  "icon_y": 401,
+  "icon_y": 300,
   "template_key": "factory4_day",
   "db_base_json_path": "arena_railwaystation/base.json",
   "fog_color": [
     0.20999999344348907,
     0.20343641936779022,
     0.20075999200344086
+  ],
+  "uses_server_time": true,
+  "opened_barriers": [
+    "DOORS/Sliding_Doors (1)",
+    "DOORS/Sliding_Doors (2)",
+    "DOORS/Sliding_Doors (3)",
+    "DOORS/Sliding_Doors (4)"
+  ],
+  "start_gates": [
+    "DOORS/Sliding_Doors (1)",
+    "DOORS/Sliding_Doors (2)",
+    "DOORS/Sliding_Doors (3)",
+    "DOORS/Sliding_Doors (4)"
+  ],
+  "held_gates": [],
+  "navmesh_bake_exclusions": [],
+  "bake_bounds": [
+    -70,
+    86,
+    -3,
+    9,
+    -38,
+    38
+  ],
+  "navmesh_bake_layers": [
+    9,
+    11,
+    13,
+    18,
+    29,
+    30
+  ],
+  "keep_level_borders": true,
+  "puddle_water_material_names": [
+    "70f045bb011600e7"
+  ],
+  "distant_shadow_caster_paths": [
+    "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Passenger_Platform_Roof/Passenger_Platform_Roof_SHADOW_LOD0",
+    "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Background/Railway_building_background/Railway_building_background_SHADOW_LOD0",
+    "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Train_walls_background/Train_walls_background_SHADOW_LOD0",
+    "STENCILS/Ticket_Hall_Stencil",
+    "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Train_second_floor_background_left/Train_second_floor_background_left_SHADOW_LOD0",
+    "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Underground/Railway_Station_Waiting_Louge_Coridor_02/Railway_Station_Waiting_Louge_Coridor_02_SHADOW_LOD0",
+    "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Enterance/Train_mainzone_right_background/SkyBridge_Office_Right_Background_SHADOW_LOD0",
+    "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Passenger_Platform_Roof_Big_Window_01 (3)/Passenger_Platform_Roof_Big_Window_01_SHADOW_LOD0",
+    "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Passenger_Platform_Roof_Big_Window_01 (1)/Passenger_Platform_Roof_Big_Window_01_SHADOW_LOD0",
+    "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Passenger_Platform_Roof_Big_Window_01 (2)/Passenger_Platform_Roof_Big_Window_01_SHADOW_LOD0"
+  ],
+  "shader_fallback_names": [
+    "Cloth/ClothShader",
+    "Cloth/ClothShader_backface",
+    "p0/Reflective/Bumped Specular SMap Baked"
   ]
 }

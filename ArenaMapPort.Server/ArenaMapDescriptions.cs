@@ -35,6 +35,11 @@ public sealed class ArenaMapDescriptions
         // PLAN-YARD item 11 (2026-11-20): Arena's location id 64b7d7f2... has Name ("Block") and Description rows; the map joined All with
         // item 15 (2026-11-21), so Load now requires its entry.
         ArenaMapRegistry.Yard.Key,
+        // Release 1.0.0 (PLAN-PRISON item 11 and PLAN-RAILWAYSTATION item 10, 2026-11-28): Arena's location ids 6690e7e7... ("Fort") and 662b728d...
+        // ("SkyBridge") have Name and Description rows. Both maps are Catalog-only until the 1.0.0 promotion, so Load accepts their entries (the extractor
+        // writes an eight-entry pack) and does not require them (the generic pending rule); the promotion makes them required.
+        ArenaMapRegistry.Prison.Key,
+        ArenaMapRegistry.RailwayStation.Key,
     };
 
     private readonly Dictionary<string, Dictionary<string, string>> _descriptions = new();

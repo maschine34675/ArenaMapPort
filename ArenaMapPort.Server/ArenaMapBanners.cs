@@ -17,7 +17,7 @@ namespace ArenaMapPort.Server;
 /// only <c>location.Banners[0]</c>, EFT.UI/LocationInfoPanel.cs:167; <c>ImageUrl =&gt; "/files/" +
 /// pic.path</c>, JsonType/LocationSettings.cs:153), built from Arena's own
 /// Matchmaker_Banner_Equator / Matchmaker_Banner_Bay5 / Matchmaker_Banner_AirPit /
-/// Matchmaker_Banner_TheBowl / Matchmaker_Banners_Iceberg / Matchmaker_Banner_chop-shop / Matchmaker_Banner_Yard art (extracted read-only by
+/// Matchmaker_Banner_TheBowl / Matchmaker_Banners_Iceberg / Matchmaker_Banner_chop-shop / Matchmaker_Banner_Yard / Matchmaker_Banner_Fort / Matchmaker_Banner_SkyBridge art (extracted read-only by
 /// tools/extract/extract_banners.py, never committed).
 ///
 /// The maps of <see cref="ArenaMapRegistry.All"/> only (Equator, Bay5, AirPit, Bowl, Iceberg, Chop Shop and Yard; Bowl joined
@@ -64,6 +64,11 @@ public static class ArenaMapBanners
         // PLAN-YARD item 11 (2026-11-20): Arena's Matchmaker_Banner_Yard, extract_banners.BANNERS["arena_yard"].
         // The row preceded the map's promotion into ArenaMapRegistry.All (PLAN-YARD item 15, 2026-11-21); it is only consulted for the maps of All.
         [ArenaMapRegistry.Yard.Key] = new Descriptor("arena_yard_banner", "arena_yard"),
+        // Release 1.0.0 (PLAN-PRISON item 11 and PLAN-RAILWAYSTATION item 10, 2026-11-28): Arena's Matchmaker_Banner_Fort and Matchmaker_Banner_SkyBridge,
+        // extract_banners.BANNERS["arena_prison"] and ["arena_railwaystation"]. Both rows precede the maps' promotion into ArenaMapRegistry.All (the
+        // 1.0.0 lock-step promotion): they are only consulted for the maps of All, so until then they serve nothing.
+        [ArenaMapRegistry.Prison.Key] = new Descriptor("arena_prison_banner", "arena_prison"),
+        [ArenaMapRegistry.RailwayStation.Key] = new Descriptor("arena_railwaystation_banner", "arena_railwaystation"),
     };
 
     /// <summary>

@@ -35,12 +35,14 @@ public sealed class ScoreMonitorSidecarTests
         "iceberg" => ArenaMapRegistry.Iceberg,
         "autoservice" => ArenaMapRegistry.AutoService,
         "yard" => ArenaMapRegistry.Yard, // in the released set since PLAN-YARD item 15 (2026-11-21); its rows were in the descriptor since item 10 part 2
+        "prison" => ArenaMapRegistry.Prison, // Catalog only until the promotion of release 1.0.0; its rows are in the descriptor since PLAN-PRISON item 10 (2026-11-28)
+        "railwaystation" => ArenaMapRegistry.RailwayStation, // Catalog only until the promotion of release 1.0.0; its rows are in the descriptor since PLAN-RAILWAYSTATION item 9 (2026-11-28)
         _ => throw new ArgumentOutOfRangeException(nameof(stem)),
     };
 
     public static IEnumerable<object[]> Maps => new[]
     {
-        new object[] { "equator" }, new object[] { "bay5" }, new object[] { "airpit" }, new object[] { "bowl" }, new object[] { "iceberg" }, new object[] { "autoservice" }, new object[] { "yard" },
+        new object[] { "equator" }, new object[] { "bay5" }, new object[] { "airpit" }, new object[] { "bowl" }, new object[] { "iceberg" }, new object[] { "autoservice" }, new object[] { "yard" }, new object[] { "prison" }, new object[] { "railwaystation" },
     };
 
     private static JsonDocument Load(string stem) => JsonDocument.Parse(File.ReadAllText(Sidecar(stem + ".monitors.json")));
@@ -199,7 +201,9 @@ public sealed class ScoreMonitorSidecarTests
         foreach (var map in ArenaMapRegistry.Catalog)
         {
             // Yard carries its eight rows since item 10 part 2, 2026-11-21, and is in the released set since item 15: the descriptor row and the sidecar change in one commit
-            var expected = ArenaMapRegistry.All.Contains(map);
+            // Prison (Catalog only until the promotion of release 1.0.0) carries its twelve rows since PLAN-PRISON item 10, 2026-11-28
+            // Railway Station (Catalog only until the promotion) carries its fifteen rows since PLAN-RAILWAYSTATION item 9, 2026-11-28
+            var expected = ArenaMapRegistry.All.Contains(map) || ReferenceEquals(map, ArenaMapRegistry.Prison) || ReferenceEquals(map, ArenaMapRegistry.RailwayStation);
             Assert.Equal(expected, map.ScoreMonitors.Length > 0);
         }
         Assert.Equal(new[] { "arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard" }, ArenaMapRegistry.All.Select(m => m.Key).ToArray());
@@ -208,7 +212,7 @@ public sealed class ScoreMonitorSidecarTests
     [Fact]
     public void AMapWithoutRowsHasAnEmptyArrayNotNull()
     {
-        Assert.Empty(ArenaMapRegistry.Prison.ScoreMonitors);
+        Assert.Empty(ArenaMapRegistry.Factory.ScoreMonitors);   // a parked map keeps the empty default
         var bare = new ArenaMapDescriptor("arena_x", "000000000000000000000000", "maps/arena_x_preset.bundle", "arena_x.scenespreset.asset",
             "arena_x/arena_x_scenes.bundle", "arena_x/arena_x_navmesh.bundle", "Arena_X_Scripts", new[] { "Arena_X_Scripts" }, "ArenaX", "Arena: X", "x", 1, 2, "arena_x/base.json");
         Assert.NotNull(bare.ScoreMonitors);

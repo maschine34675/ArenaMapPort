@@ -71,11 +71,12 @@ public sealed class SelectionMapPositionTests
     }
 
     [Fact]
-    public void OnlyIcebergChopShopAndBlockAreDisplayedAwayFromTheirMeasurement()
+    public void OnlyIcebergChopShopBlockAndRailwayStationAreDisplayedAwayFromTheirMeasurement()
     {
+        // Railway Station joined with the release 1.0.0 identity rows (2026-11-28, RailwayStationMarkerTests); Prison stays at its measured anchor.
         using var document = JsonDocument.Parse(File.ReadAllText(RepoFile("tools", "maps", "selection", "markers.json")));
         var moved = document.RootElement.GetProperty("markers").EnumerateArray().Where(m => m.TryGetProperty("display", out _)).ToArray();
-        Assert.Equal(new[] { "arena_autoservice", "arena_iceberg", "arena_yard" },
+        Assert.Equal(new[] { "arena_autoservice", "arena_iceberg", "arena_railwaystation", "arena_yard" },
             moved.Select(m => m.GetProperty("catalog_key").GetString()).OrderBy(k => k, StringComparer.Ordinal));
         foreach (var marker in moved)
         {

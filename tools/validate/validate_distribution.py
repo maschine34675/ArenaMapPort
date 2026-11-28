@@ -393,8 +393,9 @@ def _check_art_files(root, expected, label):
 
 
 # Maps whose banner and loading-screen rows exist in the extractor tables before their promotion (Yard until PLAN-YARD
-# item 15, 2026-11-21: the set is empty since then, the seam stays for the next map). The tables must equal the released set plus these.
-PENDING_ART_KEYS = frozenset()
+# item 15, 2026-11-21; Prison and Railway Station from the release 1.0.0 identity rows of 2026-11-28 until their lock-step promotion, which
+# empties the set again). The tables must equal the released set plus these.
+PENDING_ART_KEYS = frozenset({'arena_prison', 'arena_railwaystation'})
 
 
 def validate_art(plugin, server, keys):

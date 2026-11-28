@@ -53,6 +53,12 @@ DESCRIPTION_KEYS = {
     # string as the key `Arena_Yard`), NOT the sidecar id_field of the ported location (187d5cbc..., which has no row in any
     # locale). Survey S1 read Description rows in en, ge and ru of Arena 0.6.2.0.48473; this run re-verifies them.
     "arena_yard": "64b7d7f23d81c8a9ee03ac27 Description",
+    # Release 1.0.0 (PLAN-PRISON item 11 and PLAN-RAILWAYSTATION item 10, 2026-11-28): Arena's own location ids of the two maps whose
+    # rows precede their promotion into the registry, NOT the sidecar id_field of the ported locations (1da5bcb1... and 94a181a2...,
+    # which have no row in any locale). Arena's "Name" rows of these ids read "Fort" (Prison) and "SkyBridge" (Railway Station) in en and
+    # ge; each id has Name and Description rows in en, ge and ru of Arena 0.6.2.0.48473 (S1 survey; this run re-verifies them).
+    "arena_prison": "6690e7e7dc976e4c780336b1 Description",
+    "arena_railwaystation": "662b728d328cb632bd0c6caf Description",
 }
 
 

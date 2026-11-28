@@ -12,8 +12,8 @@
     "Arena_Prison_TeamFight_DesignStuff"
   ],
   "infiltration_name": "ArenaPrison",
-  "locale_name": "Arena: Prison (spike)",
-  "locale_description": "Internal test build — TeamFight geometry/collision/NavMesh port.",
+  "locale_name": "Arena: Fort",
+  "locale_description": "Fort from EFT Arena: a brick sea fortress on a rocky shore, turned into a death-fighting arena. A walled courtyard with casemates, vaulted passages and a high rampart walk lies between two small sealed team pockets, each behind a rising portcullis, one in a tower at the south end and one at the north end.",
   "icon_x": 234,
   "icon_y": 731,
   "template_key": "factory4_day",
@@ -22,5 +22,39 @@
     0.11436131596565247,
     0.10316292196512222,
     0.07920660823583603
+  ],
+  "uses_server_time": true,
+  "opened_barriers": [
+    "DOORS/SPAWN_GATE_DEF",
+    "DOORS/Tower_spawn_gate"
+  ],
+  "start_gates": [
+    "DOORS/SPAWN_GATE_DEF",
+    "DOORS/Tower_spawn_gate"
+  ],
+  "held_gates": [],
+  "navmesh_bake_exclusions": [],
+  "bake_bounds": [
+    -75,
+    45,
+    -3,
+    12,
+    -113,
+    10
+  ],
+  "navmesh_bake_layers": [
+    9,
+    11,
+    13,
+    18,
+    29,
+    30
+  ],
+  "keep_level_borders": true,
+  "puddle_water_material_names": [
+    "0877f2335044042e"
+  ],
+  "puddle_extra_surfaces": [
+    "Soil"
   ]
 }

@@ -58,7 +58,7 @@ public sealed class Bay5MapTests
         Assert.All(paths, path => Assert.EndsWith("_SHADOW_LOD0", path));
         // Chop Shop and Iceberg joined on 2026-11-12, Yard on 2026-11-21 (DistantShadowCasterTests); every other map still enrols nothing.
         foreach (var map in ArenaMapRegistry.Catalog.Where(m => m != ArenaMapRegistry.Equator && m != ArenaMapRegistry.AutoService
-                     && m != ArenaMapRegistry.Iceberg && m != ArenaMapRegistry.Yard))
+                     && m != ArenaMapRegistry.Iceberg && m != ArenaMapRegistry.Yard && m != ArenaMapRegistry.RailwayStation))
             Assert.Empty(map.DistantShadowCasterPaths);
     }
 
@@ -94,7 +94,9 @@ public sealed class Bay5MapTests
     [Fact]
     public void ParkedMapsListNoPuddleDataAndTheSurfacesAreMembersOfTheNativeEnum()
     {
-        foreach (var map in ArenaMapRegistry.Catalog.Where(m => !ArenaMapRegistry.All.Contains(m)))
+        // Prison and Railway Station list puddle data from 2026-11-28 while Catalog-only: pinned in PrisonMapTests and RailwayStationMapTests.
+        foreach (var map in ArenaMapRegistry.Catalog.Where(m => !ArenaMapRegistry.All.Contains(m)
+                     && m != ArenaMapRegistry.Prison && m != ArenaMapRegistry.RailwayStation))
         {
             Assert.Empty(map.PuddleWaterMaterialNames);
             Assert.Empty(map.PuddleExtraSurfaces);

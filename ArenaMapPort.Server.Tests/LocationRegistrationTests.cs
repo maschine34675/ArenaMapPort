@@ -318,9 +318,10 @@ public class LocationRegistrationTests
         Assert.Equal("Nordladerampe", locale["Bay5 North Loading Bay"]); // kept
         Assert.Equal("Bay5 South Container Lane", locale["Bay5 South Container Lane"]); // identity
         Assert.Equal(4, locale.Count);
-        // Prison stays a geometry-only parked map without authored exits (Bowl gained its exits with PLAN-BOWL item 5).
-        Assert.Empty(ArenaMapRegistry.Prison.Exits);
-        Assert.Same(locale, ArenaMapRegistration.ApplyExitLocale(locale, ArenaMapRegistry.Prison));
+        // Factory stays a geometry-only parked map without authored exits (Bowl gained its exits with PLAN-BOWL item 5; Prison, which stood here until
+        // release 1.0.0, got its two exits with PLAN-PRISON item 10).
+        Assert.Empty(ArenaMapRegistry.Factory.Exits);
+        Assert.Same(locale, ArenaMapRegistration.ApplyExitLocale(locale, ArenaMapRegistry.Factory));
         Assert.Equal(4, locale.Count); // an unauthored map adds nothing
         Assert.Null(ArenaMapRegistration.ApplyExitLocale(null, ArenaMapRegistry.Equator));
     }
@@ -338,8 +339,10 @@ public class LocationRegistrationTests
             ArenaMapRegistration.ExitNameMismatches(null, ArenaMapRegistry.Bay5));
         Assert.Empty(ArenaMapRegistration.ExitNameMismatches(
             ArenaMapRegistry.Bay5.Exits.Select(e => (string?)e.Name), ArenaMapRegistry.Bay5));
-        Assert.Empty(ArenaMapRegistry.Prison.Exits);
-        Assert.Empty(ArenaMapRegistration.ExitNameMismatches(null, ArenaMapRegistry.Prison));
+        Assert.Empty(ArenaMapRegistry.Factory.Exits);
+        Assert.Empty(ArenaMapRegistration.ExitNameMismatches(null, ArenaMapRegistry.Factory));
+        Assert.Equal(new[] { "Fort North Gate (descriptor only)", "Fort South Gate (descriptor only)" },
+            ArenaMapRegistration.ExitNameMismatches(null, ArenaMapRegistry.Prison));
         Assert.Equal(new[] { "Bowl Army Gate (descriptor only)", "Bowl BTR Gate (descriptor only)" },
             ArenaMapRegistration.ExitNameMismatches(null, ArenaMapRegistry.Bowl));
         Assert.Equal(new[] { "Air Pit North Gate (descriptor only)", "Air Pit South Gate (descriptor only)" },

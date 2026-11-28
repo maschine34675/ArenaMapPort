@@ -952,11 +952,12 @@ class TrackedPrisonAiSidecarTests(unittest.TestCase):
             positions.extend(h["sub_points"])
         self.assertEqual(len(positions), 10 + 31 + 77 + 8 + 82)
         centre = A.play_area_centre(PRISON_AREA)
+        bx0, bx1, by0, by1, bz0, bz1 = json.loads((MAPS_DIR / "prison.json").read_text(encoding="utf-8"))["bake_bounds"]
         for p in positions:
             self.assertTrue(A.inside_play_area(p, PRISON_AREA), p)
             self.assertLess(A.horizontal_distance(p, centre), 400.0, p)
-            # decision 11 of the 1.0.0 plan, the start bake volume x -75..45, y -4..16, z -113..10 (the descriptor row mirrors it)
-            self.assertTrue(-75.0 <= p[0] <= 45.0 and -4.0 <= p[1] <= 16.0 and -113.0 <= p[2] <= 10.0, p)
+            # the decided bake volume of tools/maps/prison.json (PLAN-PRISON item 10; the descriptor row mirrors it), not a literal
+            self.assertTrue(bx0 <= p[0] <= bx1 and by0 <= p[1] <= by1 and bz0 <= p[2] <= bz1, p)
             self.assertTrue(-1.0 < p[1] < 9.0, p)          # the four terrace levels: south yard -0.45 up to the catwalk at 8.1
 
     def test_the_born_points_are_the_31_p1_markers(self):

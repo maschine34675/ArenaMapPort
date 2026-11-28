@@ -16,9 +16,9 @@ public sealed class ArenaMapDescriptionsTests : IDisposable
 
     private Dictionary<string, Dictionary<string, string>> Fixture() => new()
     {
-        ["en"] = new() { ["arena_equator"] = "English mall fixture", ["arena_bay5"] = "English harbor fixture", ["arena_airpit"] = "English terminal fixture", ["arena_bowl"] = "English stadium fixture", ["arena_autoservice"] = "English workshop fixture", ["arena_yard"] = "English courtyard fixture" },
-        ["ge"] = new() { ["arena_equator"] = "German mall fixture", ["arena_bay5"] = "German harbor fixture", ["arena_airpit"] = "German terminal fixture", ["arena_bowl"] = "German stadium fixture", ["arena_autoservice"] = "German workshop fixture", ["arena_yard"] = "German courtyard fixture" },
-        ["ru"] = new() { ["arena_equator"] = "Russian mall fixture", ["arena_bay5"] = "Russian harbor fixture", ["arena_airpit"] = "Russian terminal fixture", ["arena_bowl"] = "Russian stadium fixture", ["arena_autoservice"] = "Russian workshop fixture", ["arena_yard"] = "Russian courtyard fixture" },
+        ["en"] = new() { ["arena_equator"] = "English mall fixture", ["arena_bay5"] = "English harbor fixture", ["arena_airpit"] = "English terminal fixture", ["arena_bowl"] = "English stadium fixture", ["arena_autoservice"] = "English workshop fixture", ["arena_yard"] = "English courtyard fixture", ["arena_prison"] = "English fortress fixture", ["arena_railwaystation"] = "English station fixture" },
+        ["ge"] = new() { ["arena_equator"] = "German mall fixture", ["arena_bay5"] = "German harbor fixture", ["arena_airpit"] = "German terminal fixture", ["arena_bowl"] = "German stadium fixture", ["arena_autoservice"] = "German workshop fixture", ["arena_yard"] = "German courtyard fixture", ["arena_prison"] = "German fortress fixture", ["arena_railwaystation"] = "German station fixture" },
+        ["ru"] = new() { ["arena_equator"] = "Russian mall fixture", ["arena_bay5"] = "Russian harbor fixture", ["arena_airpit"] = "Russian terminal fixture", ["arena_bowl"] = "Russian stadium fixture", ["arena_autoservice"] = "Russian workshop fixture", ["arena_yard"] = "Russian courtyard fixture", ["arena_prison"] = "Russian fortress fixture", ["arena_railwaystation"] = "Russian station fixture" },
     };
 
     private static string Kind(ArenaMapDescriptor map) => map.Key switch
@@ -28,6 +28,8 @@ public sealed class ArenaMapDescriptionsTests : IDisposable
         "arena_airpit" => " terminal fixture",
         "arena_bowl" => " stadium fixture", // PLAN-BOWL item 8, 2026-10-18
         "arena_autoservice" => " workshop fixture", // PLAN-AUTOSERVICE item 9, 2026-11-11; released set since item 12
+        "arena_prison" => " fortress fixture", // release 1.0.0, 2026-11-28; pending (Catalog-only) until the 1.0.0 promotion
+        "arena_railwaystation" => " station fixture", // release 1.0.0, 2026-11-28; pending (Catalog-only) until the 1.0.0 promotion
         "arena_yard" => " courtyard fixture", // PLAN-YARD item 11, 2026-11-20; released set since item 15, 2026-11-21
         _ => throw new InvalidOperationException("no official text for " + map.Key),
     };
@@ -285,6 +287,84 @@ public sealed class ArenaMapDescriptionsTests : IDisposable
         Assert.EndsWith(" courtyard fixture", pack.Resolve("en", ArenaMapRegistry.Yard));
     }
 
+    private static IReadOnlyList<ArenaMapDescriptor> RegistryWithTheTwoNewMaps =>
+        ArenaMapRegistry.All.Concat(new[] { ArenaMapRegistry.Prison, ArenaMapRegistry.RailwayStation }).ToArray();
+
+    [Fact]
+    public void Prison_and_RailwayStation_are_pending_official_text_maps_their_entries_are_accepted_and_never_required()
+    {
+        // Release 1.0.0 identity rows: Arena's location ids 6690e7e7... and 662b728d... have Name and Description rows, so both maps are in OfficialTextMapKeys, but
+        // both are Catalog-only until the lock-step promotion: the generic pending rule of Load accepts their entries (the extractor writes an eight-entry
+        // pack) and does not require them. This pin fails on the promotion on purpose (the two maps then join All and the entries become required).
+        foreach (var map in new[] { ArenaMapRegistry.Prison, ArenaMapRegistry.RailwayStation })
+        {
+            Assert.True(ArenaMapDescriptions.HasOfficialText(map));
+            Assert.Contains(map, ArenaMapRegistry.Catalog);
+            Assert.DoesNotContain(map, ArenaMapRegistry.All);
+            Assert.DoesNotContain(map, OfficialTextMaps);
+        }
+        foreach (var withNew in new[] { true, false })
+        {
+            var data = Fixture();
+            if (!withNew)
+                foreach (var language in data.Values) { language.Remove("arena_prison"); language.Remove("arena_railwaystation"); }
+            WritePack(data);
+            var warnings = new List<string>();
+            var pack = ArenaMapDescriptions.Load(PackPath, warnings.Add);
+            Assert.Empty(warnings);
+            foreach (var map in OfficialTextMaps)
+                Assert.EndsWith(Kind(map), pack.Resolve("en", map));
+            if (withNew)
+            {
+                Assert.EndsWith(" fortress fixture", pack.Resolve("ge", ArenaMapRegistry.Prison));
+                Assert.EndsWith(" station fixture", pack.Resolve("ge", ArenaMapRegistry.RailwayStation));
+            }
+        }
+    }
+
+    [Fact]
+    public void Once_the_two_maps_are_registered_their_entries_are_required()
+    {
+        // The registry of the promotion (All plus the two maps), modelled here through the registry parameter of Load: a pack without either entry is
+        // discarded whole, a pack with both loads without a warning.
+        WritePack(Fixture());
+        var warnings = new List<string>();
+        var pack = ArenaMapDescriptions.Load(PackPath, warnings.Add, RegistryWithTheTwoNewMaps);
+        Assert.Empty(warnings);
+        Assert.EndsWith(" fortress fixture", pack.Resolve("en", ArenaMapRegistry.Prison));
+        Assert.EndsWith(" station fixture", pack.Resolve("en", ArenaMapRegistry.RailwayStation));
+
+        foreach (var missing in new[] { "arena_prison", "arena_railwaystation" })
+        {
+            var data = Fixture();
+            foreach (var language in data.Values) language.Remove(missing);
+            WritePack(data);
+            warnings.Clear();
+            var without = ArenaMapDescriptions.Load(PackPath, warnings.Add, RegistryWithTheTwoNewMaps);
+            Assert.Single(warnings);
+            Assert.Contains("Description map set differs from the released maps", warnings[0]);
+            foreach (var map in RegistryWithTheTwoNewMaps)
+                Assert.Equal(map.LocaleDescription, without.Resolve("ge", map));
+        }
+    }
+
+    [Fact]
+    public void A_fault_in_a_new_maps_entry_discards_the_eight_entry_pack_whole()
+    {
+        // The pending entries are validated like the others: an empty text discards the pack, so the official texts are never half-applied.
+        foreach (var key in new[] { "arena_prison", "arena_railwaystation" })
+        {
+            var data = Fixture();
+            data["ru"][key] = " ";
+            WritePack(data);
+            var warnings = new List<string>();
+            var pack = ArenaMapDescriptions.Load(PackPath, warnings.Add);
+            Assert.Single(warnings);
+            foreach (var map in ArenaMapRegistry.All)
+                Assert.Equal(map.LocaleDescription, pack.Resolve("ge", map));
+        }
+    }
+
     [Fact]
     public void A_yard_only_fault_in_a_six_entry_pack_is_still_discarded_whole()
     {
@@ -323,8 +403,9 @@ public sealed class ArenaMapDescriptionsTests : IDisposable
         // The same for a pack from before Bowl joined (PLAN-BOWL item 8): the whole pack is discarded.
         if (fault == "three-map-pack") foreach (var language in data.Values) language.Remove("arena_bowl");
         if (fault == "empty-text") data["ge"]["arena_equator"] = " ";
-        // Prison is a parked map (Bowl was this fixture until PLAN-BOWL item 8 released it).
-        if (fault == "unexpected-map") data["en"]["arena_prison"] = "Unreleased fixture";
+        // Factory is a parked map with no official text (Bowl was this fixture until PLAN-BOWL item 8 released it, Prison until the release 1.0.0
+        // identity rows made it a pending official-text map).
+        if (fault == "unexpected-map") data["en"]["arena_factory"] = "Unreleased fixture";
         if (fault != "missing") WritePack(data, fault == "version" ? 2 : 1);
         if (fault == "invalid-json") File.WriteAllText(PackPath, "{");
         var warnings = new List<string>();

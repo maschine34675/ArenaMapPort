@@ -25,8 +25,8 @@ class BannerTableTests(unittest.TestCase):
     2026-10-30 probe (Iceberg, PLAN-ICEBERG item 10) and the
     2026-11-11 probe (Autoservice, PLAN-AUTOSERVICE item 9) and the 2026-11-20 probe (Yard, PLAN-YARD item 11) verified against a live UnityPy read."""
 
-    def test_exactly_the_seven_banner_maps(self):
-        self.assertEqual(set(EB.BANNERS), {"arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard"})
+    def test_exactly_the_nine_banner_maps(self):
+        self.assertEqual(set(EB.BANNERS), {"arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard", "arena_prison", "arena_railwaystation"})
 
     def test_equator_asset_identity(self):
         self.assertEqual(EB.BANNERS["arena_equator"], {"asset_name": "Matchmaker_Banner_Equator", "path_id": 3030})
@@ -54,6 +54,17 @@ class BannerTableTests(unittest.TestCase):
         # The "_NY" reskin (path 513) is not the banner.
         self.assertEqual(EB.BANNERS["arena_yard"], {"asset_name": "Matchmaker_Banner_Yard", "path_id": 979})
         self.assertEqual(EB.output_filename("arena_yard"), "arena_yard.jpg")
+
+    def test_prison_asset_identity(self):
+        # Release 1.0.0 (PLAN-PRISON item 11): Arena's location row and art call the map "Fort"; singular banner name, Arena 0.6.2.0.48473
+        # resources.assets, the lookup is by the unique name, the path_id is a hint. The "_Fort_day_NY" reskin (path 2309) is not the banner.
+        self.assertEqual(EB.BANNERS["arena_prison"], {"asset_name": "Matchmaker_Banner_Fort", "path_id": 2894})
+        self.assertEqual(EB.output_filename("arena_prison"), "arena_prison.jpg")
+
+    def test_railwaystation_asset_identity(self):
+        # Release 1.0.0 (PLAN-RAILWAYSTATION item 10): the art and the location row say "SkyBridge" (the scenes say Train).
+        self.assertEqual(EB.BANNERS["arena_railwaystation"], {"asset_name": "Matchmaker_Banner_SkyBridge", "path_id": 2075})
+        self.assertEqual(EB.output_filename("arena_railwaystation"), "arena_railwaystation.jpg")
 
     def test_autoservice_asset_identity(self):
         # PLAN-AUTOSERVICE item 9: singular like four of the other maps, lower-case with a hyphen ("chop-shop").
@@ -122,7 +133,7 @@ class CheckModeTests(unittest.TestCase):
     def test_reports_every_map_missing_from_an_empty_directory(self):
         with tempfile.TemporaryDirectory() as tmp:
             missing = EB.check(tmp, "jpg")
-            self.assertEqual(set(missing), {"arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard"})
+            self.assertEqual(set(missing), {"arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard", "arena_prison", "arena_railwaystation"})
 
     def test_an_empty_file_still_counts_as_missing(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -164,7 +175,7 @@ class RealSourceExtractionTests(unittest.TestCase):
     def test_every_banner_extracts_to_the_expected_size(self):
         with tempfile.TemporaryDirectory() as tmp:
             written = EB.extract_all(ARENA_SOURCE, tmp, ext="jpg", quality=90)
-            self.assertEqual(set(written), {"arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard"})
+            self.assertEqual(set(written), {"arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard", "arena_prison", "arena_railwaystation"})
             for map_key, path in written.items():
                 self.assertTrue(path.is_file())
                 self.assertGreater(path.stat().st_size, 1000, f"{map_key}: suspiciously small output file")

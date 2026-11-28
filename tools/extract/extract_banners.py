@@ -94,6 +94,15 @@ BANNERS = {
     # (path_id 979 is that build's hint); 769x460 RGB24. A "_NY" reskin (path 513) exists and stays out. The row precedes the
     # map's promotion (item 15): the server only consults it for the maps of ArenaMapRegistry.All.
     "arena_yard": {"asset_name": "Matchmaker_Banner_Yard", "path_id": 979},
+    # Release 1.0.0 (PLAN-PRISON item 11, 2026-11-28): Arena's "Matchmaker_Banner_Fort" (Arena's location row and art call the map
+    # "Fort"; the key and the scenes say Prison), the only object of that name in resources.assets of Arena 0.6.2.0.48473
+    # (path_id 2894 is that build's hint); 769x460 RGB24. The "_Fort_day_NY" reskin (path 2309) stays out. Catalog-only until the
+    # 1.0.0 promotion: listed in validate_distribution.PENDING_ART_KEYS, and the server only consults the row for the maps of All.
+    "arena_prison": {"asset_name": "Matchmaker_Banner_Fort", "path_id": 2894},
+    # Release 1.0.0 (PLAN-RAILWAYSTATION item 10, 2026-11-28): Arena's "Matchmaker_Banner_SkyBridge" (the art and the location row say
+    # SkyBridge, the scenes say Train), the only object of that name in resources.assets of Arena 0.6.2.0.48473 (path_id 2075 is that
+    # build's hint); 769x460 RGB24. Catalog-only like Prison's row.
+    "arena_railwaystation": {"asset_name": "Matchmaker_Banner_SkyBridge", "path_id": 2075},
 }
 
 

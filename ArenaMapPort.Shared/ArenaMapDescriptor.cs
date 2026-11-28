@@ -1624,11 +1624,69 @@ namespace ArenaMapPort.Shared
             ScriptsSceneName: "Arena_Prison_Scripts",
             AllSceneNames: new[] { "Arena_Prison_Scripts", "Arena_Prison", "Arena_Prison_Grass", "Arena_Prison_DesignStuff", "Arena_Prison_TeamFight", "Arena_Prison_Light", "Arena_Prison_TeamFight_DesignStuff" },
             InfiltrationName: "ArenaPrison",
-            LocaleName: "Arena: Prison (spike)",
-            LocaleDescription: "Internal test build — TeamFight geometry/collision/NavMesh port.",
+            LocaleName: "Arena: Fort",
+            LocaleDescription: "Fort from EFT Arena: a brick sea fortress on a rocky shore, turned into a death-fighting arena. A walled courtyard with casemates, vaulted passages and a high rampart walk lies between two small sealed team pockets, each behind a rising portcullis, one in a tower at the south end and one at the north end.",
             IconX: 234,
             IconY: 731,
             DbBaseJsonPath: "arena_prison/base.json",
+            // Release 1.0.0 Phase B part 2 (PLAN-PRISON items 8 to 11, 2026-11-28): the sidecars are tools/maps/prison.json, prison.exits.json, prison.doors.json, prison.monitors.json
+            // and prison.borders.json, mirrored number for number (PrisonMapTests, validate_map_descriptors.py). The player-facing name "Fort" is the lead's default (Arena's own name
+            // for the place), not the user's word. Prison is Catalog-only until the lock-step promotion of release 1.0.0 (HasNativeWater and HasNativeGrass join it there).
+            // Bake inputs (docs/progress/prison-release.md, tools/tests/test_prison_bake_inputs.py pins the numbers). Both gates are unit-level barriers of
+            // Arena_Prison_TeamFight_DesignStuff's DOORS (the rows of tools/maps/prison.doors.json): the north portcullis rises 2.402 m, the south tower gate 1.900 m (1.88 to 1.94 m
+            // of clearance over the floor against the 1.7 m agent: a host walk is the check). Both are start gates; nothing stays closed after the release (HeldGates empty).
+            OpenedBarriers: new[] { "DOORS/SPAWN_GATE_DEF", "DOORS/Tower_spawn_gate" },
+            StartGates: new[] { "DOORS/SPAWN_GATE_DEF", "DOORS/Tower_spawn_gate" },
+            // x and z are the start box of the plan; y -3..12: the main floor spans -1.85..8.45 on the region model, the sea plane lies at -3.5, and a larger y max only adds
+            // roof islands and sea-bed slopes nobody can reach. Layers: Arena's own mask 9/11/13/18/30 plus 29 for the 176 kept TeamFight border cubes; no layer 0
+            // (the only live layer-0 solids near the play space are the two SPAWN_BOUND boxes, dropped by name, and sea rocks 2.7 to 6 m under the floor).
+            BakeBounds: new[] { -75.0f, 45.0f, -3.0f, 12.0f, -113.0f, 10.0f },
+            NavMeshBakeLayers: new[] { 9, 11, 13, 18, 29, 30 },
+            // The 176 cubes of the TeamFight design scene bound the map and stay scene objects (otherwise MapBorderRepairs disables them at raid start); the nine cubes of Arena's
+            // Scripts scene are raised as invisible walls from LevelBorderBoxes below.
+            KeepLevelBorders: true,
+            // Puddle footsteps: the rain-driven puddle decal material of the other maps (0877f2335044042e; 18 of its 32 renderers lie over a Soil collider, so Soil counts as
+            // eligible ground as on Bowl). Mirrors tools/maps/prison.json puddle_water_material_names / puddle_extra_surfaces.
+            PuddleWaterMaterialNames: new[] { "0877f2335044042e" },
+            PuddleExtraSurfaces: new[] { "Soil" },
+            // Native advancing server time (decision of release 1.0.0): no Directional light exists in the imported scenes, the WeatherRig supplies it.
+            UsesServerTime: true,
+            // PLAN-PRISON item 8: one exit per team pocket (rule R3), mirrors tools/maps/prison.exits.json (file order: north, south). The names say "Fort" after the map's player-facing name.
+            Exits: new[]
+            {
+                new ArenaExitDescriptor("Fort North Gate", 1.45f, 4.17f, 1.15f),
+                new ArenaExitDescriptor("Fort South Gate", -12.5f, -0.42f, -99.95f),
+            },
+            // Arena moves both gates with DotAnimators (a straight rise, linear): the north portcullis 2.402 m in 2.1 s, the south tower gate 1.900 m in 2.0 s. Decoded by
+            // tools/extract/extract_door_poses.py (Arena 0.6.2.0.48473). Mirrors tools/maps/prison.doors.json (DoorPoseSidecarTests).
+            DoorPoses: new[]
+            {
+                new ArenaDoorPose("DOORS/SPAWN_GATE_DEF", "", "", "DotAnimator", 2.1f,
+                    new[] { -50.152f, -3.692f, -123.746f }, new[] { -90.0f, 0.0f, 0.0f },
+                    new[] { -50.152f, -1.29f, -123.746f }, new[] { -90.0f, 0.0f, 0.0f },
+                    "dotanimator", "linear", null, null),
+                new ArenaDoorPose("DOORS/Tower_spawn_gate", "", "", "DotAnimator", 2.0f,
+                    new[] { -58.074f, -8.3f, -211.782f }, new[] { -90.0f, -8.72f, 0.0f },
+                    new[] { -58.074f, -6.4f, -211.782f }, new[] { -90.0f, -8.72f, 0.0f },
+                    "dotanimator", "linear", null, null),
+            },
+            // Score monitors (PLAN-PRISON item 9, tools/maps/prison.monitors.json, docs/progress/score-monitors.md): the 12 TV props of Arena_Prison_TeamFight_DesignStuff, all
+            // active in the scene: six timers and six alive boards, no score board.
+            ScoreMonitors: new[]
+            {
+                new ArenaScoreMonitor("Arena_Prison_TeamFight_DesignStuff", "TV/Arena_Home_theater ALIVE (1)", new[] { -31.767f, 7.0939f, -42.172f }, 2, true),
+                new ArenaScoreMonitor("Arena_Prison_TeamFight_DesignStuff", "TV/Arena_Home_theater ALIVE (2)", new[] { -47.0447f, 4.886f, -52.707f }, 2, true),
+                new ArenaScoreMonitor("Arena_Prison_TeamFight_DesignStuff", "TV/Arena_Home_theater ALIVE (4)", new[] { 16.2993f, 6.4169f, -26.0697f }, 2, true),
+                new ArenaScoreMonitor("Arena_Prison_TeamFight_DesignStuff", "TV/Arena_Home_theater ALIVE (5)", new[] { -1.6129f, 5.8845f, -54.7403f }, 2, true),
+                new ArenaScoreMonitor("Arena_Prison_TeamFight_DesignStuff", "TV/Arena_Home_theater ALIVE (7)", new[] { 25.634f, 5.9539f, -42.491f }, 2, true),
+                new ArenaScoreMonitor("Arena_Prison_TeamFight_DesignStuff", "TV/Arena_Home_theater ALIVE (10)", new[] { -34.6887f, 3.2923f, -51.3567f }, 2, true),
+                new ArenaScoreMonitor("Arena_Prison_TeamFight_DesignStuff", "TV/Arena_Home_theater TIMER (3)", new[] { 14.39f, 6.4169f, -24.956f }, 0, true),
+                new ArenaScoreMonitor("Arena_Prison_TeamFight_DesignStuff", "TV/Arena_Home_theater TIMER (4)", new[] { 0.2672f, 5.8845f, -55.8182f }, 0, true),
+                new ArenaScoreMonitor("Arena_Prison_TeamFight_DesignStuff", "TV/Arena_Home_theater TIMER (6)", new[] { -49.47f, 4.8939f, -52.98f }, 0, true),
+                new ArenaScoreMonitor("Arena_Prison_TeamFight_DesignStuff", "TV/Arena_Home_theater TIMER (7)", new[] { -32.16f, 7.1339f, -38.52f }, 0, true),
+                new ArenaScoreMonitor("Arena_Prison_TeamFight_DesignStuff", "TV/Arena_Home_theater TIMER (9)", new[] { 24.199f, 5.9519f, -44.95f }, 0, true),
+                new ArenaScoreMonitor("Arena_Prison_TeamFight_DesignStuff", "TV/Arena_Home_theater TIMER (11)", new[] { -30.6815f, 4.1435f, -58.7226f }, 0, true),
+            },
             // Oriented invisible walls (LevelBorderBoxRepairs; release 1.0.0 Phase A, 2026-11-28): Arena's nine layer-29 cubes of the excluded Scripts scene (Arena_Prison_Scripts), from
             // tools/maps/prison.borders.json via `python tools/extract/extract_level_borders.py --from-sidecar tools/maps/prison.borders.json --csharp`. Mirrored row for row
             // (validate_map_descriptors.py). Prison is Catalog-only until the promotion, so nothing raises them yet; the 176 cubes of the TeamFight design scene stay scene objects (keep_level_borders, Phase B).
@@ -1656,11 +1714,111 @@ namespace ArenaMapPort.Shared
             ScriptsSceneName: "Arena_RailwayStation_Scripts",
             AllSceneNames: new[] { "Arena_RailwayStation_Scripts", "Arena_Train", "Arena_Train_DesignStuff", "Arena_Train_Grass", "Arena_Train_TeamFight", "Arena_Train_TeamFight_DesignStuff", "Arena_Train_Light_TeamFight" },
             InfiltrationName: "ArenaRailwayStation",
-            LocaleName: "Arena: Railway Station (spike)",
-            LocaleDescription: "Internal test build — TeamFight geometry/collision/NavMesh port.",
+            LocaleName: "Arena: Skybridge",
+            LocaleDescription: "Skybridge from EFT Arena: a sunken railway station with a polished concourse, escalators, glass skylights and two platforms with parked red and blue trains, turned into a death-fighting arena. A team pocket closed by a pair of sliding gates lies at each end, with the open station between them.",
             IconX: 867,
-            IconY: 401,
-            DbBaseJsonPath: "arena_railwaystation/base.json");
+            IconY: 300, // displayed 101 units south of the measured 401 (it would sit on Chop Shop's label ink; markers.json "display"; a model number, not host-measured)
+            DbBaseJsonPath: "arena_railwaystation/base.json",
+            // Release 1.0.0 Phase B part 2 (PLAN-RAILWAYSTATION items 7 to 11, 2026-11-28): the sidecars are tools/maps/railwaystation.json, railwaystation.exits.json, railwaystation.doors.json
+            // and railwaystation.monitors.json, mirrored number for number (RailwayStationMapTests, validate_map_descriptors.py). The player-facing name "Skybridge" is the lead's default
+            // (Arena's own name for the place), not the user's word. Railway Station is Catalog-only until the lock-step promotion of release 1.0.0 (HasNativeGrass joins it there;
+            // it has no native water). Its 140 border cubes are scene objects (keep_level_borders), so there is no LevelBorderBoxes literal.
+            // Bake inputs (docs/progress/railwaystation-release.md, tools/tests/test_railwaystation_bake_inputs.py pins the numbers): the four sliding gates of
+            // Arena_Train_TeamFight_DesignStuff's DOORS are unit-level barriers (two leaves each; the rows of tools/maps/railwaystation.doors.json). All four are start gates; nothing
+            // stays closed after the release (HeldGates empty). Clear lane between the standing pier faces 2.17 to 2.32 m (what the bake sees); with the leaves open a player has 2.115 m at gates (1) and (2) and 1.986 m at (3) and (4) (leaf positions from the package; a host walk is the check).
+            OpenedBarriers: new[] { "DOORS/Sliding_Doors (1)", "DOORS/Sliding_Doors (2)", "DOORS/Sliding_Doors (3)", "DOORS/Sliding_Doors (4)" },
+            StartGates: new[] { "DOORS/Sliding_Doors (1)", "DOORS/Sliding_Doors (2)", "DOORS/Sliding_Doors (3)", "DOORS/Sliding_Doors (4)" },
+            // x -70..86 and z -38..38 enclose Arena's own surface volume (main component x -66.6..81.3, z -35.5..33.9); y -3..9: the highest standing point is 7.15.
+            // Layers: Arena's own mask 9/11/13/18/30 plus 29 for the 140 kept TeamFight border cubes; no layer 0 (its only two colliders are the SPAWN_BOUND boxes, dropped by name).
+            BakeBounds: new[] { -70.0f, 86.0f, -3.0f, 9.0f, -38.0f, 38.0f },
+            NavMeshBakeLayers: new[] { 9, 11, 13, 18, 29, 30 },
+            // The 140 cubes of the TeamFight design scene bound the map and stay scene objects (otherwise MapBorderRepairs disables them at raid start).
+            KeepLevelBorders: true,
+            // Puddle footsteps: the rain-driven puddle decal material of this map (70f045bb011600e7). Mirrors tools/maps/railwaystation.json puddle_water_material_names.
+            PuddleWaterMaterialNames: new[] { "70f045bb011600e7" },
+            // Distant sun shadows (PLAN-RAILWAYSTATION item 11 offline half; docs/progress/railwaystation-release.md; mirrors tools/maps/railwaystation.json distant_shadow_caster_paths):
+            // ten one-sided SHADOW_LOD0 hulls and the ticket hall stencil that no LODGroup references, chosen with tools/validate/distant_shadow_census.py (census model, NOT host-run).
+            DistantShadowCasterPaths: new[]
+            {
+                "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Passenger_Platform_Roof/Passenger_Platform_Roof_SHADOW_LOD0",
+                "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Background/Railway_building_background/Railway_building_background_SHADOW_LOD0",
+                "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Train_walls_background/Train_walls_background_SHADOW_LOD0",
+                "STENCILS/Ticket_Hall_Stencil",
+                "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Train_second_floor_background_left/Train_second_floor_background_left_SHADOW_LOD0",
+                "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Underground/Railway_Station_Waiting_Louge_Coridor_02/Railway_Station_Waiting_Louge_Coridor_02_SHADOW_LOD0",
+                "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Enterance/Train_mainzone_right_background/SkyBridge_Office_Right_Background_SHADOW_LOD0",
+                "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Passenger_Platform_Roof_Big_Window_01 (3)/Passenger_Platform_Roof_Big_Window_01_SHADOW_LOD0",
+                "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Passenger_Platform_Roof_Big_Window_01 (1)/Passenger_Platform_Roof_Big_Window_01_SHADOW_LOD0",
+                "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Passenger_Platform_Roof_Big_Window_01 (2)/Passenger_Platform_Roof_Big_Window_01_SHADOW_LOD0"
+            },
+            // Shader stand-ins (mirrors tools/maps/railwaystation.json shader_fallback_names, this order). The three rows stay dormant until the promotion binds
+            // MaterialFixes/RailwayStationShaderStandins and passes the FallbacksActive argument; here they only feed the allowed-name lists.
+            ShaderFallbackNames: new[] { "Cloth/ClothShader", "Cloth/ClothShader_backface", "p0/Reflective/Bumped Specular SMap Baked" },
+            // Native advancing server time (decision of release 1.0.0): the WeatherRig supplies the sun.
+            UsesServerTime: true,
+            // PLAN-RAILWAYSTATION item 7: one exit per team pocket (rule R3), mirrors tools/maps/railwaystation.exits.json (file order: west, east).
+            Exits: new[]
+            {
+                new ArenaExitDescriptor("Skybridge West Gate", -57.0f, 0.55f, -2.5f),
+                new ArenaExitDescriptor("Skybridge East Gate", 78.5f, -0.53f, -10.5f),
+            },
+            // The four sliding gates: two leaves each, a straight slide of 0.993 m in 2.0 s (linear, DotAnimator). Decoded by tools/extract/extract_door_poses.py
+            // (Arena 0.6.2.0.48473). Mirrors tools/maps/railwaystation.doors.json (DoorPoseSidecarTests).
+            DoorPoses: new[]
+            {
+                new ArenaDoorPose("DOORS/Sliding_Doors (1)", "Sliding_Door_05_Left", "", "DotAnimator", 2.0f,
+                    new[] { 0.0f, 0.0f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    new[] { 0.0f, -0.993f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    "dotanimator", "linear", null, null),
+                new ArenaDoorPose("DOORS/Sliding_Doors (1)", "Sliding_Door_05_Right", "", "DotAnimator", 2.0f,
+                    new[] { 0.0f, 0.0f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    new[] { 0.0f, 0.993f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    "dotanimator", "linear", null, null),
+                new ArenaDoorPose("DOORS/Sliding_Doors (2)", "Sliding_Door_05_Left", "", "DotAnimator", 2.0f,
+                    new[] { 0.0f, 0.0f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    new[] { 0.0f, -0.993f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    "dotanimator", "linear", null, null),
+                new ArenaDoorPose("DOORS/Sliding_Doors (2)", "Sliding_Door_05_Right", "", "DotAnimator", 2.0f,
+                    new[] { 0.0f, 0.0f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    new[] { 0.0f, 0.993f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    "dotanimator", "linear", null, null),
+                new ArenaDoorPose("DOORS/Sliding_Doors (3)", "Sliding_Door_05_Left", "", "DotAnimator", 2.0f,
+                    new[] { 0.0f, 0.0f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    new[] { 0.0f, -0.993f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    "dotanimator", "linear", null, null),
+                new ArenaDoorPose("DOORS/Sliding_Doors (3)", "Sliding_Door_05_Right", "", "DotAnimator", 2.0f,
+                    new[] { 0.0f, 0.0f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    new[] { 0.0f, 0.993f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    "dotanimator", "linear", null, null),
+                new ArenaDoorPose("DOORS/Sliding_Doors (4)", "Sliding_Door_05_Left", "", "DotAnimator", 2.0f,
+                    new[] { 0.0f, 0.0f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    new[] { 0.0f, -0.993f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    "dotanimator", "linear", null, null),
+                new ArenaDoorPose("DOORS/Sliding_Doors (4)", "Sliding_Door_05_Right", "", "DotAnimator", 2.0f,
+                    new[] { 0.0f, 0.0f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    new[] { 0.0f, 0.993f, 0.0f }, new[] { 0.0f, 0.0f, 0.0f },
+                    "dotanimator", "linear", null, null),
+            },
+            // Score monitors (PLAN-RAILWAYSTATION item 9, tools/maps/railwaystation.monitors.json, docs/progress/score-monitors.md): the 15 TV props of Arena_Train_TeamFight_DesignStuff,
+            // all active in the scene: seven alive boards, one score board, seven timers.
+            ScoreMonitors: new[]
+            {
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (3)", new[] { 3.5862f, 11.52f, -8.5193f }, 1, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (5)", new[] { 14.8482f, 9.2493f, 6.2307f }, 0, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (6)", new[] { 8.6662f, 11.52f, -8.5193f }, 0, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (7)", new[] { 13.7062f, 11.52f, -8.5193f }, 2, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (8)", new[] { 26.7322f, 8.4343f, 4.5472f }, 2, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (11)", new[] { -11.0128f, 5.1691f, 6.8092f }, 0, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (12)", new[] { 46.9092f, 5.2311f, 6.8142f }, 2, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (13)", new[] { -7.6758f, 5.2923f, 20.0022f }, 0, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (14)", new[] { 15.1382f, 5.2873f, 19.9992f }, 2, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (15)", new[] { 16.3392f, 5.2873f, 19.9992f }, 2, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (16)", new[] { 51.1242f, 5.5247f, 19.8647f }, 0, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (21)", new[] { 57.9362f, 11.2829f, 28.6852f }, 0, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (22)", new[] { 32.8662f, 9.6626f, -5.2198f }, 2, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (24)", new[] { -14.3338f, 9.6627f, 2.1282f }, 2, true),
+                new ArenaScoreMonitor("Arena_Train_TeamFight_DesignStuff", "TV/Arena_Home_theater (25)", new[] { -14.3338f, 9.6596f, -5.2208f }, 0, true),
+            });
 
         // Source scene selection: tools/extract/plans/yard.json. Identity is permanent.
         // PLAN-YARD item 10 part 2 (2026-11-21): the sidecars are tools/maps/yard.json, yard.exits.json, yard.doors.json, yard.monitors.json and yard.borders.json,

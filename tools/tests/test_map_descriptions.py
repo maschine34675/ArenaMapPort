@@ -19,11 +19,13 @@ def synthetic_pack():
             "en": {"arena_equator": "Synthetic mall text.", "arena_bay5": "Synthetic harbor text.",
                    "arena_airpit": "Synthetic terminal text.", "arena_bowl": "Synthetic stadium text.",
                    "arena_autoservice": "Synthetic workshop text.",
-                   "arena_yard": "Synthetic courtyard text."},
+                   "arena_yard": "Synthetic courtyard text.",
+                   "arena_prison": "Synthetic fortress text.", "arena_railwaystation": "Synthetic station text."},
             "ge": {"arena_equator": "Synthetic ä text.", "arena_bay5": "Synthetic ß text.",
                    "arena_airpit": "Synthetic ö text.", "arena_bowl": "Synthetic ü text.",
                    "arena_autoservice": "Synthetic é text.",
-                   "arena_yard": "Synthetic è text."},
+                   "arena_yard": "Synthetic è text.",
+                   "arena_prison": "Synthetic ñ text.", "arena_railwaystation": "Synthetic ç text."},
         },
     }
 
@@ -42,7 +44,7 @@ def synthetic_source():
 
 class DescriptionContractTests(unittest.TestCase):
     def test_keys_are_exactly_the_maps_that_have_an_official_text(self):
-        self.assertEqual(set(descriptions.DESCRIPTION_KEYS), {"arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_autoservice", "arena_yard"})
+        self.assertEqual(set(descriptions.DESCRIPTION_KEYS), {"arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_autoservice", "arena_yard", "arena_prison", "arena_railwaystation"})
 
     def test_iceberg_has_no_official_text_and_a_pack_carrying_it_is_rejected(self):
         # PLAN-ICEBERG item 10: Arena's en/ge/ru locales have no Name/Description row for Iceberg (only
@@ -114,6 +116,26 @@ class DescriptionContractTests(unittest.TestCase):
         sidecar = json.loads((Path(__file__).resolve().parents[1] / "maps" / "yard.json").read_text(encoding="utf-8"))
         self.assertEqual(sidecar["id_field"], "187d5cbc21744c97e8348e76")
         self.assertNotIn(sidecar["id_field"], descriptions.DESCRIPTION_KEYS["arena_yard"])
+
+    def test_prison_and_railwaystation_use_arenas_location_ids_not_the_sidecar_id_fields(self):
+        # Release 1.0.0 (PLAN-PRISON item 11, PLAN-RAILWAYSTATION item 10): Arena's own location ids (their "Name" rows read Fort and SkyBridge); the
+        # ported locations' id_fields have no row in any locale (survey S1 and this run).
+        maps = Path(__file__).resolve().parents[1] / "maps"
+        expected = {"arena_prison": ("6690e7e7dc976e4c780336b1", "prison"), "arena_railwaystation": ("662b728d328cb632bd0c6caf", "railwaystation")}
+        for key, (arena_id, stem) in expected.items():
+            with self.subTest(key=key):
+                self.assertEqual(descriptions.DESCRIPTION_KEYS[key], f"{arena_id} Description")
+                sidecar = json.loads((maps / f"{stem}.json").read_text(encoding="utf-8"))
+                self.assertNotIn(sidecar["id_field"], descriptions.DESCRIPTION_KEYS[key])
+                self.assertNotEqual(sidecar["id_field"], arena_id)
+
+    def test_a_pack_without_prison_or_railwaystation_is_rejected(self):
+        for key in ("arena_prison", "arena_railwaystation"):
+            pack = synthetic_pack()
+            for maps in pack["descriptions"].values():
+                del maps[key]
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                descriptions.validate_pack(pack)
 
     def test_a_pack_without_yard_is_rejected(self):
         # Same rule as Autoservice: the server accepts a pack without the pending entry, validate_pack demands what the extractor writes.

@@ -7,14 +7,16 @@ Shader "Hidden/ArenaMapPort/Global Fog/Transparent Reflective Specular"
 {
     Properties
     {
-        USEHEAT ("USEHEAT", Float) = 0
         _AdditionalReflection ("_AdditionalReflection", Float) = 0
         _AdditionalReflectionStrength ("_AdditionalReflectionStrength", Float) = 0
         _AlphaMult ("_AlphaMult", Float) = 0
         _AlphaOffset ("_AlphaOffset", Float) = 0
+        _AnimationDirection ("_AnimationDirection", Color) = (1,1,1,1)
+        _AnimationTiling ("_AnimationTiling", Color) = (1,1,1,1)
         _BackParallax ("_BackParallax", Float) = 0
-        _BaseTintColor ("_BaseTintColor", Color) = (1,1,1,1)
+        _BaseColor ("_BaseColor", Color) = (1,1,1,1)
         _BlurIntensity ("_BlurIntensity", Float) = 0
+        _BumpDirection ("_BumpDirection", Color) = (1,1,1,1)
         _BumpScale ("_BumpScale", Float) = 0
         _BumpTiling ("_BumpTiling", Float) = 0
         _CameraPosShift ("_CameraPosShift", Float) = 0
@@ -27,6 +29,7 @@ Shader "Hidden/ArenaMapPort/Global Fog/Transparent Reflective Specular"
         _DetailNormalMapScale ("_DetailNormalMapScale", Float) = 0
         _DirtStrength ("_DirtStrength", Float) = 0
         _Distort ("_Distort", Float) = 0
+        _DistortParams ("_DistortParams", Color) = (1,1,1,1)
         _DropsSpec ("_DropsSpec", Float) = 0
         _DstBlend ("_DstBlend", Float) = 0
         _Emission ("_Emission", Color) = (1,1,1,1)
@@ -35,24 +38,27 @@ Shader "Hidden/ArenaMapPort/Global Fog/Transparent Reflective Specular"
         _Fade ("_Fade", Float) = 0
         _FadeStrength ("_FadeStrength", Float) = 0
         _FallingVector ("_FallingVector", Color) = (1,1,1,1)
+        _Foam ("_Foam", Color) = (1,1,1,1)
         _FogUsage ("_FogUsage", Float) = 0
         _FresAdd ("_FresAdd", Float) = 0
         _FresPow ("_FresPow", Float) = 0
         _Fresnel ("_Fresnel", Float) = 0
+        _FresnelScale ("_FresnelScale", Float) = 0
         _FrontParallax ("_FrontParallax", Float) = 0
+        _GAmplitude ("_GAmplitude", Color) = (1,1,1,1)
+        _GDirectionAB ("_GDirectionAB", Color) = (1,1,1,1)
+        _GDirectionCD ("_GDirectionCD", Color) = (1,1,1,1)
+        _GFrequency ("_GFrequency", Color) = (1,1,1,1)
         _GIIntensity ("_GIIntensity", Float) = 0
+        _GSpeed ("_GSpeed", Color) = (1,1,1,1)
+        _GSteepness ("_GSteepness", Color) = (1,1,1,1)
+        _GerstnerIntensity ("_GerstnerIntensity", Float) = 0
         _GlobalReflectionStrength ("_GlobalReflectionStrength", Float) = 0
         _GlossMapScale ("_GlossMapScale", Float) = 0
         _Glossiness ("_Glossiness", Float) = 0
         _Glossness ("_Glossness", Float) = 0
         _GlossyReflections ("_GlossyReflections", Float) = 0
-        _HasTint ("_HasTint", Float) = 0
-        _HeatCenter ("_HeatCenter", Color) = (1,1,1,1)
-        _HeatColor1 ("_HeatColor1", Color) = (1,1,1,1)
-        _HeatColor2 ("_HeatColor2", Color) = (1,1,1,1)
-        _HeatSize ("_HeatSize", Color) = (1,1,1,1)
-        _HeatTemp ("_HeatTemp", Float) = 0
-        _HeatVisible ("_HeatVisible", Float) = 0
+        _InvFadeParemeter ("_InvFadeParemeter", Color) = (1,1,1,1)
         _MainTex ("_MainTex", 2D) = "white" {}
         _MaskTiling ("_MaskTiling", Float) = 0
         _Metallic ("_Metallic", Float) = 0
@@ -63,7 +69,6 @@ Shader "Hidden/ArenaMapPort/Global Fog/Transparent Reflective Specular"
         _NoiseTiling ("_NoiseTiling", Float) = 0
         _NormalHideness ("_NormalHideness", Float) = 0
         _NormalIntensity ("_NormalIntensity", Float) = 0
-        _NormalUVMultiplier ("_NormalUVMultiplier", Float) = 0
         _OcclusionStrength ("_OcclusionStrength", Float) = 0
         _OpacityScale ("_OpacityScale", Float) = 0
         _Parallax ("_Parallax", Float) = 0
@@ -72,6 +77,7 @@ Shader "Hidden/ArenaMapPort/Global Fog/Transparent Reflective Specular"
         _RainTilingX ("_RainTilingX", Float) = 0
         _RainTilingY ("_RainTilingY", Float) = 0
         _ReflectColor ("_ReflectColor", Color) = (1,1,1,1)
+        _ReflectionColor ("_ReflectionColor", Color) = (1,1,1,1)
         _ReflectionStrength ("_ReflectionStrength", Float) = 0
         _RippleFakeLightIntensityOffset ("_RippleFakeLightIntensityOffset", Float) = 0
         _RippleTexScale ("_RippleTexScale", Float) = 0
@@ -93,6 +99,7 @@ Shader "Hidden/ArenaMapPort/Global Fog/Transparent Reflective Specular"
         _SpecPower ("_SpecPower", Float) = 0
         _SpecVals ("_SpecVals", Color) = (1,1,1,1)
         _Specular ("_Specular", Float) = 0
+        _SpecularColor ("_SpecularColor", Color) = (1,1,1,1)
         _SpecularHighlights ("_SpecularHighlights", Float) = 0
         _Specularness ("_Specularness", Float) = 0
         _SpotTiling ("_SpotTiling", Float) = 0
@@ -106,9 +113,11 @@ Shader "Hidden/ArenaMapPort/Global Fog/Transparent Reflective Specular"
         _UVSec ("_UVSec", Float) = 0
         _Units ("_Units", Float) = 0
         _UseDetailMaps ("_UseDetailMaps", Float) = 0
+        _Value ("_Value", Float) = 0
         _WaterContrast ("_WaterContrast", Float) = 0
         _WaterLevel ("_WaterLevel", Float) = 0
         _WaterSpeed ("_WaterSpeed", Float) = 0
+        _WorldLightDir ("_WorldLightDir", Color) = (1,1,1,1)
         _ZWrite ("_ZWrite", Float) = 0
         _distort ("_distort", Float) = 0
         _fallow ("_fallow", Float) = 0

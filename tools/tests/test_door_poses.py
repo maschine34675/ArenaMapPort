@@ -443,8 +443,12 @@ class SidecarTests(unittest.TestCase):
         self.assertEqual(VD.door_pose_errors(autoservice, REPO / "tools" / "maps" / "autoservice.doors.json", entries["AutoService"].get("DoorPoses")), [])
         yard = json.loads((REPO / "tools" / "maps" / "yard.json").read_text(encoding="utf-8"))
         self.assertEqual(VD.door_pose_errors(yard, REPO / "tools" / "maps" / "yard.doors.json", entries["Yard"].get("DoorPoses")), [])   # Yard, since item 10 part 2 (registered since item 15)
+        prison = json.loads((REPO / "tools" / "maps" / "prison.json").read_text(encoding="utf-8"))
+        self.assertEqual(VD.door_pose_errors(prison, REPO / "tools" / "maps" / "prison.doors.json", entries["Prison"].get("DoorPoses")), [])   # Prison, since PLAN-PRISON item 10 (Catalog only until the promotion)
+        railway = json.loads((REPO / "tools" / "maps" / "railwaystation.json").read_text(encoding="utf-8"))
+        self.assertEqual(VD.door_pose_errors(railway, REPO / "tools" / "maps" / "railwaystation.doors.json", entries["RailwayStation"].get("DoorPoses")), [])   # Railway Station, since PLAN-RAILWAYSTATION item 9 (Catalog only until the promotion)
         for name, entry in entries.items():
-            if name not in ("Bowl", "Equator", "Bay5", "AirPit", "Iceberg", "AutoService", "Yard"):     # the six released maps and Yard; the spike maps carry none
+            if name not in ("Bowl", "Equator", "Bay5", "AirPit", "Iceberg", "AutoService", "Yard", "Prison", "RailwayStation"):     # the six released maps, Yard, Prison and Railway Station; the spike maps carry none
                 self.assertIsNone(entry.get("DoorPoses"), name)
 
     def test_the_registry_carries_exactly_the_generated_csharp(self):
@@ -2847,7 +2851,7 @@ class AutoserviceSidecarTests(unittest.TestCase):
         self.assertFalse(set(VD.PENDING_MIRROR_KEYS) & set(VD.RELEASE_MAP_KEYS))
         # PLAN-YARD item 9 (2026-11-20) staged Yard's door and monitor sidecars ahead of the promotion; item 10 part 2 (2026-11-21) wrote the DoorPoses and
         # ScoreMonitors literals into the descriptor row in the same commit as the bake inputs, so the tuple is empty again (the seam stays for the next map)
-        self.assertEqual([k for k in VD.PENDING_MIRROR_KEYS if k not in ("arena_prison", "arena_railwaystation")], [])      # Prison's sidecars wait for its descriptor row (PLAN-PRISON item 9 -> 10), Railway Station's for its own (PLAN-RAILWAYSTATION item 8 -> 9)
+        self.assertEqual(list(VD.PENDING_MIRROR_KEYS), [])      # Prison (PLAN-PRISON item 10) and Railway Station (PLAN-RAILWAYSTATION item 9) left it with their descriptor rows, 2026-11-28
 
 
 class RealAutoserviceTests(unittest.TestCase):
@@ -3234,7 +3238,7 @@ class RealYardTests(unittest.TestCase):
 
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Prison (PLAN-PRISON item 9, 2026-11-28): two DotAnimators below DOORS of Arena_Prison_TeamFight_DesignStuff (level 103), one kind-1 move element
-# each, linear, no rotation, no switch, no lamp group, no new ease. Catalog-only until the promotion: the sidecar waits behind PENDING_MIRROR_KEYS.
+# each, linear, no rotation, no switch, no lamp group, no new ease. Catalog-only until the promotion: the registry mirrors the rows since 2026-11-28 (PENDING_MIRROR_KEYS is empty).
 # ---------------------------------------------------------------------------------------------------------------------------------
 
 PRISON_SCENE = "Arena_Prison_TeamFight_DesignStuff"
@@ -3285,24 +3289,32 @@ class PrisonDoorSidecarTests(unittest.TestCase):
     def test_the_static_lookalike_has_no_row(self):
         self.assertFalse([p for p in self.rows if "(1)" in p["barrier"]])                  # DOORS/Tower_spawn_gate (1) has no animator and stays where it is
 
-    def test_the_rows_validate_in_themselves_while_the_key_is_pending(self):
-        self.assertIn("arena_prison", VD.PENDING_MIRROR_KEYS)                              # the lead's promotion (PLAN-PRISON item 10) empties this
-        self.assertNotIn("arena_prison", VD.RELEASE_MAP_KEYS)
+    def test_the_rows_validate_against_the_registry_now_that_prison_is_not_pending(self):
+        self.assertNotIn("arena_prison", VD.PENDING_MIRROR_KEYS)                           # PLAN-PRISON item 10: the descriptor row carries the rows
+        self.assertNotIn("arena_prison", VD.RELEASE_MAP_KEYS)                              # Catalog-only until the promotion
         path = REPO / "tools" / "maps" / "prison.doors.json"
         descriptor = prison_descriptor()
-        self.assertEqual(VD.door_pose_errors(descriptor, path, None), [])                  # the waiver: no registry rows yet, no opened_barriers yet
-        # with the unit paths the descriptor will carry (item 10: opened_barriers = start_gates) the barrier rule is judged and passes
-        both = dict(descriptor, opened_barriers=[PRISON_NORTH, PRISON_SOUTH], start_gates=[PRISON_NORTH, PRISON_SOUTH])
-        self.assertEqual(VD.door_pose_errors(both, path, None), [])
-        errors = VD.door_pose_errors(dict(both, opened_barriers=[PRISON_NORTH]), path, None)
+        registry = VD.registry_entries((REPO / "ArenaMapPort.Shared" / "ArenaMapDescriptor.cs").read_text(encoding="utf-8"))["Prison"]["DoorPoses"]
+        self.assertEqual(len(registry), 2)
+        self.assertEqual(VD.door_pose_errors(descriptor, path, registry), [])
+        # the barrier rule is judged: the descriptor carries the two unit paths, and a row whose barrier is missing is one error
+        self.assertEqual(descriptor["opened_barriers"], [PRISON_NORTH, PRISON_SOUTH])
+        self.assertEqual(descriptor["start_gates"], [PRISON_NORTH, PRISON_SOUTH])
+        errors = VD.door_pose_errors(dict(descriptor, opened_barriers=[PRISON_NORTH]), path, registry)
         self.assertEqual(len(errors), 1, errors)
         self.assertIn("is not an opened_barriers entry", errors[0])
         # a group-level path would bypass the rows through the bake's legacy drop-all rule: refused
-        self.assertTrue(VD.door_pose_errors(dict(both, opened_barriers=["DOORS", PRISON_NORTH, PRISON_SOUTH]), path, None))
-        # without the waiver the mirror is compared like any other map's
+        self.assertTrue(VD.door_pose_errors(dict(descriptor, opened_barriers=["DOORS", PRISON_NORTH, PRISON_SOUTH]), path, registry))
+        # the mirror is compared like any other map's: rows missing altogether, a wrong count and a changed number are reported
+        self.assertTrue(any("registry's DoorPoses" in e for e in VD.door_pose_errors(descriptor, path, None)))
+        self.assertTrue(any("registry's DoorPoses" in e for e in VD.door_pose_errors(descriptor, path, registry[:1])))
+        changed = copy.deepcopy(registry)
+        changed[0]["seconds"] = 7.0
+        self.assertTrue(VD.door_pose_errors(descriptor, path, changed))
+        # the waivers exist only for a pending key
         from unittest.mock import patch
-        with patch.object(VD, "PENDING_MIRROR_KEYS", ()):
-            self.assertTrue(any("registry's DoorPoses" in e for e in VD.door_pose_errors(both, path, None)))
+        with patch.object(VD, "PENDING_MIRROR_KEYS", ("arena_prison",)):
+            self.assertEqual(VD.door_pose_errors(descriptor, path, None), [])              # the scaffolding still works for the next map
 
     def test_the_scan_row_reads_the_barriers_one_level_below_doors(self):
         scans = E.DOT_SOURCES["arena_prison"]["scans"]
@@ -3316,9 +3328,9 @@ class PrisonDoorSidecarTests(unittest.TestCase):
         self.assertEqual(E.DOT_SOURCES["arena_bay5"]["scans"], [{"root": "WAREHOUSE_DOORS (1)", "depth": 2, "at": False},
                                                                   {"root": "OLD_WAREHOUSE_DOORS", "depth": 2, "at": True}])
 
-    def test_the_registry_has_no_door_rows_for_prison_yet(self):
-        entries = VD.registry_entries((REPO / "ArenaMapPort.Shared" / "ArenaMapDescriptor.cs").read_text(encoding="utf-8"))
-        self.assertIsNone(entries["Prison"].get("DoorPoses"))                              # the promotion pastes E.render_csharp(rows) into the Prison row
+    def test_the_registry_carries_exactly_the_generated_csharp(self):
+        text = (REPO / "ArenaMapPort.Shared" / "ArenaMapDescriptor.cs").read_text(encoding="utf-8")   # text mode: CRLF reads as LF
+        self.assertIn(E.render_csharp(self.rows), text)
 
 
 @unittest.skipUnless(HAVE_ARENA, "Arena is not installed")
@@ -3396,7 +3408,7 @@ class RealPrisonDoorTests(unittest.TestCase):
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Railway Station (PLAN-RAILWAYSTATION item 8, 2026-11-28): eight DotAnimators below DOORS of Arena_Train_TeamFight_DesignStuff (level 159), one kind-1 move
 # element each, linear 2.0 s, no rotation, no switch, no lamp group, no new ease: the four sliding gates (a Left and a Right leaf each, barrier
-# DOORS/Sliding_Doors (n), unique names so no `at`). Catalog-only until the promotion: the sidecar waits behind PENDING_MIRROR_KEYS.
+# DOORS/Sliding_Doors (n), unique names so no `at`). Catalog-only until the promotion: the registry mirrors the rows since 2026-11-28 (PENDING_MIRROR_KEYS is empty).
 # ---------------------------------------------------------------------------------------------------------------------------------
 
 RAILWAY_SCENE = "Arena_Train_TeamFight_DesignStuff"
@@ -3438,24 +3450,32 @@ class RailwayStationDoorSidecarTests(unittest.TestCase):
             want = -0.993 if p["part"].endswith("Left") else 0.993
             self.assertEqual(p["open"]["position"], [0.0, want, 0.0])                                # a pure local-y slide, the two leaves apart
 
-    def test_the_rows_validate_in_themselves_while_the_key_is_pending(self):
-        self.assertIn("arena_railwaystation", VD.PENDING_MIRROR_KEYS)                      # the lead's promotion (PLAN-RAILWAYSTATION item 9) empties this
-        self.assertNotIn("arena_railwaystation", VD.RELEASE_MAP_KEYS)
+    def test_the_rows_validate_against_the_registry_now_that_railway_station_is_not_pending(self):
+        self.assertNotIn("arena_railwaystation", VD.PENDING_MIRROR_KEYS)                   # PLAN-RAILWAYSTATION item 9: the descriptor row carries the rows
+        self.assertNotIn("arena_railwaystation", VD.RELEASE_MAP_KEYS)                      # Catalog-only until the promotion
         path = REPO / "tools" / "maps" / "railwaystation.doors.json"
         descriptor = railway_descriptor()
-        self.assertEqual(VD.door_pose_errors(descriptor, path, None), [])                  # the waiver: no registry rows yet, no opened_barriers yet
-        # with the unit paths the descriptor will carry (item 9: opened_barriers = start_gates) the barrier rule is judged and passes
-        gates = dict(descriptor, opened_barriers=list(RAILWAY_GATES), start_gates=list(RAILWAY_GATES))
-        self.assertEqual(VD.door_pose_errors(gates, path, None), [])
-        errors = VD.door_pose_errors(dict(gates, opened_barriers=list(RAILWAY_GATES[:3])), path, None)
+        registry = VD.registry_entries((REPO / "ArenaMapPort.Shared" / "ArenaMapDescriptor.cs").read_text(encoding="utf-8"))["RailwayStation"]["DoorPoses"]
+        self.assertEqual(len(registry), 8)
+        self.assertEqual(VD.door_pose_errors(descriptor, path, registry), [])
+        # the barrier rule is judged: the descriptor carries the four unit paths, and a gate whose barrier is missing costs its two leaves
+        self.assertEqual(descriptor["opened_barriers"], list(RAILWAY_GATES))
+        self.assertEqual(descriptor["start_gates"], list(RAILWAY_GATES))
+        errors = VD.door_pose_errors(dict(descriptor, opened_barriers=list(RAILWAY_GATES[:3])), path, registry)
         self.assertEqual(len(errors), 2, errors)                                           # the fourth gate's two leaves
         self.assertTrue(all("is not an opened_barriers entry" in e for e in errors), errors)
         # a group-level path would bypass the rows through the bake's legacy drop-all rule: refused
-        self.assertTrue(VD.door_pose_errors(dict(gates, opened_barriers=["DOORS", *RAILWAY_GATES]), path, None))
-        # without the waiver the mirror is compared like any other map's
+        self.assertTrue(VD.door_pose_errors(dict(descriptor, opened_barriers=["DOORS", *RAILWAY_GATES]), path, registry))
+        # the mirror is compared like any other map's: rows missing altogether, a wrong count and a changed number are reported
+        self.assertTrue(any("registry's DoorPoses" in e for e in VD.door_pose_errors(descriptor, path, None)))
+        self.assertTrue(any("registry's DoorPoses" in e for e in VD.door_pose_errors(descriptor, path, registry[:7])))
+        changed = copy.deepcopy(registry)
+        changed[0]["seconds"] = 7.0
+        self.assertTrue(VD.door_pose_errors(descriptor, path, changed))
+        # the waivers exist only for a pending key
         from unittest.mock import patch
-        with patch.object(VD, "PENDING_MIRROR_KEYS", ()):
-            self.assertTrue(any("registry's DoorPoses" in e for e in VD.door_pose_errors(gates, path, None)))
+        with patch.object(VD, "PENDING_MIRROR_KEYS", ("arena_railwaystation",)):
+            self.assertEqual(VD.door_pose_errors(descriptor, path, None), [])              # the scaffolding still works for the next map
 
     def test_the_scan_row_reads_the_barriers_one_level_below_doors(self):
         scans = E.DOT_SOURCES["arena_railwaystation"]["scans"]
@@ -3473,9 +3493,9 @@ class RailwayStationDoorSidecarTests(unittest.TestCase):
             self.assertNotIn("railwaystation", text, stem)
             self.assertNotIn("Sliding_Doors", text, stem)
 
-    def test_the_registry_has_no_door_rows_for_railway_station_yet(self):
-        entries = VD.registry_entries((REPO / "ArenaMapPort.Shared" / "ArenaMapDescriptor.cs").read_text(encoding="utf-8"))
-        self.assertIsNone(entries["RailwayStation"].get("DoorPoses"))                      # the promotion pastes E.render_csharp(rows) into the RailwayStation row
+    def test_the_registry_carries_exactly_the_generated_csharp(self):
+        text = (REPO / "ArenaMapPort.Shared" / "ArenaMapDescriptor.cs").read_text(encoding="utf-8")   # text mode: CRLF reads as LF
+        self.assertIn(E.render_csharp(self.rows), text)
 
     def test_the_csharp_literal_has_eight_rows_with_the_sidecar_numbers(self):
         text = E.render_csharp(self.rows)

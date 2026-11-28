@@ -299,10 +299,10 @@ public sealed class AiAnchorsTests
     [Fact]
     public void RailwayStationsAnchorsSitInsideTheProposedBakeBoundsAndThePlayArea()
     {
-        // PLAN-RAILWAYSTATION item 7. The descriptor row (part 2) does not exist yet, so the start values of decisions.md item 11 are literals here
-        // (x -70..86, y -3..9, z -38..38); at the promotion replace them with ArenaMapRegistry.RailwayStation.BakeBounds. Every anchor the sidecar keeps
+        // PLAN-RAILWAYSTATION items 7 and 9. The bake box is the descriptor row's own (x -70..86, y -3..9, z -38..38, PLAN-RAILWAYSTATION item 9). Every anchor the sidecar keeps
         // (core points, hubs and their sub points, born and mine points) must lie inside, or the client could not snap it to the NavMesh the bots walk.
-        float[] bounds = { -70f, 86f, -3f, 9f, -38f, 38f };
+        float[] bounds = ArenaMapRegistry.RailwayStation.BakeBounds;
+        Assert.Equal(6, bounds.Length);
         using var doc = JsonDocument.Parse(File.ReadAllText(Sidecar("railwaystation.ai.json")));
         var anchors = new List<JsonElement>();
         anchors.AddRange(doc.RootElement.GetProperty("core_points").EnumerateArray().Select(cp => cp.GetProperty("position")));
@@ -333,10 +333,10 @@ public sealed class AiAnchorsTests
     [Fact]
     public void PrisonsAnchorsSitInsideTheProposedBakeBoundsAndThePlayArea()
     {
-        // PLAN-PRISON item 8. The descriptor row (part 2) does not exist yet, so the start values of decisions.md item 11 are literals here
-        // (x -75..45, y -4..16, z -113..10); at the promotion replace them with ArenaMapRegistry.Prison.BakeBounds. Every anchor the sidecar keeps
+        // PLAN-PRISON items 8 and 10. The bake box is the descriptor row's own (x -75..45, y -3..12, z -113..10, PLAN-PRISON item 10). Every anchor the sidecar keeps
         // (core points, hubs and their sub points, born and mine points) must lie inside, or the client could not snap it to the NavMesh the bots walk.
-        float[] bounds = { -75f, 45f, -4f, 16f, -113f, 10f };
+        float[] bounds = ArenaMapRegistry.Prison.BakeBounds;
+        Assert.Equal(6, bounds.Length);
         using var doc = JsonDocument.Parse(File.ReadAllText(Sidecar("prison.ai.json")));
         var anchors = new List<JsonElement>();
         anchors.AddRange(doc.RootElement.GetProperty("core_points").EnumerateArray().Select(cp => cp.GetProperty("position")));

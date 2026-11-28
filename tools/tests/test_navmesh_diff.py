@@ -816,7 +816,7 @@ class ArenaSourceTableTests(unittest.TestCase):
 
     def test_every_row_has_a_distinct_map_key_and_ai_scene_and_a_native_package(self):
         rows = nd.ARENA_SOURCES
-        self.assertEqual(sorted(rows), ["airpit", "autoservice", "bowl", "iceberg", "yard"])
+        self.assertEqual(sorted(rows), ["airpit", "autoservice", "bowl", "iceberg", "prison", "railwaystation", "yard"])
         self.assertEqual(len({r.key for r in rows.values()}), len(rows))
         for stem, row in rows.items():
             self.assertEqual(row.key, "arena_" + stem)
@@ -838,6 +838,20 @@ class ArenaSourceTableTests(unittest.TestCase):
         row = nd.ARENA_SOURCES["yard"]
         self.assertEqual((row.key, row.assets, row.path_id, row.layer_mask), ("arena_yard", "sharedassets281.assets", 2, 0x40042A00))
         self.assertEqual((row.ai_scene_index, row.ai_scene_name, row.package), (320, "Arena_Yard_AI", "work/extract/yard-native-v2"))
+        self.assertEqual(row.layer_mask, nd.AIRPIT_ARENA_LAYER_MASK)
+
+    def test_prison_is_the_measured_row(self):
+        # measured 2026-11-28 on Arena 0.6.2.0.48473 (docs/PLAN-PRISON.md item 10); test_prison_bake_inputs.py checks it against the installed Arena
+        row = nd.ARENA_SOURCES["prison"]
+        self.assertEqual((row.key, row.assets, row.path_id, row.layer_mask), ("arena_prison", "sharedassets99.assets", 2, 0x40042A00))
+        self.assertEqual((row.ai_scene_index, row.ai_scene_name, row.package), (99, "Arena_Prison_Ai", "work/extract/prison-native-v2"))
+        self.assertEqual(row.layer_mask, nd.AIRPIT_ARENA_LAYER_MASK)
+
+    def test_railwaystation_is_the_measured_row(self):
+        # measured 2026-11-28 on Arena 0.6.2.0.48473 (docs/PLAN-RAILWAYSTATION.md item 9); test_railwaystation_bake_inputs.py checks it against the installed Arena
+        row = nd.ARENA_SOURCES["railwaystation"]
+        self.assertEqual((row.key, row.assets, row.path_id, row.layer_mask), ("arena_railwaystation", "sharedassets154.assets", 2, 0x40042A00))
+        self.assertEqual((row.ai_scene_index, row.ai_scene_name, row.package), (154, "Arena_Train_AI", "work/extract/railwaystation-native-v2"))
         self.assertEqual(row.layer_mask, nd.AIRPIT_ARENA_LAYER_MASK)
 
     def test_the_other_rows_are_unchanged(self):

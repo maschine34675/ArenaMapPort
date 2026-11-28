@@ -83,8 +83,9 @@ MIN_BOT_CLEARANCE = 1.35           # the Iceberg bar; the committed rows keep 2.
 MIN_EXIT_ROW_EDGE = 2.5            # R3: metres between an exit box edge and any Player or Bot row
 EXIT_HALF_WIDTH = 2.0              # boxes are 4 x 3 x 4 m with rotation 0
 MIN_EXIT_FLOOR_SHARE = 0.95        # share of a 0.5 m lattice under the box that has NavMesh (measured: 100 % under both)
-# The proposed bake bounds (decisions.md item 11, the descriptor row of part 2): the rows lie inside them
-BAKE_BOUNDS = (-70.0, 86.0, -3.0, 9.0, -38.0, 38.0)
+# The bake bounds: read from the sidecar's `bake_bounds` (PLAN-RAILWAYSTATION item 9 wrote the decisions.md item 11 start values; test_railwaystation_bake_inputs.py
+# pins the numbers and the oracle that kept them): the rows lie inside them
+BAKE_BOUNDS = tuple(float(v) for v in json.loads((MAPS_DIR / "railwaystation.json").read_text(encoding="utf-8"))["bake_bounds"])
 # Arena's NavMeshSurface volume (x -85.0..88.55, z -60.65..65.2): the AI points and rows lie inside it
 PLAY_AREA = {"x": (-85.0, 88.6), "z": (-60.7, 65.2)}
 # Mine points that lie off Arena's mesh (4 of 85 within 1.5 m of the surface; the survey counted 5 beyond 4 m, a different radius)

@@ -46,6 +46,8 @@ public sealed class ArenaMapBannersTests : IDisposable
     [InlineData("arena_iceberg", "arena_iceberg_banner", "arena_iceberg")] // PLAN-ICEBERG item 10, 2026-10-30 (row precedes the promotion)
     [InlineData("arena_autoservice", "arena_autoservice_banner", "arena_autoservice")] // PLAN-AUTOSERVICE item 9, 2026-11-11 (row precedes the promotion)
     [InlineData("arena_yard", "arena_yard_banner", "arena_yard")] // PLAN-YARD item 11, 2026-11-20 (row preceded the promotion, item 15, 2026-11-21)
+    [InlineData("arena_prison", "arena_prison_banner", "arena_prison")] // release 1.0.0, PLAN-PRISON item 11, 2026-11-28 (row precedes the promotion)
+    [InlineData("arena_railwaystation", "arena_railwaystation_banner", "arena_railwaystation")] // release 1.0.0, PLAN-RAILWAYSTATION item 10, 2026-11-28 (row precedes the promotion)
     public void For_ReturnsTheExpectedDescriptor_ForEachBanneredMap(string mapKey, string expectedId, string expectedFileStem)
     {
         var map = FindMap(mapKey);
@@ -71,10 +73,24 @@ public sealed class ArenaMapBannersTests : IDisposable
             if (map.Key != ArenaMapRegistry.Equator.Key && map.Key != ArenaMapRegistry.Bay5.Key
                 && map.Key != ArenaMapRegistry.AirPit.Key && map.Key != ArenaMapRegistry.Bowl.Key
                 && map.Key != ArenaMapRegistry.Iceberg.Key && map.Key != ArenaMapRegistry.AutoService.Key
-                && map.Key != ArenaMapRegistry.Yard.Key)
+                && map.Key != ArenaMapRegistry.Yard.Key
+                && map.Key != ArenaMapRegistry.Prison.Key && map.Key != ArenaMapRegistry.RailwayStation.Key)
             {
                 yield return new object[] { map };
             }
+        }
+    }
+
+    [Fact]
+    public void Prison_and_RailwayStation_have_banner_rows_but_are_still_outside_the_registered_set()
+    {
+        // Release 1.0.0 identity rows (2026-11-28): the rows precede the lock-step promotion. The server only resolves banners for the maps of
+        // ArenaMapRegistry.All, so until the promotion adds both there the rows serve nothing; this pin fails on the promotion on purpose (invert it there).
+        foreach (var map in new[] { ArenaMapRegistry.Prison, ArenaMapRegistry.RailwayStation })
+        {
+            Assert.NotNull(ArenaMapBanners.For(map));
+            Assert.DoesNotContain(map, ArenaMapRegistry.All);
+            Assert.Contains(map, ArenaMapRegistry.Catalog);
         }
     }
 
@@ -83,10 +99,10 @@ public sealed class ArenaMapBannersTests : IDisposable
     {
         var warnings = new List<string>();
 
-        var resolved = ArenaMapBanners.Resolve(ArenaMapRegistry.Prison, _bannersDir, warnings.Add);
+        var resolved = ArenaMapBanners.Resolve(ArenaMapRegistry.Factory, _bannersDir, warnings.Add);
 
         Assert.Null(resolved);
-        // Prison (a parked map; Bowl was this fixture until PLAN-BOWL item 8 released it) has no banner descriptor at all -- Resolve must not warn about a
+        // Factory (a parked map; Bowl was this fixture until PLAN-BOWL item 8 released it, Prison until the 1.0.0 identity rows) has no banner descriptor at all -- Resolve must not warn about a
         // "missing file" for a map that was never supposed to have one.
         Assert.Empty(warnings);
     }
@@ -248,7 +264,7 @@ public sealed class ArenaMapBannersTests : IDisposable
     {
         var locale = new GlobalLocaleDictionary();
 
-        ArenaMapBanners.ApplyLocale(locale, ArenaMapRegistry.Prison);
+        ArenaMapBanners.ApplyLocale(locale, ArenaMapRegistry.Factory);
 
         Assert.Empty(locale);
     }

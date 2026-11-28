@@ -212,7 +212,8 @@ class DistributionSidecarTests(unittest.TestCase):
                     'arena_equator': 'Mall fixture', 'arena_bay5': 'Harbor fixture',
                     'arena_airpit': 'Terminal fixture', 'arena_bowl': 'Stadium fixture',
                     'arena_autoservice': 'Workshop fixture',
-                    'arena_yard': 'Courtyard fixture'}}}), encoding='utf-8')
+                    'arena_yard': 'Courtyard fixture',
+                    'arena_prison': 'Fortress fixture', 'arena_railwaystation': 'Station fixture'}}}), encoding='utf-8')
         self.put_art()
         self.put_ai()
         self.put_acoustics()
@@ -1978,27 +1979,35 @@ class DistributionSidecarTests(unittest.TestCase):
         with patch.object(extract_banners, "BANNERS", without_airpit):
             with self.assertRaisesRegex(ValueError, "Banner table does not match"):
                 self.validate()
-        extra = {**extract_loadscreens.LOADSCREENS, "arena_prison": extract_loadscreens.LOADSCREENS["arena_airpit"]}
+        extra = {**extract_loadscreens.LOADSCREENS, "arena_factory": extract_loadscreens.LOADSCREENS["arena_airpit"]}
         with patch.object(extract_loadscreens, "LOADSCREENS", extra):
             with self.assertRaisesRegex(ValueError, "Loadscreen table does not match"):
                 self.validate()
 
-    def test_no_art_row_is_pending_since_yards_promotion_and_yards_row_is_required(self):
-        # PLAN-YARD item 15 emptied PENDING_ART_KEYS (the seam stays for the next Catalog-only map): every table row is a released map's
-        self.assertEqual(distribution.PENDING_ART_KEYS, frozenset())
+    def test_only_prison_and_railwaystation_art_rows_are_pending_and_yards_row_is_required(self):
+        # PLAN-YARD item 15 emptied PENDING_ART_KEYS; the release 1.0.0 identity rows (2026-11-28) put the two Catalog-only maps in it until their
+        # lock-step promotion (which empties it again and inverts this test): every other table row is a released map's
+        self.assertEqual(distribution.PENDING_ART_KEYS, frozenset({"arena_prison", "arena_railwaystation"}))
         self.assertIn("arena_yard", extract_banners.BANNERS)
         without_yard = {k: v for k, v in extract_banners.BANNERS.items() if k != "arena_yard"}
         with patch.object(extract_banners, "BANNERS", without_yard):
             with self.assertRaisesRegex(ValueError, "Banner table does not match"):
                 self.validate()
-        for extra_key in ("arena_prison", "arena_yard_second"):
+        for extra_key in ("arena_factory", "arena_yard_second"):
             other = {**extract_banners.BANNERS, extra_key: extract_banners.BANNERS["arena_airpit"]}
             with patch.object(extract_banners, "BANNERS", other):
                 with self.assertRaisesRegex(ValueError, "Banner table does not match"):
                     self.validate()
-        with patch.object(distribution, "PENDING_ART_KEYS", frozenset({"arena_prison"})):         # the scaffolding still works for the next map
-            other = {**extract_banners.BANNERS, "arena_prison": extract_banners.BANNERS["arena_airpit"]}
+        with patch.object(distribution, "PENDING_ART_KEYS", frozenset({"arena_prison", "arena_railwaystation", "arena_factory"})):  # the scaffolding still works
+            other = {**extract_banners.BANNERS, "arena_factory": extract_banners.BANNERS["arena_airpit"]}
             with patch.object(extract_banners, "BANNERS", other):
+                self.validate()
+        # the real pending set excuses exactly the two Catalog-only maps: their rows in the tables pass, a third one does not
+        both = {**extract_banners.BANNERS, "arena_prison": {}, "arena_railwaystation": {}}
+        with patch.object(extract_banners, "BANNERS", both):
+            self.validate()
+        with patch.object(extract_banners, "BANNERS", {**both, "arena_factory": {}}):
+            with self.assertRaisesRegex(ValueError, "Banner table does not match"):
                 self.validate()
 
     def test_distribution_rejects_missing_stale_or_unexpected_overview(self):

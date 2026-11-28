@@ -19,6 +19,7 @@ Shader "Hidden/ArenaMapPort/Standard"
         _DstBlend ("_DstBlend", Float) = 0
         _EmissionColor ("_EmissionColor", Color) = (1,1,1,1)
         _EmissionMap ("_EmissionMap", 2D) = "white" {}
+        _Factor ("_Factor", Float) = 0
         _GlossMapScale ("_GlossMapScale", Float) = 0
         _Glossiness ("_Glossiness", Float) = 0
         _GlossyReflections ("_GlossyReflections", Float) = 0
@@ -41,8 +42,8 @@ Shader "Hidden/ArenaMapPort/Standard"
         _SrcBlend ("_SrcBlend", Float) = 0
         _StencilType ("_StencilType", Float) = 0
         _Temperature ("_Temperature", Color) = (1,1,1,1)
-        _USEDECALS ("_USEDECALS", Float) = 0
         _UVSec ("_UVSec", Float) = 0
+        _Units ("_Units", Float) = 0
         _ZWrite ("_ZWrite", Float) = 0
     }
     SubShader

@@ -529,14 +529,20 @@ class SidecarTests(unittest.TestCase):
             name = {"equator": "Equator", "bay5": "Bay5", "airpit": "AirPit", "bowl": "Bowl", "iceberg": "Iceberg", "autoservice": "AutoService"}[stem]
             self.assertEqual(VD.score_monitor_errors(map_json(stem), sidecar_path(stem), entries[name].get("ScoreMonitors")), [], stem)
         for name, entry in entries.items():
-            if name not in ("Equator", "Bay5", "AirPit", "Bowl", "Iceberg", "AutoService", "Yard"):
+            if name not in ("Equator", "Bay5", "AirPit", "Bowl", "Iceberg", "AutoService", "Yard", "Prison", "RailwayStation"):
                 self.assertIsNone(entry.get("ScoreMonitors"), name)
+        # Railway Station (Catalog only until the promotion) carries its fifteen rows since PLAN-RAILWAYSTATION item 9, 2026-11-28, mirrored by the validator like the released maps'
+        self.assertEqual(VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), entries["RailwayStation"].get("ScoreMonitors")), [])
+        self.assertEqual(len(entries["RailwayStation"]["ScoreMonitors"]), 15)
+        # Prison (Catalog only until the promotion) carries its twelve rows since PLAN-PRISON item 10, 2026-11-28, mirrored by the validator like the released maps'
+        self.assertEqual(VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), entries["Prison"].get("ScoreMonitors")), [])
+        self.assertEqual(len(entries["Prison"]["ScoreMonitors"]), 12)
         # Yard (registered by item 15) carries its eight rows since PLAN-YARD item 10 part 2, 2026-11-21, mirrored by the validator like the released maps'
         self.assertEqual(VD.score_monitor_errors(map_json("yard"), sidecar_path("yard"), entries["Yard"].get("ScoreMonitors")), [])
         self.assertEqual(len(entries["Yard"]["ScoreMonitors"]), 8)
         # exactly the released maps and Yard have a sidecar (the scaffolding that lets a sidecar exist ahead of its promotion,
         # VD.PENDING_MIRROR_KEYS, was empty after Autoservice's item 12, held Yard from PLAN-YARD item 9 (2026-11-20) and is empty again since item 10 part 2)
-        self.assertEqual([k for k in VD.PENDING_MIRROR_KEYS if k not in ("arena_prison", "arena_railwaystation")], [])    # Prison's sidecars wait for its descriptor row (PLAN-PRISON item 9 -> 10), Railway Station's for its own (PLAN-RAILWAYSTATION item 8 -> 9)
+        self.assertEqual(list(VD.PENDING_MIRROR_KEYS), [])    # Prison (PLAN-PRISON item 10) and Railway Station (PLAN-RAILWAYSTATION item 9) left it with their descriptor rows, 2026-11-28
         staged = ["yard", "prison", "railwaystation"]
         self.assertEqual(sorted(p.name.removesuffix(".monitors.json") for p in (REPO / "tools" / "maps").glob("*.monitors.json")), sorted(STEMS + tuple(staged)))
         self.assertEqual(len(entries["AutoService"]["ScoreMonitors"]), 4)
@@ -1242,8 +1248,8 @@ class RealYardMonitorTests(unittest.TestCase):
 
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Prison (PLAN-PRISON item 9, 2026-11-28): the TeamFight design scene (103) carries twelve holders, six timer (type 0) and six alive (type 2) boards on
-# props named "Arena_Home_theater TIMER (n)" / "ALIVE (n)". Catalog-only until the promotion: the sidecar is validated in itself (PENDING_MIRROR_KEYS)
-# and the registry has no ScoreMonitors row yet.
+# props named "Arena_Home_theater TIMER (n)" / "ALIVE (n)". Catalog-only until the promotion: the registry mirrors the rows since 2026-11-28
+# (the key left PENDING_MIRROR_KEYS with its descriptor row).
 # ---------------------------------------------------------------------------------------------------------------------------------
 
 PRISON = "arena_prison"
@@ -1324,24 +1330,29 @@ class PrisonMonitorSidecarTests(unittest.TestCase):
         self.assertEqual(E.map_scenes(PRISON), [("Arena_Prison", 98), ("Arena_Prison_Grass", 226), ("Arena_Prison_DesignStuff", 100), ("Arena_Prison_TeamFight", 102),
                                                 ("Arena_Prison_Light", 101), ("Arena_Prison_TeamFight_DesignStuff", 103)])
 
-    def test_the_registry_literals_parse_back_and_the_sidecar_waits_for_the_descriptor_row(self):
+    def test_the_registry_literals_parse_back_and_the_validator_mirrors_the_sidecar_since_item_10(self):
         literals = E.render_csharp(self.rows).split("\n")
         self.assertEqual(len(literals), 12)
         registry_rows = [VD.parse_cs_value(line.strip().rstrip(",")) for line in literals]
         self.assertEqual(registry_rows, [{k: r[k] for k in VD.SCORE_MONITOR_MIRRORED} for r in self.rows])
-        # Catalog-only: the key is pending (the lead's promotion empties the tuple), so the sidecar is validated in itself and a missing registry row is waived
-        self.assertIn(PRISON, VD.PENDING_MIRROR_KEYS)
+        # Catalog-only (not a release key until the promotion), but the descriptor row carries the rows since PLAN-PRISON item 10 (2026-11-28): the key left PENDING_MIRROR_KEYS
+        self.assertNotIn(PRISON, VD.PENDING_MIRROR_KEYS)
         self.assertNotIn(PRISON, VD.RELEASE_MAP_KEYS)
-        self.assertIsNone(registry()["Prison"].get("ScoreMonitors"))
-        self.assertEqual(VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), None), [])
-        # the mirror is judged like any other map's once the rows exist: equal rows pass, a wrong count and a changed number are reported
-        self.assertEqual(VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), registry_rows), [])
+        registered = registry()["Prison"]["ScoreMonitors"]
+        self.assertEqual(VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), registered), [])
+        self.assertEqual(registered, registry_rows)
+        # the mirror is judged like any other map's: a missing registry row, a wrong count and a changed number are reported
+        self.assertTrue(any("registry's ScoreMonitors" in e for e in VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), None)))
         changed = copy.deepcopy(registry_rows)
         changed[1]["arena_type"] = 0
         self.assertTrue(any("differs from the registry in arena_type" in e for e in VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), changed)))
         self.assertTrue(any("registry's ScoreMonitors" in e for e in VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), registry_rows[:11])))
-        with patch.object(VD, "PENDING_MIRROR_KEYS", ()):                                    # without the waiver a missing mirror is an error
-            self.assertTrue(any("registry's ScoreMonitors" in e for e in VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), None)))
+        with patch.object(VD, "PENDING_MIRROR_KEYS", (PRISON,)):                             # the scaffolding still works for the next map
+            self.assertEqual(VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), None), [])
+
+    def test_the_registry_carries_exactly_the_generated_csharp(self):
+        text = DESCRIPTOR.read_text(encoding="utf-8")                                       # text mode: CRLF reads as LF
+        self.assertIn(E.render_csharp(self.rows), text)
 
     def test_the_client_draws_a_face_on_all_twelve(self):
         # ScoreMonitorLayout.FaceOf (ArenaMapPort.Client) knows 0, 1, 6 and 2 and gives every other word none
@@ -1409,7 +1420,7 @@ class RealPrisonMonitorTests(unittest.TestCase):
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Railway Station (PLAN-RAILWAYSTATION item 8, 2026-11-28): the TeamFight design scene (159) carries fifteen holders on props named
 # "Arena_Home_theater (n)": seven timer (type 0), seven alive (type 2) and one round score (type 1) board, all active, all with a face. Catalog-only
-# until the promotion: the sidecar is validated in itself (PENDING_MIRROR_KEYS) and the registry has no ScoreMonitors row yet.
+# until the promotion: the registry mirrors the rows since 2026-11-28 (the key left PENDING_MIRROR_KEYS with its descriptor row).
 # ---------------------------------------------------------------------------------------------------------------------------------
 
 RAILWAY = "arena_railwaystation"
@@ -1490,24 +1501,29 @@ class RailwayStationMonitorSidecarTests(unittest.TestCase):
         self.assertEqual(E.MAPS[RAILWAY], {"stem": "railwaystation", "package": "railwaystation-native-v2"})
         self.assertEqual({n: lv for n, lv in E.map_scenes(RAILWAY)}, RAILWAY_LEVELS)
 
-    def test_the_registry_literals_parse_back_and_the_sidecar_waits_for_the_descriptor_row(self):
+    def test_the_registry_literals_parse_back_and_the_validator_mirrors_the_sidecar_since_item_9(self):
         literals = E.render_csharp(self.rows).split("\n")
         self.assertEqual(len(literals), 15)
         registry_rows = [VD.parse_cs_value(line.strip().rstrip(",")) for line in literals]
         self.assertEqual(registry_rows, [{k: r[k] for k in VD.SCORE_MONITOR_MIRRORED} for r in self.rows])
-        # Catalog-only: the key is pending (the lead's promotion empties the tuple), so the sidecar is validated in itself and a missing registry row is waived
-        self.assertIn(RAILWAY, VD.PENDING_MIRROR_KEYS)
+        # Catalog-only (not a release key until the promotion), but the descriptor row carries the rows since PLAN-RAILWAYSTATION item 9 (2026-11-28): the key left PENDING_MIRROR_KEYS
+        self.assertNotIn(RAILWAY, VD.PENDING_MIRROR_KEYS)
         self.assertNotIn(RAILWAY, VD.RELEASE_MAP_KEYS)
-        self.assertIsNone(registry()["RailwayStation"].get("ScoreMonitors"))
-        self.assertEqual(VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), None), [])
-        # the mirror is judged like any other map's once the rows exist: equal rows pass, a wrong count and a changed number are reported
-        self.assertEqual(VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), registry_rows), [])
+        registered = registry()["RailwayStation"]["ScoreMonitors"]
+        self.assertEqual(VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), registered), [])
+        self.assertEqual(registered, registry_rows)
+        # the mirror is judged like any other map's: a missing registry row, a wrong count and a changed number are reported
+        self.assertTrue(any("registry's ScoreMonitors" in e for e in VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), None)))
         changed = copy.deepcopy(registry_rows)
         changed[1]["arena_type"] = 2
         self.assertTrue(any("differs from the registry in arena_type" in e for e in VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), changed)))
         self.assertTrue(any("registry's ScoreMonitors" in e for e in VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), registry_rows[:14])))
-        with patch.object(VD, "PENDING_MIRROR_KEYS", ()):                                    # without the waiver a missing mirror is an error
-            self.assertTrue(any("registry's ScoreMonitors" in e for e in VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), None)))
+        with patch.object(VD, "PENDING_MIRROR_KEYS", (RAILWAY,)):                            # the scaffolding still works for the next map
+            self.assertEqual(VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), None), [])
+
+    def test_the_registry_carries_exactly_the_generated_csharp(self):
+        text = DESCRIPTOR.read_text(encoding="utf-8")                                       # text mode: CRLF reads as LF
+        self.assertIn(E.render_csharp(self.rows), text)
 
     def test_the_client_draws_a_face_on_all_fifteen(self):
         # ScoreMonitorLayout.FaceOf (ArenaMapPort.Client) knows 0, 1, 6 and 2 and gives every other word none

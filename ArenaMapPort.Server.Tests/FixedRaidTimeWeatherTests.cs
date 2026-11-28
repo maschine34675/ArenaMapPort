@@ -32,7 +32,8 @@ public class FixedRaidTimeWeatherTests
         // (docs/PLAN-ICEBERG.md, 2026-10-30): Arena's dusk sun, sky and fog sit in the excluded Scripts scene.
         // Autoservice too (user, 2026-11-08, "serverzeit ok"; PLAN-AUTOSERVICE item 8): the Sun sits in the excluded Scripts scene.
         // Yard too (user, 2026-11-20, "serverzeit ok"; PLAN-YARD item 10): in the released set since item 15, its descriptor row says server time.
-        var serverTimeMaps = new[] { ArenaMapRegistry.Bay5, ArenaMapRegistry.AirPit, ArenaMapRegistry.Bowl, ArenaMapRegistry.Iceberg, ArenaMapRegistry.AutoService, ArenaMapRegistry.Yard };
+        var serverTimeMaps = new[] { ArenaMapRegistry.Bay5, ArenaMapRegistry.AirPit, ArenaMapRegistry.Bowl, ArenaMapRegistry.Iceberg, ArenaMapRegistry.AutoService, ArenaMapRegistry.Yard,
+            ArenaMapRegistry.Prison, ArenaMapRegistry.RailwayStation };
         foreach (var map in ArenaMapRegistry.Catalog)
         {
             var name = map.Key["arena_".Length..] + ".json";

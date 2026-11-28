@@ -48,7 +48,7 @@ The decisions are the lead's defaults unless marked **(user)**; every default is
    descriptor literal `LevelBorderBoxes`). Railway Station: `keep_level_borders` true (140 cubes named `Cube`), no `LevelBorderBoxes`.
 10. **Gates.** Prison: `opened_barriers` = `start_gates` = `DOORS/SPAWN_GATE_DEF`, `DOORS/Tower_spawn_gate`; no held gate; Arena's open pose unchanged (south gate clearance 1.90 to 1.93 m over Arena's walkable surface (Phase B, 2026-11-28: was 1.96 m, which took the marker floor), walked on the host).
     Railway Station: `opened_barriers` = `start_gates` = the four `DOORS/Sliding_Doors (1..4)` unit paths; no held gate.
-11. **Bake inputs (start values, checked on the real bake).** Prison `bake_bounds` x -75..45, y -4..16, z -113..10 (the main scene reaches x -2614..606, z -770..2453, so bounds are mandatory);
+11. **Bake inputs (start values, checked on the real bake).** Prison `bake_bounds` x -75..45, y -4..16 (Phase B part 2, 2026-11-28: decided y -3..12, see the Prison record), z -113..10 (the main scene reaches x -2614..606, z -770..2453, so bounds are mandatory);
     Railway Station x -70..86, y -3..9, z -38..38; layers 9/11/13/18/29/30; no `navmesh_bake_exclusions` at the start.
 12. **Capture points** are shipped as the tool extracts them (Prison's centroid lies inside a building, Railway Station's hangs between floors: leftover data), recorded for ArenaMode, never fixed by hand.
 13. **Ambient start mixes (computed, not heard):** Prison 3 dB / offset 0.1 / range 2; Railway Station 3 dB / offset 0.2 / range 2.5. The author's ear decides later, as on Block.
@@ -165,7 +165,7 @@ maps as if registered it reports **54 missing rows per map** (S4a section 0); it
 - Gate: `test_new_map_checklist.py` green for both maps, the full .NET suite and the full Python suite, each on the committed tree. The tree is then registered but unstaged (`validate_distribution.py` and
   `make_release_zips.py --plan` fail on the missing files by design); no deploy until S5.
 
-**S4. Build order and pre-flights.** Depends on: S3, P3, P5, P6, P16, R5, R14.
+**S4. Build order and pre-flights.** Depends on: S3, P3, P5, P6, P16, R5, R14. (Done on 2026-11-28 before S3, see "Serial by rule" below; records "Item 22".)
 1. Re-read the Unity `UpdateDate`; `python tools/validate/normal_texture_preflight.py work/extract/<package>` for BOTH packages first (`NORMAL_TEXTURE_PREFLIGHT_OK <n> textures`; Prison needs P3's reviewed row first,
    or the first attempt fails minutes in); the grass packs (`extract_grass.py pack --map prison|railwaystation`, then `verify`; no Unity); art, spectator-free and gate-sound extractors run one map after the other
    (shared outputs).
@@ -264,7 +264,7 @@ Report only: the two ids, the donor rows (then `DONOR_ROWS` replaces `PENDING_DO
   package; neither writer runs dotnet, Unity, a staging build or the deploy. Shared outputs (`work/extract/spectator-*` manifests, gate-sound clips, art) run one map after the other.
 - **Lead only, single-threaded:** S3 (one commit), every dotnet build or test, the full Python suite, every Unity build, every client Release build, `dist/`, the deploy and GPU-2 (check `uibridge_status` for
   the other session first). One gate run at a time (`dist/`, `obj/`, the 40-minute Python suite).
-- **Serial by rule:** S3 -> S4 (Prison U1, then Railway Station U1) -> S5 (pass 1, pass 2, backup) -> S6 -> host rounds one map at a time.
+- **Serial by rule:** S3 -> S4 (Prison U1, then Railway Station U1) -> S5 (pass 1, pass 2, backup) -> S6 -> host rounds one map at a time. (Lead, 2026-11-28: S4 ran BEFORE S3. The Unity build reads the package, `tools/maps/<stem>.json` and the door sidecar, no native flag and no release list, and `-FullMap` regenerates `base.json`; both builds were accepted the same evening, so the promotion starts from built meshes. The rest of the order stands.)
 - **Parallel again after S6:** per-map host analysis offline (spawn rows on the built mesh P24/R22, distant-shadow census P25/R24, overview generation S7) can run beside each other; only the host sessions
   and the Unity probe (if used) serialise.
 - **Last:** the author's pass (P28, R28), then S10 to S14 in order.

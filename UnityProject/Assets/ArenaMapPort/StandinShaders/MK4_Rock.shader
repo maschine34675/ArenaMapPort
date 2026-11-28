@@ -28,7 +28,6 @@ Shader "Hidden/ArenaMapPort/MK4/Rock"
         _MaskBumpInt ("_MaskBumpInt", Float) = 0
         _MaskColor ("_MaskColor", Color) = (1,1,1,1)
         _MaskPower ("_MaskPower", Float) = 0
-        _MaskPowerAO ("_MaskPowerAO", Float) = 0
         _MaskRGBA ("_MaskRGBA", 2D) = "white" {}
         _Maskscale ("_Maskscale", Float) = 0
         _Metallic ("_Metallic", Float) = 0

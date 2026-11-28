@@ -75,13 +75,13 @@ public sealed class DistantShadowCasterTests
         File.ReadAllText(FindUp(relative) ?? throw new FileNotFoundException(relative));
 
     [Fact]
-    public void OnlyEquatorIcebergAutoServiceAndYardEnrolProxies()
+    public void OnlyEquatorIcebergAutoServiceYardAndRailwayStationEnrolProxies()
     {
         foreach (var map in ArenaMapRegistry.Catalog)
         {
             if (map != ArenaMapRegistry.Equator) Assert.False(map.DistantShadowTwoSided);
             if (map == ArenaMapRegistry.Equator || map == ArenaMapRegistry.AutoService || map == ArenaMapRegistry.Iceberg
-                || map == ArenaMapRegistry.Yard) continue;
+                || map == ArenaMapRegistry.Yard || map == ArenaMapRegistry.RailwayStation) continue;
             Assert.Empty(map.DistantShadowCasterPaths);
         }
     }

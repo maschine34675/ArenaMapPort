@@ -219,7 +219,13 @@
         674.545
       ],
       "icon_x": 867,
-      "icon_y": 401
+      "icon_y": 401,
+      "display": {
+        "icon_x": 867,
+        "icon_y": 300,
+        "reason": "At the measured 867/401 the pin would fail two rules of the selection-map tests once the map is registered, by the fitted model of EFT's own region map (GPU-2 1920x1080, 0.79 px per IconX unit, 0.796 px per IconY unit, toggle ink with padding left 5, right 28, top 8, bottom 7): it lies 27 rows and 124 units from the released Chop Shop pin (743/428; the pin rule asks for rows at least 55 units apart or dots at least 360 units apart) and its ink is 4.5 px from the Chop Shop toggle's ink (the ink rule asks for 12 px); its toggle rectangle would overlap Chop Shop's by about 10 px and sit 0.6 px from INTERCHANGE's. 867/300 keeps the X and moves the dot 101 units (80 px) south: PREDICTED dot about (957, 560), toggle [947,543 W x 32] with W about 274 for 'ARENA: SKYBRIDGE' and about 356 for 'ARENA: RAILWAY STATION' (width fit 55 + 13.7 px per character, about 12 px uncertain), ink about 31 px below INTERCHANGE, 53 px below AIR PIT, 85 px below CHOP SHOP and 155 px below EQUATOR, rows 88 or more units from every released pin. Not host-measured: the toggle rectangles and the real label width come from a uibridge_snapshot of EFT's location screen with the map registered.",
+        "decision": "lead, 2026-11-28 (a default; the user has not looked at it and may move it, as with Chop Shop's and Block's markers): the Railway Station pin must not collide with Chop Shop's toggle; the pin keeps its true X and sits 101 units south of its true place. A host measurement of the real toggle follows."
+      }
     }
   ],
   "unmeasured_catalog_keys": {

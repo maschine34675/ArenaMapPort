@@ -121,7 +121,13 @@ public class MapDescriptorConsistencyTests
         // Yard (PLAN-YARD item 10, 2026-11-21; in the released set since item 15): the two gate units of its DOORS, the paths the rows of tools/maps/yard.doors.json name:
         // the north pocket's swing gate (two leaves) and the south pocket's rising gondola.
         Assert.Equal(new[] { "DOORS/Metal_gate_1", "DOORS/Construction_Cradle_02" }, ArenaMapRegistry.Yard.OpenedBarriers);
-        var walked = new[] { ArenaMapRegistry.Equator, ArenaMapRegistry.Bay5, ArenaMapRegistry.AirPit, ArenaMapRegistry.Bowl, ArenaMapRegistry.Iceberg, ArenaMapRegistry.AutoService, ArenaMapRegistry.Yard };
+        // Prison (release 1.0.0, PLAN-PRISON item 10, 2026-11-28; Catalog only until the promotion): the two gate units of its DOORS, the paths the rows of tools/maps/prison.doors.json
+        // name: the north pocket's portcullis and the south pocket's tower gate (PrisonMapTests pins the sidecar mirror).
+        Assert.Equal(new[] { "DOORS/SPAWN_GATE_DEF", "DOORS/Tower_spawn_gate" }, ArenaMapRegistry.Prison.OpenedBarriers);
+        // Railway Station (release 1.0.0, PLAN-RAILWAYSTATION item 9, 2026-11-28; Catalog only until the promotion): the four sliding gates of its DOORS, the unit paths the rows of
+        // tools/maps/railwaystation.doors.json name (two leaves each; RailwayStationMapTests pins the sidecar mirror).
+        Assert.Equal(new[] { "DOORS/Sliding_Doors (1)", "DOORS/Sliding_Doors (2)", "DOORS/Sliding_Doors (3)", "DOORS/Sliding_Doors (4)" }, ArenaMapRegistry.RailwayStation.OpenedBarriers);
+        var walked = new[] { ArenaMapRegistry.Equator, ArenaMapRegistry.Bay5, ArenaMapRegistry.AirPit, ArenaMapRegistry.Bowl, ArenaMapRegistry.Iceberg, ArenaMapRegistry.AutoService, ArenaMapRegistry.Yard, ArenaMapRegistry.Prison, ArenaMapRegistry.RailwayStation };
         foreach (var map in ArenaMapRegistry.Catalog)
         {
             Assert.NotNull(map.OpenedBarriers);
@@ -285,13 +291,37 @@ public class MapDescriptorConsistencyTests
             Assert.True(yard.BakeBounds[2 * axis] < yard.BakeBounds[2 * axis + 1]);
         Assert.DoesNotContain(yard.NavMeshBakeExclusions, p => yard.OpenedBarriers.Any(b => p == b || p.StartsWith(b + "/")));
 
-        foreach (var map in ArenaMapRegistry.Catalog.Where(m => !ReferenceEquals(m, airPit) && !ReferenceEquals(m, bowl) && !ReferenceEquals(m, iceberg) && !ReferenceEquals(m, autoService) && !ReferenceEquals(m, yard)))
+        // Prison (PLAN-PRISON item 10, 2026-11-28; Catalog only until the promotion): x and z are the plan's box, y -3..12 (the main floor spans -1.85..8.45, the sea plane lies at
+        // -3.5); Arena's mask 9/11/13/18/30 plus 29 for the 176 kept TeamFight cubes, no layer 0, no exclusion (PrisonMapTests and test_prison_bake_inputs pin the numbers).
+        var prison = ArenaMapRegistry.Prison;
+        Assert.Empty(prison.NavMeshBakeExclusions);
+        Assert.Equal(new[] { -75.0f, 45.0f, -3.0f, 12.0f, -113.0f, 10.0f }, prison.BakeBounds);
+        Assert.Equal(new[] { 9, 11, 13, 18, 29, 30 }, prison.NavMeshBakeLayers);
+        Assert.True(prison.KeepLevelBorders);
+        Assert.Equal(2, prison.OpenedBarriers.Length);
+        Assert.All(prison.OpenedBarriers, path => Assert.True(IsHierarchyPath(path), path));
+        for (var axis = 0; axis < 3; axis++)
+            Assert.True(prison.BakeBounds[2 * axis] < prison.BakeBounds[2 * axis + 1]);
+
+        // Railway Station (PLAN-RAILWAYSTATION item 9, 2026-11-28; Catalog only until the promotion): x and z enclose Arena's surface volume, y -3..9 (the highest standing point is 7.15);
+        // Arena's mask 9/11/13/18/30 plus 29 for the 140 kept TeamFight cubes, no layer 0, no exclusion (RailwayStationMapTests and test_railwaystation_bake_inputs pin the numbers).
+        var railway = ArenaMapRegistry.RailwayStation;
+        Assert.Empty(railway.NavMeshBakeExclusions);
+        Assert.Equal(new[] { -70.0f, 86.0f, -3.0f, 9.0f, -38.0f, 38.0f }, railway.BakeBounds);
+        Assert.Equal(new[] { 9, 11, 13, 18, 29, 30 }, railway.NavMeshBakeLayers);
+        Assert.True(railway.KeepLevelBorders);
+        Assert.Equal(4, railway.OpenedBarriers.Length);
+        Assert.All(railway.OpenedBarriers, path => Assert.True(IsHierarchyPath(path), path));
+        for (var axis = 0; axis < 3; axis++)
+            Assert.True(railway.BakeBounds[2 * axis] < railway.BakeBounds[2 * axis + 1]);
+
+        foreach (var map in ArenaMapRegistry.Catalog.Where(m => !ReferenceEquals(m, airPit) && !ReferenceEquals(m, bowl) && !ReferenceEquals(m, iceberg) && !ReferenceEquals(m, autoService) && !ReferenceEquals(m, yard) && !ReferenceEquals(m, prison) && !ReferenceEquals(m, railway)))
         {
             Assert.Empty(map.NavMeshBakeExclusions);
             Assert.Empty(map.BakeBounds);
             Assert.Empty(map.NavMeshBakeLayers);
         }
-        foreach (var map in new[] { airPit, bowl, iceberg, autoService, yard })
+        foreach (var map in new[] { airPit, bowl, iceberg, autoService, yard, prison, railway })
         {
             Assert.All(map.NavMeshBakeLayers, layer => Assert.InRange(layer, 0, 31));
             Assert.DoesNotContain(4, map.NavMeshBakeLayers); // Water is never collected
@@ -346,7 +376,7 @@ public class MapDescriptorConsistencyTests
             using var document = JsonDocument.Parse(File.ReadAllText(path!));
             bool sidecar = document.RootElement.TryGetProperty("keep_level_borders", out var keep) && keep.GetBoolean();
             Assert.Equal(sidecar, map.KeepLevelBorders);
-            Assert.Equal(map == ArenaMapRegistry.Bowl || map == ArenaMapRegistry.Iceberg || map == ArenaMapRegistry.AutoService || map == ArenaMapRegistry.Yard, map.KeepLevelBorders);
+            Assert.Equal(map == ArenaMapRegistry.Bowl || map == ArenaMapRegistry.Iceberg || map == ArenaMapRegistry.AutoService || map == ArenaMapRegistry.Yard || map == ArenaMapRegistry.Prison || map == ArenaMapRegistry.RailwayStation, map.KeepLevelBorders);
             if (map.KeepLevelBorders)
                 Assert.True(map.NavMeshBakeLayers.Length == 0 || map.NavMeshBakeLayers.Contains(29));
         }
@@ -389,12 +419,22 @@ public class MapDescriptorConsistencyTests
         Assert.Equal(yard.OpenedBarriers, yard.StartGates);
         Assert.Empty(yard.HeldGates);
         Assert.All(yard.OpenedBarriers, p => Assert.Equal(ArenaGateRole.Start, yard.GateRoleOf(p)));
+        // Prison (PLAN-PRISON item 10): the two gate units are start gates; nothing stays closed after the release.
+        var prison = ArenaMapRegistry.Prison;
+        Assert.Equal(prison.OpenedBarriers, prison.StartGates);
+        Assert.Empty(prison.HeldGates);
+        Assert.All(prison.OpenedBarriers, p => Assert.Equal(ArenaGateRole.Start, prison.GateRoleOf(p)));
+        // Railway Station (PLAN-RAILWAYSTATION item 9): the four sliding gates are start gates; nothing stays closed after the release.
+        var railway = ArenaMapRegistry.RailwayStation;
+        Assert.Equal(railway.OpenedBarriers, railway.StartGates);
+        Assert.Empty(railway.HeldGates);
+        Assert.All(railway.OpenedBarriers, p => Assert.Equal(ArenaGateRole.Start, railway.GateRoleOf(p)));
         foreach (var map in ArenaMapRegistry.Catalog)
         {
             Assert.All(map.StartGates, p => Assert.Contains(p, map.OpenedBarriers));
             Assert.All(map.HeldGates, p => Assert.Contains(p, map.OpenedBarriers));
             Assert.Empty(map.StartGates.Intersect(map.HeldGates));
-            if (ReferenceEquals(map, airPit) || ReferenceEquals(map, bowl) || ReferenceEquals(map, iceberg) || ReferenceEquals(map, autoService) || ReferenceEquals(map, yard)) continue;
+            if (ReferenceEquals(map, airPit) || ReferenceEquals(map, bowl) || ReferenceEquals(map, iceberg) || ReferenceEquals(map, autoService) || ReferenceEquals(map, yard) || ReferenceEquals(map, prison) || ReferenceEquals(map, railway)) continue;
             Assert.Empty(map.StartGates);
             Assert.Empty(map.HeldGates);
             Assert.All(map.OpenedBarriers, p => Assert.Equal(ArenaGateRole.Start, map.GateRoleOf(p)));

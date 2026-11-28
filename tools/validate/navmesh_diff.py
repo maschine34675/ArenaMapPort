@@ -108,6 +108,20 @@ ARENA_SOURCES = {
     # The mask excludes layer 29: the 118 border cubes are in the port bake only through navmesh_bake_layers.
     "yard": ArenaSource("arena_yard", "sharedassets281.assets", 2, AIRPIT_ARENA_LAYER_MASK,
                         320, "Arena_Yard_AI", "work/extract/yard-native-v2"),
+    # Prison (measured 2026-11-28, Arena 0.6.2.0.48473; docs/PLAN-PRISON.md item 10): the AI scene is level99 Arena_Prison_Ai and its NavMeshData is
+    # sharedassets99.assets path 2 (293,852 B), NavMeshSurface layers 9 / 11 / 13 / 18 / 30 (= AirPit's mask), a 144.0 x 122.0 x 129.9 m volume at
+    # (-8.32, 2.0, -61.75) (z -126.7..3.2: the north edge of Arena's mesh is the volume edge, short of the north pocket), placement = identity,
+    # agent radius 0.3 / height 1.7, 1,943 polygons, 46 of 81 tiles, 22 components. The mask excludes layer 29: the 176 border cubes of the
+    # TeamFight design scene are in the port bake only through navmesh_bake_layers.
+    "prison": ArenaSource("arena_prison", "sharedassets99.assets", 2, AIRPIT_ARENA_LAYER_MASK,
+                          99, "Arena_Prison_Ai", "work/extract/prison-native-v2"),
+    # Railway Station (measured 2026-11-28, Arena 0.6.2.0.48473; docs/PLAN-RAILWAYSTATION.md item 9): the AI scene is level154 Arena_Train_AI and its
+    # NavMeshData is sharedassets154.assets path 2 (126,608 B; here the assets index equals the scene index), NavMeshSurface layers 9 / 11 / 13 / 18 / 30
+    # (= AirPit's mask), a 173.5 x 74.7 x 125.8 m volume at (1.8, 12.0, 2.3), placement = identity, agent radius 0.3 / height 1.7, 950 polygons,
+    # 29 of 80 tiles, 2 components. The mask excludes layer 29: the 140 border cubes of the TeamFight scene are in the port bake only through
+    # navmesh_bake_layers.
+    "railwaystation": ArenaSource("arena_railwaystation", "sharedassets154.assets", 2, AIRPIT_ARENA_LAYER_MASK,
+                                  154, "Arena_Train_AI", "work/extract/railwaystation-native-v2"),
 }
 
 

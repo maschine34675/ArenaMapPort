@@ -764,6 +764,8 @@ def normal_texture_channel_errors(meta: dict, source, texture) -> list[str]:
     Already-packed R*A/G normals must retain alpha. Cloth's sRGB RGB-normal/mask
     exceptions also retain raw RGBA; their shader-specific vector decoder is not assumed.
     Fixed tolerances allow recompression: per-channel MAE <=3 and P99 error <=16 bytes.
+    The only uncompressed family is an RGB24 source built as RGBA32 (Prison's Cobblestone_corner_N);
+    its colour space is checked exactly like every other (an sRGB source must be built sRGB).
     """
     from PIL import ImageChops, ImageStat
 
@@ -771,7 +773,11 @@ def normal_texture_channel_errors(meta: dict, source, texture) -> list[str]:
     color_space = {"Linear": 0, "sRGB": 1}.get(meta.get("color_space"))
     if color_space is None or texture.m_ColorSpace != color_space:
         errors.append("built color space does not preserve source metadata")
-    compression = {"DXT5": 12, "DXT5Crunched": 12, "Format29": 12, "BC7": 25, "DXT1": 10}
+    # RGB24 -> RGBA32 (TextureFormat 4) is the one reviewed uncompressed family: Prison's
+    # Cobblestone_corner_N, NormalTextureImportPolicy's Plan("RgbNormal", "RGBA32", sRGB true). The policy
+    # refuses every other RGB24 normal at import, so a bundle can only carry one the policy admitted.
+    # RGBA32/ARGB32 are deliberately not source formats: nothing reviewed needs them.
+    compression = {"DXT5": 12, "DXT5Crunched": 12, "Format29": 12, "BC7": 25, "DXT1": 10, "RGB24": 4}
     expected_format = compression.get(meta.get("format_src"))
     if expected_format is None or texture.m_TextureFormat != expected_format:
         errors.append("built format does not preserve the declared source compression family")

@@ -162,6 +162,29 @@ LOADSCREENS = {
         {"asset_name": "Arena_MainMenu_Paralax_Block-3", "path_id": 330, "file": "sharedassets1.assets", "size": (2048, 1024)},
         {"asset_name": "Arena_MainMenu_Paralax_Block-4", "path_id": 1287, "file": "sharedassets1.assets", "size": (2048, 1024)},
     ],
+    # Prison (release 1.0.0, PLAN-PRISON item 11, 2026-11-28; Arena 0.6.2.0.48473 path ids, hints only): Arena's art calls the map "Fort"
+    # for the loading screen and "Prison" for the menu backgrounds. Entry 1 is AllScreens_Loadingscreen-Fort (1920x1080), entries 2-5 the
+    # four Arena_MainMenu_Paralax_Prison-1..4 backgrounds (2048x1024; the names are unique in sharedassets1.assets). The "_Fort_day_NY"
+    # loading screen (1085), the Prison-NY-1..4 set and the 1920x500 "Popup_background_Fort" strips stay out. Catalog-only until the 1.0.0
+    # promotion (validate_distribution.PENDING_ART_KEYS).
+    "arena_prison": [
+        {"asset_name": "AllScreens_Loadingscreen-Fort", "path_id": 471, "file": "resources.assets", "size": (1920, 1080)},
+        {"asset_name": "Arena_MainMenu_Paralax_Prison-1", "path_id": 1610, "file": "sharedassets1.assets", "size": (2048, 1024)},
+        {"asset_name": "Arena_MainMenu_Paralax_Prison-2", "path_id": 1429, "file": "sharedassets1.assets", "size": (2048, 1024)},
+        {"asset_name": "Arena_MainMenu_Paralax_Prison-3", "path_id": 577, "file": "sharedassets1.assets", "size": (2048, 1024)},
+        {"asset_name": "Arena_MainMenu_Paralax_Prison-4", "path_id": 1665, "file": "sharedassets1.assets", "size": (2048, 1024)},
+    ],
+    # Railway Station (release 1.0.0, PLAN-RAILWAYSTATION item 10, 2026-11-28; path ids are hints): Arena's art says "SkyBridge" for the
+    # loading screen and "Train" for the menu backgrounds. Entry 1 is AllScreens_Loadingscreen-SkyBridge (1920x1080, resources.assets),
+    # entries 2-5 the four Arena_MainMenu_Paralax_Train-1..4 backgrounds (2048x1024; stored RGB24 where the other maps' are DXT1, the JPEG
+    # path converts to RGB either way). The 1920x500 "Popup_background_skyBridge" strip stays out. Catalog-only like Prison's row.
+    "arena_railwaystation": [
+        {"asset_name": "AllScreens_Loadingscreen-SkyBridge", "path_id": 2500, "file": "resources.assets", "size": (1920, 1080)},
+        {"asset_name": "Arena_MainMenu_Paralax_Train-1", "path_id": 1573, "file": "sharedassets1.assets", "size": (2048, 1024)},
+        {"asset_name": "Arena_MainMenu_Paralax_Train-2", "path_id": 1499, "file": "sharedassets1.assets", "size": (2048, 1024)},
+        {"asset_name": "Arena_MainMenu_Paralax_Train-3", "path_id": 1731, "file": "sharedassets1.assets", "size": (2048, 1024)},
+        {"asset_name": "Arena_MainMenu_Paralax_Train-4", "path_id": 1312, "file": "sharedassets1.assets", "size": (2048, 1024)},
+    ],
 }
 
 
