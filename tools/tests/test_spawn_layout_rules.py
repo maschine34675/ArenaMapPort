@@ -1,4 +1,4 @@
-"""The spawn layout rules (R1 rows, R3 exits) of the seven registered maps, checked on real data with tools/validate/spawn_coverage.py --check.
+"""The spawn layout rules (R1 rows, R3 exits) of the nine registered maps, checked on real data with tools/validate/spawn_coverage.py --check.
 
 What it pins are RULES, not coordinates (a later host-driven nudge of an exit touches only the sidecar and the descriptor):
   R1  every Bot and Player row lies on the play component of the BUILT NavMesh; ids are unique; ArenaMode's pinned donor row of the map is
@@ -46,7 +46,8 @@ LAYOUTS = {
     "autoservice": ("autoservice", "autoservice-native-v2", "arena_autoservice-bot-lasthero-04", (), ()),
     # Yard (unpublished, no appended rows): the "first new" id is its first Bot row, so ALL 18 Bot rows must keep the clearance (the strict reading;
     # measured on the built mesh); its two south Player rows (1.29 and 1.32 m, Arena's own markers) need membership only, as everywhere.
-    # At publication, or when rows are appended, move the first-new id to the first appended row, as the released maps do.
+    # At publication, or when rows are appended, move the first-new id to the first appended row, as the released maps do. Prison and Railway Station
+    # (release 1.0.0) are in the same state: every Bot row is checked for the clearance.
     "yard": ("yard", "yard-native-v2", "arena_yard-bot-core-01", (), ()),
     "prison": ("prison", "prison-native-v2", "arena_prison-bot-core-01", (), ()),
     "railwaystation": ("railwaystation", "railwaystation-native-v2", "arena_railwaystation-bot-core-01", (), ()),
@@ -102,6 +103,16 @@ class SpawnLayoutRuleTests(unittest.TestCase):
     def test_yard(self):
         rep = self.check("yard")
         self.assertEqual(rep["rows_checked_for_clearance"], 18)
+        self.assertEqual(len(rep["exits"]), 2)
+
+    def test_prison(self):
+        # release 1.0.0 (umbrella S3): registered in the lock-step promotion, checked on the first built mesh (work/build/prison); no donor row yet, no appended rows,
+        # so every Bot row keeps the clearance like Yard's
+        rep = self.check("prison")
+        self.assertEqual(len(rep["exits"]), 2)
+
+    def test_railwaystation(self):
+        rep = self.check("railwaystation")
         self.assertEqual(len(rep["exits"]), 2)
 
     def test_the_table_names_every_registered_map(self):

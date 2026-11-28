@@ -1,11 +1,11 @@
 """Prison's shader, lighting-default and light decisions (release 1.0.0 Phase B, PLAN-PRISON item 13, 2026-11-28; record docs/progress/prison-release.md).
 
-Prison (Arena's Arena_Prison, key arena_prison, player-facing "Fort") is Catalog-only until the lock-step promotion. This file pins what item 13 decided offline,
+Prison (Arena's Arena_Prison, key arena_prison, player-facing "Fort") was Catalog-only until the lock-step promotion of release 1.0.0 (umbrella S3, 2026-11-28). This file pins what item 13 decided offline,
 in four groups, each skipped when its input is absent (override the work folder with ARENAMAPPORT_WORK_DIR, the EFT data with ARENAMAPPORT_EFT_DATA, the Arena data
 with ARENAMAPPORT_ARENA_DATA):
 
   * source pins (repository only): Prison's rows of MapLightingDefaults and BloomTuning, that ShaderStandinPolicy has NO Prison case, that the sidecar carries
-    no emission cap, floor or fallback list, and that ArenaSpectators has no case for it other than the crowdless null (the case itself waits for the promotion);
+    no emission cap, floor or fallback list, and that ArenaSpectators has the crowdless null case for it (added with the promotion);
   * the package census (work/extract/prison-native-v2): the 27 shader names, the three names new to the accepted packages and where their renderers stand, the
     four names EFT's shader bundle lacks, the light census, the emissive census next to the released maps' maxima;
   * EFT's own data (read-only): the three new Hidden/ names are in EFT's global game manager assets AND its global shader bundle, the four others only in scene
@@ -118,10 +118,11 @@ class SourcePinTests(unittest.TestCase):
         self.assertNotIn("emission_floor", data)
         self.assertFalse(data.get("shader_fallback_names"))
 
-    def test_the_crowdless_case_is_null_or_not_yet_there(self):
+    def test_the_crowdless_case_is_an_explicit_null_since_the_promotion(self):
         body = re.search(r"static string DesignScene\(string key\)\s*\{(?P<body>.*?)\n        \}\n", self.spectators, re.S).group("body")
         case = re.search(r'case "arena_prison":\s*return (null|"[A-Za-z_0-9]+");', body)
-        self.assertTrue(case is None or case.group(1) == "null")      # test_crowdless_maps pins the partition: the case comes with CROWDLESS_MAP_KEYS at the promotion
+        self.assertIsNotNone(case)
+        self.assertEqual(case.group(1), "null")      # test_crowdless_maps pins the partition: the case came with CROWDLESS_MAP_KEYS at the promotion
 
 
 @unittest.skipUnless(HAVE_PACKAGE, "needs work/extract/prison-native-v2")

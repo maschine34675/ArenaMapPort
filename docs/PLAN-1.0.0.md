@@ -140,7 +140,7 @@ server folder exists and whose client files do not.
   of the files they touch; the lead runs dotnet and the full suites.
 - Sidecar and descriptor change in ONE commit (the bake reads the sidecar, the client the descriptor): P10 and R9.
 
-**S3. The lock-step promotion of both maps in ONE commit (the lead; decision 21).** Depends on: P1 to P17 and R1 to R15 (every pending seam empty for both maps).
+**S3. The lock-step promotion of both maps in ONE commit (the lead; decision 21).** Depends on: P1 to P17 and R1 to R15 (every pending seam empty for both maps). (promotion, 2026-11-28: edited and gated in the working tree, not yet committed; the sections "The lock-step promotion into ArenaMapRegistry.All (umbrella S3)" of both progress records list what changed; both maps are registered without bundles and without keys, dist holds 463 files and reads 475 after the first staging.)
 Registry order `All = ..., Yard, Prison, RailwayStation` equal to `RELEASE_MAP_KEYS` and the literal arrays of the tests (`released_specs()` derives key and stem from the property name: `RailwayStation` ->
 `arena_railwaystation`, `railwaystation`). The Yard promotion changed 95 files (62 tests); two maps are about the same list twice. The guide is `tools/tests/test_new_map_checklist.py`: run in memory against both
 maps as if registered it reports **54 missing rows per map** (S4a section 0); it does not see the tables of S4a 1.14, so the list below is the real one. Rows by group (details in S4a section 1):

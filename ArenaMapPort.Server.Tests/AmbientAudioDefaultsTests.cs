@@ -16,8 +16,8 @@ public class AmbientAudioDefaultsTests
     [InlineData("arena_iceberg", 3f, 0f, 2f)] // provisional (PLAN-ICEBERG item 12): NOT Bowl's offset .4 / range 3, which would lift the 20 lamp loops (0.25, 3 m) to about 0.75 and 9 m
     [InlineData("arena_autoservice", 3f, .2f, 3f)] // start value (PLAN-AUTOSERVICE item 4): Bowl's offset .4 would lift the nine 0.07 water_drops to about 0.50
     [InlineData("arena_yard", 5f, .1f, 3f)] // the author's values by ear (PLAN-YARD item 24, 2026-11-21); the start value was 3 / 0.1 / 2
-    [InlineData("arena_prison", 3f, .1f, 2f)] // start value computed from the authored volumes, not heard (release 1.0.0 Phase A; staged, Catalog-only until the promotion)
-    [InlineData("arena_railwaystation", 3f, .2f, 2.5f)] // start value computed from the authored volumes, not heard (release 1.0.0 Phase A; staged, Catalog-only until the promotion)
+    [InlineData("arena_prison", 3f, .1f, 2f)] // start value computed from the authored volumes, not heard (release 1.0.0 Phase A; in the table since the 1.0.0 promotion)
+    [InlineData("arena_railwaystation", 3f, .2f, 2.5f)] // start value computed from the authored volumes, not heard (release 1.0.0 Phase A; in the table since the 1.0.0 promotion)
     public void AcceptedMixIsTheDefault(string map, float gain, float offset, float range)
     {
         AmbientAudioDefaults.Values(map, out float defaultGain, out float defaultOffset, out float defaultRange);
@@ -134,7 +134,7 @@ public class AmbientAudioDefaultsTests
         Assert.Equal(.399061f, offset.Value);
     }
 
-    static readonly string[] AllMaps = { "arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard" };
+    static readonly string[] AllMaps = { "arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard", "arena_prison", "arena_railwaystation" };
 
     static (ConfigFile config, ConfigEntry<float> gain, ConfigEntry<float> offset, ConfigEntry<float> range, string section) Saved(string map, int revision, float g, float o, float r)
     {

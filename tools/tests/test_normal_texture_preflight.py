@@ -3,10 +3,10 @@
 Groups:
   * synthetic packages in a temp directory (always run when pwsh exists): the verdict comes from the production C# policy
     through the PowerShell bridge, so these tests also prove the bridge feeds Usage and Pixels the way the Unity driver does;
-  * the seven accepted packages (skipped when absent; override the work folder with ARENAMAPPORT_WORK_DIR): zero rejections
+  * the nine accepted packages (skipped when absent; override the work folder with ARENAMAPPORT_WORK_DIR): zero rejections
     and the plan counts that were measured on 2026-11-21 (a policy change that moves a plan moves a pin here on purpose);
   * the policy's own PowerShell regression (tools/tests/test_normal_texture_import.ps1), so it runs inside this suite.
-Real-data part: about 100 s on this VM for all seven packages (PNG decode dominates); nothing is cached.
+Real-data part: about 100 s on this VM for all nine packages (PNG decode dominates); nothing is cached.
 """
 import json
 import os

@@ -71,6 +71,7 @@ namespace ArenaMapPort.Client
         static ConfigEntry<bool> _bowlStandins;
         static ConfigEntry<bool> _autoServiceStandins;
         static ConfigEntry<bool> _yardStandins;
+        static ConfigEntry<bool> _railwayStationStandins;
         static ConfigEntry<FogSheetMode> _fogSheetMode;
         static ConfigEntry<float> _fogSheetOpacity;
 
@@ -92,11 +93,8 @@ namespace ArenaMapPort.Client
         internal static bool YardStandinsEnabled =>
             _yardStandins != null ? _yardStandins.Value : ShaderStandinPolicy.YardStandinsDefault;
 
-        // Railway Station (PLAN-RAILWAYSTATION item 12, 2026-11-28): Catalog-only until the lock-step promotion, so no config key is bound yet (a Bind would put
-        // "MaterialFixes/RailwayStationShaderStandins" into every user's developer archive although no raid of the map can run). Until then the switch is the
-        // policy default; the promotion adds the field, the Bind ("RailwayStationShaderStandins", ShaderStandinPolicy.RailwayStationStandinsDefault; the checklist test
-        // reads that exact key text) and passes this property as the seventh argument of FallbacksActive in ShaderRebind.
-        internal static bool RailwayStationStandinsEnabled => ShaderStandinPolicy.RailwayStationStandinsDefault;
+        internal static bool RailwayStationStandinsEnabled =>
+            _railwayStationStandins != null ? _railwayStationStandins.Value : ShaderStandinPolicy.RailwayStationStandinsDefault;
 
         internal static FogSheetMode FogMode =>
             _fogSheetMode != null ? _fogSheetMode.Value : ShaderStandinPolicy.FogSheetModeDefault;
@@ -135,6 +133,12 @@ namespace ArenaMapPort.Client
                 "cloth and the SpeedTree leaves: a two-sided cutout, the trunks: Diffuse, Baked: p0/Reflective/Bumped Specular SMap; " +
                 "inferred, not verified against Arena's look); false = leave them on the magenta stand-in. The map bundle keeps rebound " +
                 "materials cached: restart EFT after switching this back to false.");
+            _railwayStationStandins = settings.Bind("MaterialFixes", "RailwayStationShaderStandins", ShaderStandinPolicy.RailwayStationStandinsDefault,
+                "Railway Station only (arena_railwaystation). Three of its Arena shaders are not in SPT's global shader bundle: the cloth shaders " +
+                "(Cloth/ClothShader 156 renderers, Cloth/ClothShader_backface 25) and p0/Reflective/Bumped Specular SMap Baked (3 renderers, background buildings). " +
+                "true = substitute SPT shaders where EFT's own copy is not loaded (cloth: p0/Cutout/Bumped Diffuse, the backface cloth: a two-sided cutout, " +
+                "Baked: p0/Reflective/Bumped Specular SMap; inferred, not verified against Arena's look); false = leave them on the magenta stand-in. " +
+                "The map bundle keeps rebound materials cached: restart EFT after switching this back to false.");
             _fogSheetMode = settings.Bind("MaterialFixes", "AirPitFogSheets", ShaderStandinPolicy.FogSheetModeDefault,
                 "AirPit only. StandIn = fog-sheet quads use the substitute shader (needs AirPitShaderStandins = true, " +
                 "otherwise they stay magenta). Hidden = their renderers are disabled at raid start, whatever " +

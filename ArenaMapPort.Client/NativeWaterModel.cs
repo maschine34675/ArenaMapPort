@@ -45,7 +45,7 @@ namespace ArenaMapPort.Client
         /// <summary>
         /// One row per map with <see cref="ArenaMapDescriptor.HasNativeWater"/>; NativeWaterTests pins that both sets are equal. Bay5's key and text are
         /// the ones of 2026-09-28 (a saved value keeps applying, a changed key would silently re-seed the default), so they never change; Iceberg's
-        /// own key joined on 2026-10-31. Both default to true and are live: off restores the placeholder renderer.
+        /// own key joined on 2026-10-31, Prison's (the same key name) with release 1.0.0 umbrella S3 on 2026-11-28. All default to true and are live: off restores the placeholder renderer.
         /// </summary>
         internal static readonly MapSwitch[] Switches =
         {
@@ -54,6 +54,9 @@ namespace ArenaMapPort.Client
                 "Responds to world lighting at day and night. Live toggle; off restores the old placeholder."),
             new MapSwitch(ArenaMapRegistry.Iceberg.Key, "NativeSeaWater",
                 "Use the original sea waves, foam and depth settings with EFT's native water renderer on the sea below the canyon (Sea/Plane). " +
+                "Responds to world lighting at day and night. Live toggle; off restores the old placeholder."),
+            new MapSwitch(ArenaMapRegistry.Prison.Key, "NativeSeaWater",
+                "Use the original sea waves, foam and depth settings with EFT's native water renderer on the sea around the fort (Prison's Sea/Plane). " +
                 "Responds to world lighting at day and night. Live toggle; off restores the old placeholder."),
         };
 

@@ -141,7 +141,7 @@ public sealed class YardAmbientAudioTests
         Assert.True(AmbientAudioProfiles.TryGet(Key, out var found));
         Assert.Same(found, AmbientAudioProfiles.Get(Key));
         Assert.Contains(AmbientAudioProfiles.All, p => p.MapKey == Key);
-        Assert.Equal(AmbientAudioProfiles.All[^1], AmbientAudioProfiles.Get(Key));          // the last row, after Autoservice's
+        Assert.Equal(AmbientAudioProfiles.All[^3], AmbientAudioProfiles.Get(Key));          // after Autoservice's; Prison's and Railway Station's rows follow it since release 1.0.0
         Assert.DoesNotContain(AmbientAudioProfiles.Staged, p => p.MapKey == Key);
         Assert.Contains(ArenaMapPort.Shared.ArenaMapRegistry.All, m => m.Key == Key);
         Assert.Contains(ArenaMapPort.Shared.ArenaMapRegistry.Catalog, m => m.Key == Key);

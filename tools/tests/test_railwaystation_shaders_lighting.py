@@ -1,7 +1,7 @@
 """Railway Station's shader, lighting-default and light decisions (release 1.0.0 Phase B, PLAN-RAILWAYSTATION item 12, 2026-11-28; record
 docs/progress/railwaystation-release.md).
 
-Railway Station (Arena's Arena_Train family, key arena_railwaystation, player-facing "Skybridge") is Catalog-only until the lock-step promotion. This file pins what
+Railway Station (Arena's Arena_Train family, key arena_railwaystation, player-facing "Skybridge") was Catalog-only until the lock-step promotion of release 1.0.0 (umbrella S3, 2026-11-28). This file pins what
 item 12 decided offline, in four groups, each skipped when its input is absent (override the work folder with ARENAMAPPORT_WORK_DIR, the Arena data with
 ARENAMAPPORT_ARENA_DATA):
 
@@ -102,18 +102,20 @@ class SourcePinTests(unittest.TestCase):
         # the glass queue rule is still AirPit-only: decision 17 waits for the first host look (hand-off lists the one-line extension)
         self.assertIn("if (!IsAirPit(mapKey)) return recordedQueue", method_body(self.policy, r"internal static int EffectiveRenderQueue\("))
 
-    def test_the_switch_is_an_unbound_property_until_the_promotion_or_bound_with_its_default(self):
+    def test_the_switch_is_bound_with_its_default_and_passed_as_the_seventh_argument_since_the_promotion(self):
+        # release 1.0.0 promotion (umbrella S3, 2026-11-28): the developer key MaterialFixes/RailwayStationShaderStandins is bound (not public) and ShaderRebind
+        # hands the property to FallbacksActive as its seventh argument; before the promotion the property returned the default unbound
         self.assertIn("RailwayStationStandinsEnabled", self.standins)
-        bound = re.search(r'settings\.Bind\(\s*"MaterialFixes",\s*"RailwayStationShaderStandins",\s*ShaderStandinPolicy\.RailwayStationStandinsDefault', self.standins)
-        if bound is None:                   # Catalog-only: no key may reach a user's developer archive yet
-            self.assertNotIn("RailwayStationShaderStandins", self.standins)
-            self.assertIn("RailwayStationStandinsEnabled => ShaderStandinPolicy.RailwayStationStandinsDefault;", self.standins)
-        else:
-            self.assertIn("_railwayStationStandins != null ? _railwayStationStandins.Value : ShaderStandinPolicy.RailwayStationStandinsDefault", self.standins)
+        self.assertRegex(self.standins, r'settings\.Bind\(\s*"MaterialFixes",\s*"RailwayStationShaderStandins",\s*ShaderStandinPolicy\.RailwayStationStandinsDefault')
+        self.assertIn("_railwayStationStandins != null ? _railwayStationStandins.Value : ShaderStandinPolicy.RailwayStationStandinsDefault", self.standins)
+        self.assertNotIn("RailwayStationStandinsEnabled => ShaderStandinPolicy.RailwayStationStandinsDefault;", self.standins)
+        rebind = strip_comments(read(CLIENT / "ShaderRebind.cs"))
+        self.assertIn("ShaderStandins.YardStandinsEnabled, ShaderStandins.RailwayStationStandinsEnabled)", rebind)
+        self.assertNotIn("RailwayStationShaderStandins", strip_comments(read(CLIENT / "CompactConfiguration.cs")))   # a developer key, never public
 
-    def test_the_descriptor_list_is_empty_until_part_two_or_exactly_the_decided_three(self):
-        names = sidecar().get("shader_fallback_names")
-        self.assertTrue(names is None or names == [CLOTH, BACKFACE, BAKED], names)
+
+    def test_the_descriptor_list_is_exactly_the_decided_three(self):
+        self.assertEqual(sidecar().get("shader_fallback_names"), [CLOTH, BACKFACE, BAKED])
 
     def test_railway_stations_lighting_row_is_a_reserve_rig_with_the_derived_zero_level(self):
         rig = self.lighting[self.lighting.index("internal static RigValues Rig(string mapKey)"):self.lighting.index("internal static bool BindsAuthoredSunKeys")]
@@ -158,10 +160,11 @@ class SourcePinTests(unittest.TestCase):
                     offenders.append(str(path.relative_to(REPO)))
         self.assertEqual(offenders, [])
 
-    def test_the_crowdless_case_is_null_or_not_yet_there(self):
+    def test_the_crowdless_case_is_an_explicit_null_since_the_promotion(self):
         body = re.search(r"static string DesignScene\(string key\)\s*\{(?P<body>.*?)\n        \}\n", self.spectators, re.S).group("body")
         case = re.search(r'case "arena_railwaystation":\s*return (null|"[A-Za-z_0-9]+");', body)
-        self.assertTrue(case is None or case.group(1) == "null")      # test_crowdless_maps pins the partition: the case comes with CROWDLESS_MAP_KEYS at the promotion
+        self.assertIsNotNone(case)
+        self.assertEqual(case.group(1), "null")      # test_crowdless_maps pins the partition: the case came with CROWDLESS_MAP_KEYS at the promotion
 
 
 @unittest.skipUnless(HAVE_PACKAGE, "needs work/extract/railwaystation-native-v2")

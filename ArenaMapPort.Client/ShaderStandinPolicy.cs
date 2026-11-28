@@ -53,11 +53,10 @@ namespace ArenaMapPort.Client
     /// Amplify <c>Impostors/Examples/StandardCrossfade</c> trunk shader (2 renderers, plain <c>Diffuse</c>: no cutoff, no keyword, no alpha to misread).
     /// Both substitutes are inferred, not Arena's look; the switch <c>YardShaderStandins</c> (MaterialFixes, developer key) turns them off. The octahedron impostor shader
     /// (<c>sharedassets5</c>, loaded in process like the cloth) and <c>Custom/WireNetting</c> (EFT's shader bundle) need no row.</item>
-    /// <item>Railway Station (release 1.0.0 PLAN-RAILWAYSTATION item 12, 2026-11-28; Catalog-only until the lock-step promotion, so nothing here is reached by a raid
-    /// before it): three names, AutoService's list without the fog sheet (the station has none): <c>Cloth/ClothShader</c> (156 renderers, 150 of them inside the play box),
+    /// <item>Railway Station (release 1.0.0 PLAN-RAILWAYSTATION item 12, 2026-11-28; registered by the lock-step promotion, umbrella S3): three names, AutoService's list without the fog sheet (the station has none): <c>Cloth/ClothShader</c> (156 renderers, 150 of them inside the play box),
     /// <c>Cloth/ClothShader_backface</c> (25, all inside) and <c>p0/Reflective/Bumped Specular SMap Baked</c> (3 renderers, all outside the play box: background buildings).
     /// The same rows as AutoService (the cloth with the extended handling, the backface cloth two-sided, Baked to the plain SMap row), its own switch
-    /// <c>RailwayStationShaderStandins</c> (bound by the promotion, the seventh parameter of <see cref="FallbacksActive"/>). The 260 ANGRYMESH rocks inside the play box and
+    /// <c>RailwayStationShaderStandins</c> (a MaterialFixes developer key bound by the promotion, the seventh parameter of <see cref="FallbacksActive"/>). The 260 ANGRYMESH rocks inside the play box and
     /// the olive trees (<c>Nature/SpeedTree8</c>) have no row, as on Iceberg: EFT carries those shaders in scene shared assets that the raid loads in process, and
     /// <c>[RebindShaders]</c> on the first host raid decides. Prison needs no case: its three <c>Hidden/</c> names are in EFT's global shader bundle and its
     /// global game manager assets, and its four other not-in-bundle names are the set Iceberg resolves in process with no row.</item>
@@ -103,7 +102,7 @@ namespace ArenaMapPort.Client
         internal const bool BowlStandinsDefault = true;   // first-run default of BowlShaderStandins (new key, no migration)
         internal const bool AutoServiceStandinsDefault = true;   // first-run default of AutoServiceShaderStandins (new key, no migration)
         internal const bool YardStandinsDefault = true;          // first-run default of YardShaderStandins (new key bound by item 15, no migration)
-        internal const bool RailwayStationStandinsDefault = true;   // first-run default of RailwayStationShaderStandins (the key is bound by the promotion; no saved key can exist before)
+        internal const bool RailwayStationStandinsDefault = true;   // first-run default of RailwayStationShaderStandins (new key bound by the promotion, no migration)
         internal const FogSheetMode FogSheetModeDefault = FogSheetMode.StandIn;
         internal const float FogSheetOpacityDefault = 1f;
         internal const float FogSheetOpacityMin = 0f;

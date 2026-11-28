@@ -1016,9 +1016,8 @@ class KeySourcesTests(unittest.TestCase):
     # maps with a row but not yet in the released set (their package or their promotion is pending); a map leaves this set when it joins RELEASE_MAP_KEYS
     # (Autoservice left it at its promotion, PLAN-AUTOSERVICE item 12, 2026-11-11; the set is empty and stays as the place for the next map's row)
     # Yard (PLAN-YARD item 7) left it at its promotion (item 15, 2026-11-21): the key-source row stays, no content key exists until item 17
-    # Railway Station (release 1.0.0 Phase A) is pending until its lock-step promotion: the row exists, the map is Catalog-only; it leaves this tuple then
-    # Prison (release 1.0.0 Phase A) is pending until the same lock-step promotion
-    PENDING_MAPS: tuple = ("arena_prison", "arena_railwaystation")
+    # Prison and Railway Station (release 1.0.0 Phase A) left it at their lock-step promotion (umbrella S3, 2026-11-28): the key-source rows stay, no content key exists until the first staging
+    PENDING_MAPS: tuple = ()
     # maps whose accepted package carries more scenes than the key lists (the script, sound, ai and culling roles of the plan): the key scenes must be in it
     ROLE_SCENE_MAPS = ("arena_autoservice", "arena_yard", "arena_prison", "arena_railwaystation")
 

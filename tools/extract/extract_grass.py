@@ -1,11 +1,11 @@
 """Builds the per-map grass packs (plaintext of the staged <map_key>_grass.bundle) from the player's own Arena installation.
 
-python tools/extract/extract_grass.py pack   --map bowl|iceberg|yard|all [--out-dir DIR]
-python tools/extract/extract_grass.py verify --map bowl|iceberg|yard|all [--pack-dir DIR]
+python tools/extract/extract_grass.py pack   --map bowl|iceberg|yard|prison|railwaystation|all [--out-dir DIR]
+python tools/extract/extract_grass.py verify --map bowl|iceberg|yard|prison|railwaystation|all [--pack-dir DIR]
 
-Arena (Bowl, Iceberg and Yard) grows its grass from three things: a placement file (StreamingAssets/Grass/ArenaGrassPrefabs_<Map>.pcl, 68-byte records), three textures of
+Arena (Bowl, Iceberg, Yard, Prison and Railway Station) grows its grass from three things: a placement file (StreamingAssets/Grass/ArenaGrassPrefabs_<Map>.pcl, 68-byte records), three textures of
 sharedassets95.assets (the albedo array GrassTexArray, the normal array GrassNormalArray and the normal texture Grass_new_1_N, their texels in sharedassets95.assets.resS) and the colour
-lists of the scene's GrassInitialization. The three maps use the SAME prefab, prototype and art set; only the placement file differs. A pack (tools/extract/grass_pack.py, format "AMGP"
+lists of the scene's GrassInitialization. The five maps use the SAME prefab, prototype and art set; only the placement file differs. A pack (tools/extract/grass_pack.py, format "AMGP"
 version 1) carries one map's placement file byte for byte and its own copy of the three art ranges byte for byte, so the client needs no Arena file at raid time.
 
 What the tool does, in order, and what stops it (every stop names the cause):
@@ -532,7 +532,7 @@ def resolve_maps(arg: str) -> list:
     if arg == "all":
         return list(MAPS)
     if arg not in MAPS:
-        raise ExtractError("unknown map '%s' (bowl, iceberg, yard or all)" % arg)
+        raise ExtractError("unknown map '%s' (bowl, iceberg, yard, prison, railwaystation or all)" % arg)
     return [arg]
 
 
@@ -616,7 +616,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Build or verify the per-map grass packs (read-only on Arena, writes only under work/).")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("pack", help="write work/build/grass/<map_key>_grass.bundle")
-    p.add_argument("--map", required=True, help="bowl, iceberg, yard or all")
+    p.add_argument("--map", required=True, help="bowl, iceberg, yard, prison, railwaystation or all")
     p.add_argument("--out-dir", default=None, help="output folder, under work/ only (default work/build/grass)")
     v = sub.add_parser("verify", help="re-read written packs and compare them with the installation")
     v.add_argument("--map", required=True)

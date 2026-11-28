@@ -1,4 +1,4 @@
-"""Export a ported map's authored sea water settings and native texture mip chains (Bay5's harbor, Iceberg's sea).
+"""Export a ported map's authored sea water settings and native texture mip chains (Bay5's harbor, Iceberg's and Prison's sea).
 
 Arena's EFT.Water.WaterContainer is newer than SPT's runtime type. Its settings
 payload is nevertheless byte-compatible with SPT's WaterSettings (344 bytes in
@@ -91,10 +91,10 @@ MAPS = {wm.map_key: wm for wm in (
 )}
 
 
-# Rows of maps that are not released yet (Catalog-only until the lock-step promotion of 1.0.0): the extractor knows them and can write their
-# package, but no release list, no staging row of the client build and no sidecar flag names them. The promotion empties this tuple
-# (tools/tests/test_native_water.py compares MAPS minus this tuple with the release list).
-PENDING_MAP_KEYS = ("arena_prison",)
+# Rows of maps that are not released yet (Catalog-only): the extractor knows them and can write their package, but no release list, no staging
+# row of the client build and no sidecar flag names them. Empty since the lock-step promotion of release 1.0.0 (umbrella S3, 2026-11-28: Prison's
+# sea joined NATIVE_WATER_MAP_KEYS); the seam stays for the next map (tools/tests/test_native_water.py compares MAPS minus this tuple with the release list).
+PENDING_MAP_KEYS: tuple[str, ...] = ()
 
 
 def resolve_map(name: str) -> WaterMap:

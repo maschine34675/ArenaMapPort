@@ -155,6 +155,18 @@ public sealed class SpectatorCrowdBedSourcePinTests
     }
 
     [Fact]
+    public void TheThreeCrowdlessMapsReturnNoDesignSceneAndTheCrowdMapsAreTheOtherSix()
+    {
+        // Iceberg, Prison and Railway Station have no spectator crowd (release 1.0.0 added the last two): no design scene, so no package is prepared, no crowd and no murmur bed.
+        // The stand tests (DistCrowd.Maps) name the six crowd maps; together with the three crowdless keys they are the nine maps that ship.
+        string switchCode = Between(Code("ArenaMapPort.Client/ArenaSpectators.cs"), "static string DesignScene(string key)", "static void PrepareInBackground");
+        foreach (string key in new[] { "arena_iceberg", "arena_prison", "arena_railwaystation" })
+            Assert.Contains("case \"" + key + "\": return null;", switchCode);
+        Assert.Equal(new[] { "arena_iceberg", "arena_prison", "arena_railwaystation" },
+            ArenaMapPort.Shared.ArenaMapRegistry.All.Select(m => m.Key).Except(DistCrowd.Maps).Order().ToArray());
+    }
+
+    [Fact]
     public void TheCrowdsRemovalResetsTheContractStateEvenWithoutABed()
     {
         // SpectatorCrowd.cs promises that the excitement is reset when the raid's crowd is removed; a package without a bed (or a bed that failed) has no bed component to do it.

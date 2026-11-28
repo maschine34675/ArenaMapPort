@@ -36,7 +36,8 @@ namespace ArenaMapPort.Client
             // active of 28 source lights, all far outside the play space: see docs/progress/native-multiflare.md.
             // AutoService (PLAN-AUTOSERVICE item 11/12) has 8 active gas-lamp flares inside the play space (package work/extract/multiflare/arena_autoservice).
             // Yard (PLAN-YARD item 13/15) has 0 of 14 flare lights active: no package, so it stays out of this list (and out of the csproj flare block).
-            foreach (var map in new[] { ArenaMapRegistry.Equator, ArenaMapRegistry.Bay5, ArenaMapRegistry.Bowl, ArenaMapRegistry.AutoService })
+            // Prison and Railway Station (release 1.0.0 umbrella S3, 2026-11-28) have flare packages (work/extract/multiflare/arena_prison, arena_railwaystation) and join this list and the csproj flare block.
+            foreach (var map in new[] { ArenaMapRegistry.Equator, ArenaMapRegistry.Bay5, ArenaMapRegistry.Bowl, ArenaMapRegistry.AutoService, ArenaMapRegistry.Prison, ArenaMapRegistry.RailwayStation })
             {
                 Enabled[map.Key] = Plugin.Instance.Settings.Bind("Lighting (" + map.Key + ")", "NativeMultiFlare", true,
                     "Restore original per-lamp flare sprites and lens effects with native depth occlusion. " +

@@ -165,8 +165,8 @@ LOADSCREENS = {
     # Prison (release 1.0.0, PLAN-PRISON item 11, 2026-11-28; Arena 0.6.2.0.48473 path ids, hints only): Arena's art calls the map "Fort"
     # for the loading screen and "Prison" for the menu backgrounds. Entry 1 is AllScreens_Loadingscreen-Fort (1920x1080), entries 2-5 the
     # four Arena_MainMenu_Paralax_Prison-1..4 backgrounds (2048x1024; the names are unique in sharedassets1.assets). The "_Fort_day_NY"
-    # loading screen (1085), the Prison-NY-1..4 set and the 1920x500 "Popup_background_Fort" strips stay out. Catalog-only until the 1.0.0
-    # promotion (validate_distribution.PENDING_ART_KEYS).
+    # loading screen (1085), the Prison-NY-1..4 set and the 1920x500 "Popup_background_Fort" strips stay out. Promoted with 1.0.0 (umbrella S3,
+    # 2026-11-28; validate_distribution.PENDING_ART_KEYS is empty since).
     "arena_prison": [
         {"asset_name": "AllScreens_Loadingscreen-Fort", "path_id": 471, "file": "resources.assets", "size": (1920, 1080)},
         {"asset_name": "Arena_MainMenu_Paralax_Prison-1", "path_id": 1610, "file": "sharedassets1.assets", "size": (2048, 1024)},
@@ -177,7 +177,7 @@ LOADSCREENS = {
     # Railway Station (release 1.0.0, PLAN-RAILWAYSTATION item 10, 2026-11-28; path ids are hints): Arena's art says "SkyBridge" for the
     # loading screen and "Train" for the menu backgrounds. Entry 1 is AllScreens_Loadingscreen-SkyBridge (1920x1080, resources.assets),
     # entries 2-5 the four Arena_MainMenu_Paralax_Train-1..4 backgrounds (2048x1024; stored RGB24 where the other maps' are DXT1, the JPEG
-    # path converts to RGB either way). The 1920x500 "Popup_background_skyBridge" strip stays out. Catalog-only like Prison's row.
+    # path converts to RGB either way). The 1920x500 "Popup_background_skyBridge" strip stays out. Promoted with Prison's row (1.0.0).
     "arena_railwaystation": [
         {"asset_name": "AllScreens_Loadingscreen-SkyBridge", "path_id": 2500, "file": "resources.assets", "size": (1920, 1080)},
         {"asset_name": "Arena_MainMenu_Paralax_Train-1", "path_id": 1573, "file": "sharedassets1.assets", "size": (2048, 1024)},

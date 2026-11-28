@@ -44,7 +44,7 @@ namespace ArenaMapPort.Client
             // The score monitors (docs/progress/score-monitors.md): one flag read per frame while nothing is claimed and no owned raid is loaded. Placed before the
             // gate poll and the notices on purpose: MapNoticeWiringTests pins the notices' tick as the last statement of this method.
             ScoreMonitorView.Tick();
-            // Native grass (docs/progress/native-grass.md; Map (<key>)/Grass, default on, Bowl, Iceberg and Yard): one static read per frame while nothing is wanted or built. Before the notices' tick, which stays last.
+            // Native grass (docs/progress/native-grass.md; Map (<key>)/Grass, default on, the five grass maps): one static read per frame while nothing is wanted or built. Before the notices' tick, which stays last.
             NativeGrassRepairs.Tick();
             // One flag read per frame; armed only while the Arena check outlives startup, disarmed after its one log line.
             ArenaInstallationGate.PollOutcome();
@@ -210,7 +210,7 @@ namespace ArenaMapPort.Client
             SeaPlaceholderRepairs.Install();
             NativeWaterRepairs.Install();
             NativeGrassWind.Install(); // Map (<key>)/GrassWind, default ON, none public; armed and released by NativeGrassRepairs
-            NativeGrassRepairs.Install(); // native grass of Bowl, Iceberg and Yard (Map (<key>)/Grass, default ON, none public) and its scene events; the build runs from Plugin.LateUpdate
+            NativeGrassRepairs.Install(); // native grass of the five grass maps (Map (<key>)/Grass, default ON, none public) and its scene events; the build runs from Plugin.LateUpdate
             NativeSpatialAudio.Install(_harmony);
             PrecipitationAudio.Install(); // missing native rain beds, owned independently of local scenery ambience
             RoomReverb.Install();

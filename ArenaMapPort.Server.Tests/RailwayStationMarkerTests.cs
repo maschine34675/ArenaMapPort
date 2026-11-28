@@ -106,7 +106,7 @@ public sealed class RailwayStationMarkerTests
         // The displayed anchor passes the pin rule against every released Arena pin, Chop Shop included.
         var display = marker.GetProperty("display");
         int x = display.GetProperty("icon_x").GetInt32(), y = display.GetProperty("icon_y").GetInt32();
-        foreach (var released in ArenaMapRegistry.All)
+        foreach (var released in ArenaMapRegistry.All.Where(m => m.Key != "arena_railwaystation"))     // Railway Station is in the released set itself since the promotion
             Assert.True(Math.Abs(y - released.IconY) >= 55 || Math.Abs(x - released.IconX) >= 360,
                 $"{released.Key}: rows {Math.Abs(y - released.IconY)}, dots {Math.Abs(x - released.IconX)} units apart");
     }
@@ -141,7 +141,7 @@ public sealed class RailwayStationMarkerTests
         }
 
         // The pin rule against every released Arena pin (Bowl is 52 rows away but 685 units east).
-        foreach (var released in ArenaMapRegistry.All)
+        foreach (var released in ArenaMapRegistry.All.Where(m => m.Key != "arena_prison"))     // Prison is in the released set itself since the promotion
             Assert.True(Math.Abs(731 - released.IconY) >= 55 || Math.Abs(234 - released.IconX) >= 360,
                 $"{released.Key}: rows {Math.Abs(731 - released.IconY)}, dots {Math.Abs(234 - released.IconX)} units apart");
     }
@@ -149,8 +149,7 @@ public sealed class RailwayStationMarkerTests
     [Fact]
     public void the_descriptor_and_the_sidecar_carry_the_displayed_anchor()
     {
-        // Red until the descriptor row has IconY 300 and tools/maps/railwaystation.json has icon_y 300 (other agents' files). The db/<key>/base.json
-        // check of SelectionMapPositionTests.ScreenshotPositionsMatchCatalogSidecarsAndDatabase stays red until the promotion regenerates base.json.
+        // The descriptor row has IconY 300 and tools/maps/railwaystation.json has icon_y 300; the db/<key>/base.json check is SelectionMapPositionTests.ScreenshotPositionsMatchCatalogSidecarsAndDatabase.
         using var document = JsonDocument.Parse(File.ReadAllText(RepoFile("tools", "maps", "selection", "markers.json")));
         var display = Marker(document, "arena_railwaystation").GetProperty("display");
         int x = display.GetProperty("icon_x").GetInt32(), y = display.GetProperty("icon_y").GetInt32();

@@ -267,7 +267,7 @@ public sealed class RailwayStationAcousticsTests
     {
         var staged = StagedFolder();
         var export = PackageFolder();
-        if (staged == null || export == null) return;   // not staged until the 1.0.0 promotion, or no extracted package on this machine
+        if (staged == null || export == null) return;   // no dist/ or no extracted package on this machine (validate_distribution.py checks the same on the lead's side)
         var names = Directory.GetFiles(staged).Select(Path.GetFileName).Order().ToArray();
         Assert.Equal(new[] { "sharedassets187.assets_4.wav", "source.audiobakedata", "spatial-audio.json" }, names);
         foreach (var name in names)
@@ -282,7 +282,7 @@ public sealed class RailwayStationAcousticsTests
     }
 
     [Fact]
-    public void TheClientCsprojStagesTheAcousticsLikeTheOtherMapsOnceThePromotionAddedTheRow()
+    public void TheClientCsprojStagesTheAcousticsLikeTheOtherMaps()
     {
         string csproj = null;
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null && csproj == null; dir = dir.Parent)
@@ -291,8 +291,8 @@ public sealed class RailwayStationAcousticsTests
             if (File.Exists(path)) csproj = File.ReadAllText(path);
         }
         Assert.NotNull(csproj);
-        // Catalog-only until the promotion: no row yet, and then the row must have exactly the shape of the other maps (and the Error guard must name the graph).
-        if (!csproj.Contains("arena_railwaystation\\**\\spatial-audio.json")) return;
+        // The row came with the 1.0.0 promotion and must have exactly the shape of the other maps (and the Error guard must name the graph).
+        Assert.Contains("arena_railwaystation\\**\\spatial-audio.json", csproj);
         Assert.Contains("$(ArenaMapPortAcousticsDir)\\arena_railwaystation\\**\\spatial-audio.json;$(ArenaMapPortAcousticsDir)\\arena_railwaystation\\**\\source.audiobakedata;$(ArenaMapPortAcousticsDir)\\arena_railwaystation\\**\\*.wav\"><MapKey>arena_railwaystation</MapKey>", csproj);
         Assert.Contains("$(ArenaMapPortAcousticsDir)\\arena_railwaystation\\spatial-audio.json", csproj);
     }

@@ -66,8 +66,8 @@ namespace ArenaMapPort.Client
             // PrecipitationAudio list the same maps: RoomReverb indexes its own Enabled table with this state's MapKey.
             // Bowl joined with PLAN-BOWL item 8/14 (2026-10-18); its package is extract_spatial_audio.py --map arena_bowl. Iceberg joined with
             // PLAN-ICEBERG item 11/12 (2026-10-30): --map arena_iceberg, whose bake carries the reviewed portal-ID repair (docs/progress/iceberg-release.md). AutoService joined with
-            // PLAN-AUTOSERVICE item 10/12 (2026-11-11): --map arena_autoservice, no repair rule (docs/progress/autoservice-release.md). Yard joined with PLAN-YARD item 15 (2026-11-21): --map arena_yard, 19 rooms and TWO room tones.
-            foreach (var map in new[] { ArenaMapRegistry.Equator, ArenaMapRegistry.Bay5, ArenaMapRegistry.AirPit, ArenaMapRegistry.Bowl, ArenaMapRegistry.Iceberg, ArenaMapRegistry.AutoService, ArenaMapRegistry.Yard })
+            // PLAN-AUTOSERVICE item 10/12 (2026-11-11): --map arena_autoservice, no repair rule (docs/progress/autoservice-release.md). Yard joined with PLAN-YARD item 15 (2026-11-21): --map arena_yard, 19 rooms and TWO room tones. Prison (two room tones) and Railway Station (one) joined with release 1.0.0 umbrella S3 (2026-11-28).
+            foreach (var map in new[] { ArenaMapRegistry.Equator, ArenaMapRegistry.Bay5, ArenaMapRegistry.AirPit, ArenaMapRegistry.Bowl, ArenaMapRegistry.Iceberg, ArenaMapRegistry.AutoService, ArenaMapRegistry.Yard, ArenaMapRegistry.Prison, ArenaMapRegistry.RailwayStation })
                 Enabled[map.Key] = Plugin.Instance.Settings.Bind("Audio (" + map.Key + ")", "NativeSpatialAudio", true,
                     "Use original rooms, openings and baked sound paths for native wall/room attenuation and room tones. " +
                     "Takes effect next raid. Missing or invalid data retains unoccluded playback.");

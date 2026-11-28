@@ -50,7 +50,9 @@ KEY_SOURCES = {"arena_equator": ((51, "assets.resS"), (55, "assets.resS"), (57, 
                               (48, "assets.resS"), (48, "resource"), (95, "assets.resS")),
                "arena_iceberg": ((256, "assets.resS"), (258, "assets.resS"), (375, "assets.resS"), (376, "assets.resS")),
                "arena_autoservice": ((62, "assets.resS"), (62, "resource"), (66, "assets.resS")),
-               "arena_yard": ((72, "assets.resS"), (74, "assets.resS"), (310, "assets.resS"))}
+               "arena_yard": ((72, "assets.resS"), (74, "assets.resS"), (310, "assets.resS")),
+               "arena_prison": ((98, "assets.resS"), (100, "assets.resS"), (102, "assets.resS"), (103, "assets.resS")),
+               "arena_railwaystation": ((156, "assets.resS"), (158, "assets.resS"), (159, "assets.resS"), (161, "assets.resS"))}
 
 
 def source(n, kind="assets.resS", size=None):
@@ -192,7 +194,9 @@ class DistributionSidecarTests(unittest.TestCase):
         for key, scene in (("arena_equator", "Arena_Equator_Lighting"),
                            ("arena_bay5", "Arena_Bay5_Light"),
                            ("arena_bowl", "Arena_Bowl_Light"),
-                           ("arena_autoservice", "Arena_AutoService_Light")):
+                           ("arena_autoservice", "Arena_AutoService_Light"),
+                           ("arena_prison", "Arena_Prison_Light"),
+                           ("arena_railwaystation", "Arena_Train_Light_TeamFight")):
             package = flare_graph()
             package["map_key"] = key
             package["lights"][0]["scene"] = scene
@@ -226,8 +230,8 @@ class DistributionSidecarTests(unittest.TestCase):
         for folder in (self.server / "db/arena_equator", self.repo / "ArenaMapPort.Server/db/arena_equator"):
             folder.mkdir(parents=True)
             (folder / "base.json").write_text('{"Id": "arena_equator"}', encoding="utf-8")
-        # The release is exactly seven maps (Bowl since PLAN-BOWL item 8, 2026-10-18, Iceberg since PLAN-ICEBERG item 12, 2026-10-30, Autoservice since
-        # PLAN-AUTOSERVICE item 12, 2026-11-11, Yard since PLAN-YARD item 15, 2026-11-21), even
+        # The release is exactly nine maps (Bowl since PLAN-BOWL item 8, 2026-10-18, Iceberg since PLAN-ICEBERG item 12, 2026-10-30, Autoservice since
+        # PLAN-AUTOSERVICE item 12, 2026-11-11, Yard since PLAN-YARD item 15, 2026-11-21, Prison and Railway Station with the 1.0.0 promotion, 2026-11-28), even
         # when parked descriptors remain in source.
         (self.maps / "bay5.json").write_text(json.dumps({"key": "arena_bay5", "db_base_json_path": "arena_bay5/base.json"}), encoding="utf-8")
         (self.maps / "airpit.json").write_text(json.dumps({"key": "arena_airpit", "db_base_json_path": "arena_airpit/base.json"}), encoding="utf-8")
@@ -275,6 +279,17 @@ class DistributionSidecarTests(unittest.TestCase):
         for folder in (self.server / "db/arena_yard", self.repo / "ArenaMapPort.Server/db/arena_yard"):
             folder.mkdir(parents=True)
             (folder / "base.json").write_text('{"Id": "arena_yard"}', encoding="utf-8")
+        # Prison (release 1.0.0 promotion): bundles with the grass bundle, shader sidecar, database, art, AI sidecar, acoustics (two room tones in the real package, one here),
+        # gate sounds, monitors, a flare package (the loop above) and a native sea (put_water); no spectator package (crowdless) and no overview pack until umbrella S7.
+        # Railway Station: the same without the sea. Both are promoted WITHOUT staged bundles in the real dist; the fixture stages them like every map.
+        for key in ("arena_prison", "arena_railwaystation"):
+            stem = key.removeprefix("arena_")
+            (self.maps / f"{stem}.json").write_text(json.dumps({"key": key, "db_base_json_path": f"{key}/base.json"}), encoding="utf-8")
+            self.put_bundles(key)
+            (self.plugin / f"material-shaders.{key}.json").write_text("{}", encoding="utf-8")
+            for folder in (self.server / f"db/{key}", self.repo / f"ArenaMapPort.Server/db/{key}"):
+                folder.mkdir(parents=True)
+                (folder / "base.json").write_text('{"Id": "%s"}' % key, encoding="utf-8")
         self.built = {}
         for name, destination in (("Client", self.plugin), ("Server", self.server)):
             built = self.repo / f"ArenaMapPort.{name}/bin/Release/maschine-ArenaMapPort.{name}.dll"
@@ -283,7 +298,8 @@ class DistributionSidecarTests(unittest.TestCase):
             (destination / built.name).write_bytes(built.read_bytes())
             self.built[name] = built
 
-    RELEASED = ("arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard")
+    RELEASED = ("arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard",
+                "arena_prison", "arena_railwaystation")
 
     @staticmethod
     def banner_names():
@@ -525,7 +541,7 @@ class DistributionSidecarTests(unittest.TestCase):
         self.assertEqual(Path(descriptors[1]).name, "validate_map_descriptors.py")
         # The bundle-name validator is told where the key store is: it reads the encrypted bundles through the tool.
         self.assertEqual(names[-2:], ["--key-store", str(self.repo / "work" / "release-keys")])
-        self.assertIn("DISTRIBUTION_OK 7 maps 21 bundles 3 grass bundles 7 sidecars encrypted", output.getvalue())
+        self.assertIn("DISTRIBUTION_OK 9 maps 27 bundles 5 grass bundles 9 sidecars encrypted", output.getvalue())
 
     def test_distribution_accepts_bots_exits_and_other_dotted_sidecars(self):
         (self.maps / "equator.bots.json").write_text('{"player_spawns": []}', encoding="utf-8")
@@ -579,10 +595,10 @@ class DistributionSidecarTests(unittest.TestCase):
 
     def test_distribution_rejects_every_kind_of_parked_map_output(self):
         for path, message in (
-                (self.plugin / "bundles/arena_prison_scenes.bundle", "Bundle set mismatch"),
-                (self.plugin / "material-shaders.arena_prison.json", "Shader sidecar set"),
+                (self.plugin / "bundles/arena_factory_scenes.bundle", "Bundle set mismatch"),
+                (self.plugin / "material-shaders.arena_factory.json", "Shader sidecar set"),
                 (self.plugin / "material-shaders.json", "Shader sidecar set"),
-                (self.server / "db/arena_prison/base.json", "Server database set")):
+                (self.server / "db/arena_factory/base.json", "Server database set")):
             with self.subTest(path=path):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("{}", encoding="utf-8")
@@ -701,7 +717,7 @@ class DistributionSidecarTests(unittest.TestCase):
         self.validate()
 
     def test_the_grass_bundles_are_required_for_the_grass_maps_and_for_no_other_map(self):
-        self.assertEqual(distribution.GRASS_MAP_KEYS, ("arena_bowl", "arena_iceberg", "arena_yard"))
+        self.assertEqual(distribution.GRASS_MAP_KEYS, ("arena_bowl", "arena_iceberg", "arena_yard", "arena_prison", "arena_railwaystation"))
         for key in self.RELEASED:
             path = self.plugin / "bundles" / f"{key}_grass.bundle"
             with self.subTest(key=key):
@@ -888,7 +904,7 @@ class DistributionSidecarTests(unittest.TestCase):
                         self.validate()
             finally:
                 path.write_bytes(original)
-        for stray in ("arena_prison.json", "arena_equator.json.bak", "arena_equator.key", "notes.txt", "sub/arena_equator.json"):
+        for stray in ("arena_factory.json", "arena_equator.json.bak", "arena_equator.key", "notes.txt", "sub/arena_equator.json"):
             path = keys / stray
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("{}", encoding="utf-8")
@@ -901,7 +917,7 @@ class DistributionSidecarTests(unittest.TestCase):
                 if path.parent != keys:
                     path.parent.rmdir()
         shutil.rmtree(keys)
-        with self.assertRaisesRegex(ValueError, "Key file set mismatch: missing=\\['arena_airpit.json', 'arena_autoservice.json', 'arena_bay5.json', 'arena_bowl.json', 'arena_equator.json', 'arena_iceberg.json', 'arena_yard.json'\\]"):
+        with self.assertRaisesRegex(ValueError, "Key file set mismatch: missing=\\['arena_airpit.json', 'arena_autoservice.json', 'arena_bay5.json', 'arena_bowl.json', 'arena_equator.json', 'arena_iceberg.json', 'arena_prison.json', 'arena_railwaystation.json', 'arena_yard.json'\\]"):
             self.validate()
 
     def test_key_files_must_have_the_schema_and_nothing_else(self):
@@ -1200,6 +1216,35 @@ class DistributionSidecarTests(unittest.TestCase):
         definition.write_bytes(accepted)
         self.validate()
 
+    def test_prison_and_railway_station_are_crowdless_with_flares_and_grass_and_prison_alone_has_a_sea(self):
+        # release 1.0.0 promotion (umbrella S3, 2026-11-28): neither map has a spectator crowd or a DynamicMaps overview (until S7); both have a flare
+        # package and a grass bundle; Prison has a native sea, Railway Station none (no sea mesh)
+        for key, sea in (("arena_prison", True), ("arena_railwaystation", False)):
+            with self.subTest(key=key):
+                self.assertFalse((self.plugin / "spectators" / key).exists())
+                self.assertTrue((self.plugin / "flares" / key / "flares.json").is_file())
+                self.assertTrue((self.plugin / "bundles" / f"{key}_grass.bundle").is_file())
+                self.assertEqual((self.plugin / "water" / key / "water.json").is_file(), sea)
+        self.assertEqual(sorted(p.name for p in (self.plugin / "dynamicmaps").iterdir()),
+                         sorted(f"ArenaMapPort_{n}" for n in ("Equator", "Bay5", "AirPit", "Bowl", "Iceberg", "AutoService", "Yard")))
+        self.validate()
+        # a crowd package of a crowdless map is refused, a missing flare package of a flare map is refused, a sea of the sealess map is refused
+        (self.plugin / "spectators/arena_prison").mkdir()
+        (self.plugin / "spectators/arena_prison" / stage_spectators.GRAPH).write_bytes(b"x")
+        with self.assertRaisesRegex(ValueError, "unexpected or missing spectator folder"):
+            self.validate()
+        shutil.rmtree(self.plugin / "spectators/arena_prison")
+        flares = self.plugin / "flares/arena_railwaystation/flares.json"
+        with self.changed(flares):
+            with self.assertRaises((ValueError, FileNotFoundError)):
+                self.validate()
+        (self.plugin / "water/arena_railwaystation").mkdir()
+        (self.plugin / "water/arena_railwaystation/water.json").write_text("{}", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.validate()
+        shutil.rmtree(self.plugin / "water/arena_railwaystation")
+        self.validate()
+
     def test_iceberg_is_crowdless_and_carries_five_loadscreens_sea_and_overview_but_no_flares(self):
         # PLAN-ICEBERG item 12 (2026-10-30): the fifth released map has no spectator crowd (validate_map_descriptors.CROWDLESS_MAP_KEYS) and, until
         # Phase C, no MultiFlare package. Its native sea water and overview joined on 2026-10-31 and are required.
@@ -1293,7 +1338,7 @@ class DistributionSidecarTests(unittest.TestCase):
                         self.validate()
                 finally:
                     path.write_bytes(original)
-        for path in (airpit / "stray.wav", self.plugin / "gate-sounds/arena_prison/gate-sounds.json", self.plugin / "gate-sounds/loose.json"):
+        for path in (airpit / "stray.wav", self.plugin / "gate-sounds/arena_factory/gate-sounds.json", self.plugin / "gate-sounds/loose.json"):
             with self.subTest(unexpected=path.name):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b"stray")
@@ -1811,7 +1856,7 @@ class DistributionSidecarTests(unittest.TestCase):
                         self.validate()
                 finally:
                     path.write_bytes(original)
-        for path in (airpit / "stray.wav", self.plugin / "acoustics/arena_prison/spatial-audio.json",
+        for path in (airpit / "stray.wav", self.plugin / "acoustics/arena_factory/spatial-audio.json",
                      self.plugin / "acoustics/loose.json"):
             with self.subTest(unexpected=path.name):
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -1844,8 +1889,8 @@ class DistributionSidecarTests(unittest.TestCase):
         self.validate()
 
     def test_distribution_requires_bay5_water_exactly_and_intact(self):
-        self.assertEqual(distribution.WATER_MAP_KEYS, ("arena_bay5", "arena_iceberg"))
-        for key in ("arena_equator", "arena_airpit", "arena_bowl"):
+        self.assertEqual(distribution.WATER_MAP_KEYS, ("arena_bay5", "arena_iceberg", "arena_prison"))   # Prison joined with the 1.0.0 promotion
+        for key in ("arena_equator", "arena_airpit", "arena_bowl", "arena_railwaystation"):
             self.assertFalse((self.plugin / "water" / key).exists())
         bay5 = self.plugin / "water/arena_bay5"
         package_path = bay5 / "water.json"
@@ -1984,30 +2029,26 @@ class DistributionSidecarTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Loadscreen table does not match"):
                 self.validate()
 
-    def test_only_prison_and_railwaystation_art_rows_are_pending_and_yards_row_is_required(self):
+    def test_no_art_row_is_pending_and_every_released_maps_row_is_required(self):
         # PLAN-YARD item 15 emptied PENDING_ART_KEYS; the release 1.0.0 identity rows (2026-11-28) put the two Catalog-only maps in it until their
-        # lock-step promotion (which empties it again and inverts this test): every other table row is a released map's
-        self.assertEqual(distribution.PENDING_ART_KEYS, frozenset({"arena_prison", "arena_railwaystation"}))
-        self.assertIn("arena_yard", extract_banners.BANNERS)
-        without_yard = {k: v for k, v in extract_banners.BANNERS.items() if k != "arena_yard"}
-        with patch.object(extract_banners, "BANNERS", without_yard):
-            with self.assertRaisesRegex(ValueError, "Banner table does not match"):
-                self.validate()
+        # lock-step promotion, which emptied it again (umbrella S3): every table row is a released map's, and the seam stays for the next map
+        self.assertEqual(distribution.PENDING_ART_KEYS, frozenset())
+        for key in ("arena_yard", "arena_prison", "arena_railwaystation"):
+            with self.subTest(key=key):
+                self.assertIn(key, extract_banners.BANNERS)
+                self.assertIn(key, extract_loadscreens.LOADSCREENS)
+                without = {k: v for k, v in extract_banners.BANNERS.items() if k != key}
+                with patch.object(extract_banners, "BANNERS", without):
+                    with self.assertRaisesRegex(ValueError, "Banner table does not match"):
+                        self.validate()
         for extra_key in ("arena_factory", "arena_yard_second"):
             other = {**extract_banners.BANNERS, extra_key: extract_banners.BANNERS["arena_airpit"]}
             with patch.object(extract_banners, "BANNERS", other):
                 with self.assertRaisesRegex(ValueError, "Banner table does not match"):
                     self.validate()
-        with patch.object(distribution, "PENDING_ART_KEYS", frozenset({"arena_prison", "arena_railwaystation", "arena_factory"})):  # the scaffolding still works
+        with patch.object(distribution, "PENDING_ART_KEYS", frozenset({"arena_factory"})):  # the scaffolding still works
             other = {**extract_banners.BANNERS, "arena_factory": extract_banners.BANNERS["arena_airpit"]}
             with patch.object(extract_banners, "BANNERS", other):
-                self.validate()
-        # the real pending set excuses exactly the two Catalog-only maps: their rows in the tables pass, a third one does not
-        both = {**extract_banners.BANNERS, "arena_prison": {}, "arena_railwaystation": {}}
-        with patch.object(extract_banners, "BANNERS", both):
-            self.validate()
-        with patch.object(extract_banners, "BANNERS", {**both, "arena_factory": {}}):
-            with self.assertRaisesRegex(ValueError, "Banner table does not match"):
                 self.validate()
 
     def test_distribution_rejects_missing_stale_or_unexpected_overview(self):

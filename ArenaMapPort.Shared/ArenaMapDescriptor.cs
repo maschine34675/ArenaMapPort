@@ -429,14 +429,15 @@ namespace ArenaMapPort.Shared
         // Native sea water (NativeWaterRepairs, docs/progress/bay5-water.md and iceberg-release.md "native sea water"): the map has a staged
         // water/<key>/ package (water.json plus the four raw texture mip chains, tools/extract/extract_water.py) that replaces the unlit SimpleWater4
         // placeholder of its one empty-material Sea/Plane mesh with EFT's own deferred water renderer. Mirrors tools/maps/<stem>.json
-        // has_native_water; the packages are the explicit WATER_MAP_KEYS of validate_distribution.py. Bay5 (the harbor) and Iceberg (the sea).
+        // has_native_water; the packages are the explicit WATER_MAP_KEYS of validate_distribution.py. Bay5 (the harbor), Iceberg and Prison (the sea).
         public bool HasNativeWater { get; }
         // Native grass (NativeGrassRepairs, docs/progress/native-grass.md; shipped as the additional bundle bundles/<key>_grass.bundle, 2026-11-21): the map has Arena
         // grass (placement file and the shared art) packed into a staged grass bundle, which EFT's GPUInstancer renders at raid time. Mirrors tools/maps/<stem>.json
-        // has_native_grass; the maps are the explicit NATIVE_GRASS_MAP_KEYS of validate_map_descriptors.py (Bowl, Iceberg, Yard). The map's Grass scene is the one
+        // has_native_grass; the maps are the explicit NATIVE_GRASS_MAP_KEYS of validate_map_descriptors.py (Bowl, Iceberg, Yard, Prison, Railway Station). The map's Grass scene is the one
         // name ending in "_Grass" in AllSceneNames (validate_map_descriptors holds that there is exactly one).
         public bool HasNativeGrass { get; }
         /// <summary>The scene that holds the grass holder: the one entry of <see cref="AllSceneNames"/> ending in "_Grass"; null when the map has no native grass or lists none.</summary>
+#nullable disable // null is the documented answer; the client compiles this file with nullable off, the server with it on (CS8603 otherwise)
         public string GrassSceneName
         {
             get
@@ -455,6 +456,7 @@ namespace ArenaMapPort.Shared
                 return null;
             }
         }
+#nullable restore
         /// <summary>The staged grass bundle of a native-grass map: bundles/&lt;key&gt;_grass.bundle (the grass pack, an AMPB container in a release).</summary>
         public string GrassBundleFileName => Key + "_grass.bundle";
         public string SunScene { get; }
@@ -1623,6 +1625,10 @@ namespace ArenaMapPort.Shared
             NavMeshBundleKey: "arena_prison/arena_prison_navmesh.bundle",
             ScriptsSceneName: "Arena_Prison_Scripts",
             AllSceneNames: new[] { "Arena_Prison_Scripts", "Arena_Prison", "Arena_Prison_Grass", "Arena_Prison_DesignStuff", "Arena_Prison_TeamFight", "Arena_Prison_Light", "Arena_Prison_TeamFight_DesignStuff" },
+            // Arena's sea of this map (the water package of tools/extract/extract_water.py, staged as water/arena_prison/) and its grass (the placement file and the shared art, packed into
+            // bundles/arena_prison_grass.bundle); mirror tools/maps/prison.json has_native_water / has_native_grass.
+            HasNativeWater: true,
+            HasNativeGrass: true,
             InfiltrationName: "ArenaPrison",
             LocaleName: "Arena: Fort",
             LocaleDescription: "Fort from EFT Arena: a brick sea fortress on a rocky shore, turned into a death-fighting arena. A walled courtyard with casemates, vaulted passages and a high rampart walk lies between two small sealed team pockets, each behind a rising portcullis, one in a tower at the south end and one at the north end.",
@@ -1631,7 +1637,7 @@ namespace ArenaMapPort.Shared
             DbBaseJsonPath: "arena_prison/base.json",
             // Release 1.0.0 Phase B part 2 (PLAN-PRISON items 8 to 11, 2026-11-28): the sidecars are tools/maps/prison.json, prison.exits.json, prison.doors.json, prison.monitors.json
             // and prison.borders.json, mirrored number for number (PrisonMapTests, validate_map_descriptors.py). The player-facing name "Fort" is the lead's default (Arena's own name
-            // for the place), not the user's word. Prison is Catalog-only until the lock-step promotion of release 1.0.0 (HasNativeWater and HasNativeGrass join it there).
+            // for the place), not the user's word. Prison joined ArenaMapRegistry.All with the lock-step promotion of release 1.0.0 (umbrella S3, 2026-11-28): registered, bundles and key still to come (the first staging).
             // Bake inputs (docs/progress/prison-release.md, tools/tests/test_prison_bake_inputs.py pins the numbers). Both gates are unit-level barriers of
             // Arena_Prison_TeamFight_DesignStuff's DOORS (the rows of tools/maps/prison.doors.json): the north portcullis rises 2.402 m, the south tower gate 1.900 m (1.88 to 1.94 m
             // of clearance over the floor against the 1.7 m agent: a host walk is the check). Both are start gates; nothing stays closed after the release (HeldGates empty).
@@ -1689,7 +1695,7 @@ namespace ArenaMapPort.Shared
             },
             // Oriented invisible walls (LevelBorderBoxRepairs; release 1.0.0 Phase A, 2026-11-28): Arena's nine layer-29 cubes of the excluded Scripts scene (Arena_Prison_Scripts), from
             // tools/maps/prison.borders.json via `python tools/extract/extract_level_borders.py --from-sidecar tools/maps/prison.borders.json --csharp`. Mirrored row for row
-            // (validate_map_descriptors.py). Prison is Catalog-only until the promotion, so nothing raises them yet; the 176 cubes of the TeamFight design scene stay scene objects (keep_level_borders, Phase B).
+            // (validate_map_descriptors.py). LevelBorderBoxRepairs raises them since the promotion (umbrella S3, 2026-11-28); the 176 cubes of the TeamFight design scene stay scene objects (keep_level_borders).
             LevelBorderBoxes: new[]
             {
                 new ArenaBorderBox(130.93f, -4.23f, 5.69f, 147.8992f, 1.0f, 130.1796f, 0.0f, 0.0f, 0.0f, 1.0f),
@@ -1713,6 +1719,8 @@ namespace ArenaMapPort.Shared
             NavMeshBundleKey: "arena_railwaystation/arena_railwaystation_navmesh.bundle",
             ScriptsSceneName: "Arena_RailwayStation_Scripts",
             AllSceneNames: new[] { "Arena_RailwayStation_Scripts", "Arena_Train", "Arena_Train_DesignStuff", "Arena_Train_Grass", "Arena_Train_TeamFight", "Arena_Train_TeamFight_DesignStuff", "Arena_Train_Light_TeamFight" },
+            // Arena's grass of this map (the placement file and the shared art, packed into bundles/arena_railwaystation_grass.bundle); mirrors tools/maps/railwaystation.json has_native_grass.
+            HasNativeGrass: true,
             InfiltrationName: "ArenaRailwayStation",
             LocaleName: "Arena: Skybridge",
             LocaleDescription: "Skybridge from EFT Arena: a sunken railway station with a polished concourse, escalators, glass skylights and two platforms with parked red and blue trains, turned into a death-fighting arena. A team pocket closed by a pair of sliding gates lies at each end, with the open station between them.",
@@ -1721,7 +1729,7 @@ namespace ArenaMapPort.Shared
             DbBaseJsonPath: "arena_railwaystation/base.json",
             // Release 1.0.0 Phase B part 2 (PLAN-RAILWAYSTATION items 7 to 11, 2026-11-28): the sidecars are tools/maps/railwaystation.json, railwaystation.exits.json, railwaystation.doors.json
             // and railwaystation.monitors.json, mirrored number for number (RailwayStationMapTests, validate_map_descriptors.py). The player-facing name "Skybridge" is the lead's default
-            // (Arena's own name for the place), not the user's word. Railway Station is Catalog-only until the lock-step promotion of release 1.0.0 (HasNativeGrass joins it there;
+            // (Arena's own name for the place), not the user's word. Railway Station joined ArenaMapRegistry.All with the lock-step promotion of release 1.0.0 (umbrella S3, 2026-11-28; registered, bundles and key still to come;
             // it has no native water). Its 140 border cubes are scene objects (keep_level_borders), so there is no LevelBorderBoxes literal.
             // Bake inputs (docs/progress/railwaystation-release.md, tools/tests/test_railwaystation_bake_inputs.py pins the numbers): the four sliding gates of
             // Arena_Train_TeamFight_DesignStuff's DOORS are unit-level barriers (two leaves each; the rows of tools/maps/railwaystation.doors.json). All four are start gates; nothing
@@ -1751,8 +1759,8 @@ namespace ArenaMapPort.Shared
                 "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Passenger_Platform_Roof_Big_Window_01 (1)/Passenger_Platform_Roof_Big_Window_01_SHADOW_LOD0",
                 "SBG_Arena_Train_Main/SOO_LOD0/BUILDING_Platform/Passenger_Platform_Roof_Big_Window_01 (2)/Passenger_Platform_Roof_Big_Window_01_SHADOW_LOD0"
             },
-            // Shader stand-ins (mirrors tools/maps/railwaystation.json shader_fallback_names, this order). The three rows stay dormant until the promotion binds
-            // MaterialFixes/RailwayStationShaderStandins and passes the FallbacksActive argument; here they only feed the allowed-name lists.
+            // Shader stand-ins (mirrors tools/maps/railwaystation.json shader_fallback_names, this order). The three rows feed the allowed-name lists; the switch
+            // MaterialFixes/RailwayStationShaderStandins (the seventh FallbacksActive argument) governs whether they are applied.
             ShaderFallbackNames: new[] { "Cloth/ClothShader", "Cloth/ClothShader_backface", "p0/Reflective/Bumped Specular SMap Baked" },
             // Native advancing server time (decision of release 1.0.0): the WeatherRig supplies the sun.
             UsesServerTime: true,
@@ -2274,7 +2282,7 @@ namespace ArenaMapPort.Shared
         /// Equator, Bay5 and AirPit are the released ones (0.2.2); Bowl joined for 0.3.0 (PLAN-BOWL item 8, 2026-10-18) and shipped with it;
         /// Iceberg joined on feature/iceberg (PLAN-ICEBERG item 12, 2026-10-30) and is registered and staged, not yet released (its bundles
         /// wait for the first Unity build); AutoService joined on feature/autoservice (PLAN-AUTOSERVICE item 12, 2026-11-11) in the same state;
-        /// Yard joined on feature/yard (PLAN-YARD item 15, 2026-11-21): registered and staged without bundles and without a content key (items 16 and 17).</summary>
-        public static readonly IReadOnlyList<ArenaMapDescriptor> All = new[] { Equator, Bay5, AirPit, Bowl, Iceberg, AutoService, Yard };
+        /// Yard joined on feature/yard (PLAN-YARD item 15, 2026-11-21) and was released with 0.7.0; Prison and RailwayStation joined on feature/v1.0.0 (umbrella S3 of PLAN-1.0.0, 2026-11-28): registered without staged bundles and without a content key (the first staging).</summary>
+        public static readonly IReadOnlyList<ArenaMapDescriptor> All = new[] { Equator, Bay5, AirPit, Bowl, Iceberg, AutoService, Yard, Prison, RailwayStation };
     }
 }

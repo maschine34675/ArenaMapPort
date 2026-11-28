@@ -25,7 +25,7 @@ public static class StatusHolderCollection
 [Collection(StatusHolderCollection.Name)]
 public sealed class ArenaServerStatusTests : IDisposable
 {
-    private static readonly string[] RegistryKeys = { "arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard" };
+    private static readonly string[] RegistryKeys = { "arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard", "arena_prison", "arena_railwaystation" };
 
     public ArenaServerStatusTests() => ArenaServerStatus.ResetForTests();
 
@@ -107,6 +107,8 @@ public sealed class ArenaServerStatusTests : IDisposable
         ArenaServerStatus.RecordMap("arena_iceberg", ArenaStatusContract.MapRegistered, ArenaStatusContract.MapCauseNone);
         ArenaServerStatus.RecordMap("arena_autoservice", ArenaStatusContract.MapRegistered, ArenaStatusContract.MapCauseNone);
         ArenaServerStatus.RecordMap("arena_yard", ArenaStatusContract.MapRegistered, ArenaStatusContract.MapCauseNone);
+        ArenaServerStatus.RecordMap("arena_prison", ArenaStatusContract.MapRegistered, ArenaStatusContract.MapCauseNone);
+        ArenaServerStatus.RecordMap("arena_railwaystation", ArenaStatusContract.MapRegistered, ArenaStatusContract.MapCauseNone);
 
         string expected = Document(
             "{\"state\":\"verified\",\"cause\":\"none\",\"source\":\"registry\",\"manifestVersion\":\"0.6.1.0.48206\",\"mismatchCount\":0,\"overrideFile\":\"used\"}",
@@ -117,7 +119,9 @@ public sealed class ArenaServerStatusTests : IDisposable
                 ("arena_bowl", "failed", "registration"),
                 ("arena_iceberg", "registered", "none"),
                 ("arena_autoservice", "registered", "none"),
-                ("arena_yard", "registered", "none")));
+                ("arena_yard", "registered", "none"),
+                ("arena_prison", "registered", "none"),
+                ("arena_railwaystation", "registered", "none")));
 
         Assert.Equal(expected, ArenaServerStatus.ToJson());
     }

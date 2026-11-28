@@ -62,6 +62,10 @@ namespace ArenaMapPort.Client
                 // counts it in OriginalGroupsDisabled only when it is active, and SetActive(false) on an inactive root changes nothing. The scene is in the descriptor's AllSceneNames.
                 // extract_spectator.MAP_SCENES holds the same pair (test_crowdless_maps pins both).
                 case "arena_yard": return "Arena_Yard_TeamFight_DesignStuff";
+                // Prison and Railway Station (release 1.0.0 umbrella S3, 2026-11-28) have no spectator crowd, like Iceberg: no design scene holds fans, no package is
+                // staged, nothing is created and there is no murmur bed. validate_map_descriptors.CROWDLESS_MAP_KEYS lists both (test_crowdless_maps pins it against this switch).
+                case "arena_prison": return null;
+                case "arena_railwaystation": return null;
                 default: return null;
             }
         }

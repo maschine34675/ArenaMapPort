@@ -6,7 +6,8 @@ renders OIL decals, so a material is never recognised by its shader alone; it is
 A rebuilt package that brings a new water-shader material (or drops a listed one) must therefore fail until someone classifies it.
 
 The census reads the staged shader sidecar `material-shaders.arena_<stem>.json` (every material of the map with its shader), which the
-client build stages from the package into the ignored dist/. Skipped where dist/ is not present.
+client build stages from the package into the ignored dist/. Where it is not staged yet (Prison and Railway Station between their 1.0.0 promotion and
+their first staging) the census reads the build's own copy, work/build/<stem>/material-shaders.json (the file the staging copies); skipped where neither is present.
 """
 import json
 import unittest
@@ -15,13 +16,16 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 SIDECAR_DIR = REPO / "dist" / "BepInEx" / "plugins" / "maschine-ArenaMapPort"
 WATER_SHADER = "Decal/Water Deferred Decal"
-STEMS = ("equator", "bay5", "airpit", "bowl", "iceberg", "autoservice", "yard")     # Iceberg's, Autoservice's and Yard's subtests skip until their shader sidecars are staged (they need the U1 build)
+STEMS = ("equator", "bay5", "airpit", "bowl", "iceberg", "autoservice", "yard", "prison", "railwaystation")     # a subtest skips until its shader sidecar is staged or built (they need the U1 build)
 # Water-shader materials that stay out of the list on purpose, id -> why.
 EXCLUDED = {
     "bay5": {"25519639aa567c85": "'puddle benz': oil (ring/crater mask, opaque; two renderers are even named puddle_oil)"},
     "airpit": {"823c859e2c5d11bc": "'City_puddle_atlas_OUTDOOR': two runway decals, both inactive and off the map"},
     "iceberg": {"299a841bb64d31bd": "'puddle fuel': three renderers named puddle_oil (oil)"},
     "autoservice": {"aa54d9752ed43430": "mold decal atlas wet: four slots on inactive Heating_register_01_Decals LODs (PLAN-AUTOSERVICE item 8)"},
+    "prison": {"1177a5dacb375a20": "City_puddle_atlas_Yellow: one active renderer, yellow (oil/fuel by name and colour, inferred)",
+               "aa54d9752ed43430": "wet mold decal atlas: 24 of 26 renderers active on walls and floors, not a puddle by name (Chop Shop excluded the same id: four inactive slots there); a host question"},
+    "railwaystation": {"823c859e2c5d11bc": "'City_puddle_atlas_OUTDOOR': one runway decal, inactive and off the map (the same id Air Pit excludes)"},
 }
 
 
@@ -33,7 +37,9 @@ def listed(stem):
 def water_materials(stem):
     path = SIDECAR_DIR / f"material-shaders.arena_{stem}.json"
     if not path.is_file():
-        raise unittest.SkipTest(f"{path.relative_to(REPO)} is not staged here")
+        path = REPO / "work" / "build" / stem / "material-shaders.json"
+    if not path.is_file():
+        raise unittest.SkipTest(f"material-shaders.arena_{stem}.json is neither staged nor built here")
     data = json.loads(path.read_text(encoding="utf-8"))
     return {material for material, row in data.items() if row.get("shader") == WATER_SHADER}
 
@@ -53,13 +59,15 @@ class PuddleWaterCensusTests(unittest.TestCase):
                 self.assertEqual(set(listed(stem)) & set(excluded), set())
 
     def test_the_rain_driven_water_material_keeps_its_keyword(self):
-        # Equator, Air Pit, Bowl, Iceberg, Autoservice and Yard list the rain-driven 'puddle' (USERAIN reads the global _WaterLevel); a package that lost the keyword
-        # would make the repair read the editor level of a material that never gets wet. Static materials carry no keyword.
-        for stem in ("equator", "airpit", "bowl", "iceberg", "autoservice", "yard"):
+        # Equator, Air Pit, Bowl, Iceberg, Autoservice, Yard and Prison list the rain-driven 'puddle' (USERAIN reads the global _WaterLevel); a package that lost the keyword
+        # would make the repair read the editor level of a material that never gets wet. Static materials carry no keyword. Railway Station lists a static one.
+        for stem in ("equator", "airpit", "bowl", "iceberg", "autoservice", "yard", "prison"):
             with self.subTest(map=stem):
                 path = SIDECAR_DIR / f"material-shaders.arena_{stem}.json"
                 if not path.is_file():
-                    self.skipTest(f"{path.relative_to(REPO)} is not staged here")
+                    path = REPO / "work" / "build" / stem / "material-shaders.json"
+                if not path.is_file():
+                    self.skipTest(f"material-shaders.arena_{stem}.json is neither staged nor built here")
                 row = json.loads(path.read_text(encoding="utf-8"))["0877f2335044042e"]
                 self.assertEqual(row["shader"], WATER_SHADER)
                 self.assertIn("USERAIN", row["keywords"])

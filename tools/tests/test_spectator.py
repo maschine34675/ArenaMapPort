@@ -262,6 +262,13 @@ class PendingCrowdMaps(unittest.TestCase):
         self.assertEqual(S.ALL_MAP_SCENES, S.MAP_SCENES)
         self.assertEqual(set(S.MAP_SCENES), {'airpit', 'equator', 'bay5', 'bowl', 'autoservice', 'yard'})   # what stage_spectators and a client build stage
 
+    def test_the_crowdless_maps_have_no_row_in_any_table(self):
+        # Iceberg, Prison and Railway Station (promoted with release 1.0.0, umbrella S3) have no spectator crowd: no exporter row, no pending row
+        for name in ('iceberg', 'prison', 'railwaystation'):
+            self.assertNotIn(name, S.MAP_SCENES)
+            self.assertNotIn(name, S.PENDING_MAP_SCENES)
+            self.assertNotIn(name, S.ALL_MAP_SCENES)
+
     def test_validate_accepts_yard_and_the_cli_extracts_it(self):
         data = fixture()
         data.update(map='arena_yard', source_scene=S.MAP_SCENES['yard'])

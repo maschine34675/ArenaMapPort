@@ -9,7 +9,7 @@ namespace ArenaMapPort.Client
     // placeholder art of the same shape. The worker (NativeGrassArtSource.cs) reads the ranges from the pack; nothing here touches a file or Unity.
     //
     // The three textures are Arena's Texture2DArray GrassTexArray (the albedo with alpha cut-out), Texture2DArray GrassNormalArray and Texture2D Grass_new_1_N. The same art serves every map
-    // that has Arena grass (Bowl, Iceberg, Yard use one prefab, one prototype and one set of textures: work/tmp/yard-grass/reports/G2 section 7); each map's pack carries its own copy.
+    // that has Arena grass (Bowl, Iceberg, Yard, Prison, Railway Station use one prefab, one prototype and one set of textures: work/tmp/yard-grass/reports/G2 section 7); each map's pack carries its own copy.
 
     internal enum GrassBlockFormat
     {

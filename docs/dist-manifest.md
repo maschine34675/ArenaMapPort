@@ -1,5 +1,33 @@
 # Current distribution contract: Equator, Bay5, AirPit, Bowl, Iceberg, Chop Shop and Block (0.7.0, prepared 2026-11-21, published 2026-11-22; encrypted bundles; the 0.6.0 six-map, 0.5.0 five-map and 0.4.0 four-map contracts below are kept as history; the 0.7.0 contract is the last section)
 
+2026-11-28 (Prison and Railway Station joined the release lists, PENDING: NOT staged as bundles, NOT keyed, NOT released; umbrella S3 of [PLAN-1.0.0.md](PLAN-1.0.0.md), records
+[progress/prison-release.md](progress/prison-release.md) and [progress/railwaystation-release.md](progress/railwaystation-release.md)): `ArenaMapRegistry.All`, `RELEASE_MAP_KEYS`, the csproj rows and the packer now expect an
+**eighth and a ninth** map, `arena_prison` (Arena's `Arena_Prison`, the port's name "Arena: Fort", the packer's prose name "Fort") and `arena_railwaystation` (Arena's `Arena_Train` family, "Arena: Skybridge", prose name "Skybridge").
+The published 0.7.0 contract below stays the published one; the release texts of 1.0.0 are written by the release preparation (umbrella S10), not here. Both maps are **crowdless** (`CROWDLESS_MAP_KEYS` now lists Iceberg,
+Prison and Railway Station: no `spectators/<key>/` package, no crowd, the shared texture set stays at 135) and have **no DynamicMaps overview yet** (umbrella S7; they are in no `OVERVIEW_MAP_NAMES` list and
+the deploy script has no `-DynamicMapsMap` value for them). Both have a flare package and Arena grass (`NATIVE_GRASS_MAP_KEYS` = Bowl, Iceberg, Yard, Prison, Railway Station; placement counts Prison 27,081 clumps =
+1,841,508 B, Railway Station 2,365 = 160,820 B, pinned in `validate_distribution.GRASS_PLACEMENT_RECORDS` and checked with `extract_grass.py verify --map all`: `GRASS_PACK_VERIFY_OK 5 maps`); Prison also has a native sea
+(`NATIVE_WATER_MAP_KEYS` = Bay5, Iceberg, Prison). Once their bundles are staged with their content keys (the first staging, a two-pass: one map's key per build), the files of the two parts are:
+- Prison (29 files): `bundles/arena_prison_{scenes,navmesh,preset,grass}.bundle` (4, AMPB), `keys/arena_prison.json` (1), `material-shaders.arena_prison.json` (1), `acoustics/arena_prison/` (4: `spatial-audio.json`,
+  `source.audiobakedata` and TWO room-tone WAVs), `gate-sounds/arena_prison/` (3: the manifest and two WAVs), `flares/arena_prison/` (3: `flares.json` and two textures), `water/arena_prison/` (5: `water.json` and four mip
+  chains), `ai/prison.ai.json` (1), `loadscreens/arena_prison_1..5.jpg` (5), `db/arena_prison/base.json` (1) and `banners/arena_prison.jpg` (1).
+- Railway Station (22 files): the same without water, with ONE room tone and one gate-sound WAV: 4 bundles, key, shader sidecar, `acoustics/arena_railwaystation/` (3), `gate-sounds/arena_railwaystation/` (2), `flares/` (3),
+  `ai/railwaystation.ai.json`, 5 loading screens, `db/` and the banner.
+The core part does not change.
+
+State on the day of the promotion (a DllOnly client build and a server build, `extract_banners.py` and `extract_loadscreens.py` with their default output, nothing staged by the BundleCrypt tool): dist holds **463 files** (424
+of 0.7.0 plus 39): Prison 23 and Railway Station 16 of the files above, namely everything that needs no bundle, key or Unity output (Prison: acoustics 4, gate sounds 3, flares 3, water 5, ai 1, loading screens 5, db 1, banner 1;
+Railway Station: acoustics 3, gate sounds 2, flares 3, ai 1, loading screens 5, db 1, banner 1). The 12 still missing (computed, not staged) are the eight bundles (four per map), the two key files and the two shader sidecars
+(`material-shaders.<key>.json` is copied only by a client build without DllOnly); with them dist reads 475 files. `validate_distribution.py` passes every check of the staged files and then ends in
+`DISTRIBUTION_FAILED: Bundle set mismatch: missing=[...]` (the eight bundles), and `make_release_zips.py --plan` stops with "incomplete dist: part 'prison' lacks" the six files of its part (four bundles, key, shader
+sidecar). `tools/deploy-to-spt.ps1` refuses the whole-dist deploy while the server mod holds `db/arena_prison` and `db/arena_railwaystation` and the client plugin lacks the maps' bundles, grass bundles and key files (Iceberg rule 6);
+nothing deploys before the first staging. The staged server mod's `locales/map-descriptions.json` holds eight entries per locale (the two new maps have an official text): pack and server DLL change together, an older
+server DLL discards the whole pack.
+
+First staging (the lead's, not run): `client` Release build WITHOUT DllOnly, twice: pass 1 with `-p:ArenaMapPortCreateReleaseKeys=true -p:ArenaMapPortCreateKeyMap=arena_prison` creates Prison's key and is expected to stop at Railway Station's
+stage command ("there is no content key for 'arena_railwaystation'"); back `work/release-keys` up at once; pass 2 with `arena_railwaystation` creates the second key and completes. The plaintext bundles are read from
+`work/build/prison`, `work/build/railwaystation`, `work/build/preset` and `work/build/grass`.
+
 2026-11-21 (the grass bundle, user decision "das gras als zusaetzliches bundle ausliefern, standardmaessig an. auf alle maps anwenden"; state when this paragraph was written: no pack built, nothing staged, nothing released; SUPERSEDED the same day, the three packs are built and staged and dist holds 422 files, see "Release 0.7.0 contract" at the end; record
 [progress/native-grass.md](progress/native-grass.md)): each map with Arena grass (`validate_map_descriptors.NATIVE_GRASS_MAP_KEYS` = `arena_bowl`, `arena_iceberg`, `arena_yard`, in registry order; the
 sidecar flag `has_native_grass` and the C# `ArenaMapDescriptor.HasNativeGrass` are held equal to the list by `native_grass_errors`; Equator, Bay5, Air Pit and Chop Shop have no Arena grass)

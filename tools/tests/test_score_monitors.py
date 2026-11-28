@@ -531,10 +531,10 @@ class SidecarTests(unittest.TestCase):
         for name, entry in entries.items():
             if name not in ("Equator", "Bay5", "AirPit", "Bowl", "Iceberg", "AutoService", "Yard", "Prison", "RailwayStation"):
                 self.assertIsNone(entry.get("ScoreMonitors"), name)
-        # Railway Station (Catalog only until the promotion) carries its fifteen rows since PLAN-RAILWAYSTATION item 9, 2026-11-28, mirrored by the validator like the released maps'
+        # Railway Station (promoted with release 1.0.0) carries its fifteen rows since PLAN-RAILWAYSTATION item 9, 2026-11-28, mirrored by the validator like the released maps'
         self.assertEqual(VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), entries["RailwayStation"].get("ScoreMonitors")), [])
         self.assertEqual(len(entries["RailwayStation"]["ScoreMonitors"]), 15)
-        # Prison (Catalog only until the promotion) carries its twelve rows since PLAN-PRISON item 10, 2026-11-28, mirrored by the validator like the released maps'
+        # Prison (promoted with release 1.0.0) carries its twelve rows since PLAN-PRISON item 10, 2026-11-28, mirrored by the validator like the released maps'
         self.assertEqual(VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), entries["Prison"].get("ScoreMonitors")), [])
         self.assertEqual(len(entries["Prison"]["ScoreMonitors"]), 12)
         # Yard (registered by item 15) carries its eight rows since PLAN-YARD item 10 part 2, 2026-11-21, mirrored by the validator like the released maps'
@@ -546,7 +546,7 @@ class SidecarTests(unittest.TestCase):
         staged = ["yard", "prison", "railwaystation"]
         self.assertEqual(sorted(p.name.removesuffix(".monitors.json") for p in (REPO / "tools" / "maps").glob("*.monitors.json")), sorted(STEMS + tuple(staged)))
         self.assertEqual(len(entries["AutoService"]["ScoreMonitors"]), 4)
-        self.assertEqual(sorted([*KEYS.values(), "arena_yard"]), sorted(VD.RELEASE_MAP_KEYS))   # Yard joined with PLAN-YARD item 15 (STEMS stays the six older maps)
+        self.assertEqual(sorted([*KEYS.values(), "arena_yard", "arena_prison", "arena_railwaystation"]), sorted(VD.RELEASE_MAP_KEYS))   # Yard joined with PLAN-YARD item 15, Prison and Railway Station with the 1.0.0 promotion (STEMS stays the six older maps)
 
     def test_the_validator_run_passes(self):
         done = subprocess.run([sys.executable, str(REPO / "tools" / "validate" / "validate_map_descriptors.py")],
@@ -1248,7 +1248,7 @@ class RealYardMonitorTests(unittest.TestCase):
 
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Prison (PLAN-PRISON item 9, 2026-11-28): the TeamFight design scene (103) carries twelve holders, six timer (type 0) and six alive (type 2) boards on
-# props named "Arena_Home_theater TIMER (n)" / "ALIVE (n)". Catalog-only until the promotion: the registry mirrors the rows since 2026-11-28
+# props named "Arena_Home_theater TIMER (n)" / "ALIVE (n)". Promoted with release 1.0.0 (umbrella S3, 2026-11-28); the registry mirrors the rows since 2026-11-28
 # (the key left PENDING_MIRROR_KEYS with its descriptor row).
 # ---------------------------------------------------------------------------------------------------------------------------------
 
@@ -1335,9 +1335,9 @@ class PrisonMonitorSidecarTests(unittest.TestCase):
         self.assertEqual(len(literals), 12)
         registry_rows = [VD.parse_cs_value(line.strip().rstrip(",")) for line in literals]
         self.assertEqual(registry_rows, [{k: r[k] for k in VD.SCORE_MONITOR_MIRRORED} for r in self.rows])
-        # Catalog-only (not a release key until the promotion), but the descriptor row carries the rows since PLAN-PRISON item 10 (2026-11-28): the key left PENDING_MIRROR_KEYS
+        # a release key since the 1.0.0 promotion (umbrella S3, 2026-11-28); the descriptor row carries the rows since PLAN-PRISON item 10 (2026-11-28): the key left PENDING_MIRROR_KEYS
         self.assertNotIn(PRISON, VD.PENDING_MIRROR_KEYS)
-        self.assertNotIn(PRISON, VD.RELEASE_MAP_KEYS)
+        self.assertIn(PRISON, VD.RELEASE_MAP_KEYS)
         registered = registry()["Prison"]["ScoreMonitors"]
         self.assertEqual(VD.score_monitor_errors(map_json("prison"), sidecar_path("prison"), registered), [])
         self.assertEqual(registered, registry_rows)
@@ -1419,8 +1419,8 @@ class RealPrisonMonitorTests(unittest.TestCase):
 
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Railway Station (PLAN-RAILWAYSTATION item 8, 2026-11-28): the TeamFight design scene (159) carries fifteen holders on props named
-# "Arena_Home_theater (n)": seven timer (type 0), seven alive (type 2) and one round score (type 1) board, all active, all with a face. Catalog-only
-# until the promotion: the registry mirrors the rows since 2026-11-28 (the key left PENDING_MIRROR_KEYS with its descriptor row).
+# "Arena_Home_theater (n)": seven timer (type 0), seven alive (type 2) and one round score (type 1) board, all active, all with a face. Promoted
+# with release 1.0.0 (umbrella S3): the registry mirrors the rows (the key left PENDING_MIRROR_KEYS with its descriptor row).
 # ---------------------------------------------------------------------------------------------------------------------------------
 
 RAILWAY = "arena_railwaystation"
@@ -1506,9 +1506,9 @@ class RailwayStationMonitorSidecarTests(unittest.TestCase):
         self.assertEqual(len(literals), 15)
         registry_rows = [VD.parse_cs_value(line.strip().rstrip(",")) for line in literals]
         self.assertEqual(registry_rows, [{k: r[k] for k in VD.SCORE_MONITOR_MIRRORED} for r in self.rows])
-        # Catalog-only (not a release key until the promotion), but the descriptor row carries the rows since PLAN-RAILWAYSTATION item 9 (2026-11-28): the key left PENDING_MIRROR_KEYS
+        # a release key since the 1.0.0 promotion (umbrella S3, 2026-11-28); the descriptor row carries the rows since PLAN-RAILWAYSTATION item 9 (2026-11-28): the key left PENDING_MIRROR_KEYS
         self.assertNotIn(RAILWAY, VD.PENDING_MIRROR_KEYS)
-        self.assertNotIn(RAILWAY, VD.RELEASE_MAP_KEYS)
+        self.assertIn(RAILWAY, VD.RELEASE_MAP_KEYS)
         registered = registry()["RailwayStation"]["ScoreMonitors"]
         self.assertEqual(VD.score_monitor_errors(map_json("railwaystation"), sidecar_path("railwaystation"), registered), [])
         self.assertEqual(registered, registry_rows)

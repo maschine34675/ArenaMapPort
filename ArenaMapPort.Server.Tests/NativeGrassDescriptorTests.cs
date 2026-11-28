@@ -22,10 +22,10 @@ public sealed class NativeGrassDescriptorTests
         throw new FileNotFoundException(relative);
     }
 
-    static readonly string[] GrassMaps = { "arena_bowl", "arena_iceberg", "arena_yard" };
+    static readonly string[] GrassMaps = { "arena_bowl", "arena_iceberg", "arena_yard", "arena_prison", "arena_railwaystation" };
 
     [Fact]
-    public void OnlyBowlIcebergAndYardHaveNativeGrass_AndTheFlagMirrorsTheSidecars()
+    public void OnlyBowlIcebergYardPrisonAndRailwayStationHaveNativeGrass_AndTheFlagMirrorsTheSidecars()
     {
         foreach (var map in ArenaMapRegistry.Catalog)
         {
@@ -37,6 +37,8 @@ public sealed class NativeGrassDescriptorTests
         Assert.True(ArenaMapRegistry.Bowl.HasNativeGrass);
         Assert.True(ArenaMapRegistry.Iceberg.HasNativeGrass);
         Assert.True(ArenaMapRegistry.Yard.HasNativeGrass);
+        Assert.True(ArenaMapRegistry.Prison.HasNativeGrass);
+        Assert.True(ArenaMapRegistry.RailwayStation.HasNativeGrass);
         Assert.False(ArenaMapRegistry.Equator.HasNativeGrass);
         Assert.False(ArenaMapRegistry.Bay5.HasNativeGrass);
         Assert.False(ArenaMapRegistry.AirPit.HasNativeGrass);
@@ -46,10 +48,10 @@ public sealed class NativeGrassDescriptorTests
     [Fact]
     public void TheRegistryOrderIsTheOrderOfTheValidatorsList()
     {
-        // NATIVE_GRASS_MAP_KEYS = ("arena_bowl", "arena_iceberg", "arena_yard") in the registry's order (Bowl, Iceberg, Yard)
+        // NATIVE_GRASS_MAP_KEYS = ("arena_bowl", "arena_iceberg", "arena_yard", "arena_prison", "arena_railwaystation") in the registry's order (Bowl, Iceberg, Yard, Prison, Railway Station)
         var inRegistry = ArenaMapRegistry.All.Where(m => m.HasNativeGrass).Select(m => m.Key).ToArray();
         Assert.Equal(GrassMaps, inRegistry);
-        Assert.Contains("NATIVE_GRASS_MAP_KEYS = (\"arena_bowl\", \"arena_iceberg\", \"arena_yard\")", Text("tools/validate/validate_map_descriptors.py"));
+        Assert.Contains("NATIVE_GRASS_MAP_KEYS = (\"arena_bowl\", \"arena_iceberg\", \"arena_yard\", \"arena_prison\", \"arena_railwaystation\")", Text("tools/validate/validate_map_descriptors.py"));
     }
 
     [Fact]
@@ -58,6 +60,8 @@ public sealed class NativeGrassDescriptorTests
         Assert.Equal("Arena_Bowl_Grass", ArenaMapRegistry.Bowl.GrassSceneName);
         Assert.Equal("Arena_Sanatorium_Grass", ArenaMapRegistry.Iceberg.GrassSceneName);
         Assert.Equal("Arena_Yard_Grass", ArenaMapRegistry.Yard.GrassSceneName);
+        Assert.Equal("Arena_Prison_Grass", ArenaMapRegistry.Prison.GrassSceneName);
+        Assert.Equal("Arena_Train_Grass", ArenaMapRegistry.RailwayStation.GrassSceneName);
         foreach (var map in ArenaMapRegistry.All.Where(m => m.HasNativeGrass))
         {
             Assert.Contains(map.GrassSceneName, map.AllSceneNames);
@@ -71,9 +75,8 @@ public sealed class NativeGrassDescriptorTests
     {
         foreach (var map in ArenaMapRegistry.Catalog.Where(m => !m.HasNativeGrass))
             Assert.Null(map.GrassSceneName);
-        // Prison and Train (Catalog only) list a Grass scene and have no grass work: the flag, not the scene list, decides
-        Assert.Contains("Arena_Prison_Grass", ArenaMapRegistry.Catalog.SelectMany(m => m.AllSceneNames));
-        Assert.Contains("Arena_Train_Grass", ArenaMapRegistry.Catalog.SelectMany(m => m.AllSceneNames));
+        // the flag, not the scene list, decides: the parked maps (Catalog only) never get a grass scene name
+        Assert.All(ArenaMapRegistry.Catalog.Where(m => !ArenaMapRegistry.All.Contains(m)), m => Assert.Null(m.GrassSceneName));
     }
 
     [Fact]
@@ -82,6 +85,8 @@ public sealed class NativeGrassDescriptorTests
         Assert.Equal("arena_bowl_grass.bundle", ArenaMapRegistry.Bowl.GrassBundleFileName);
         Assert.Equal("arena_iceberg_grass.bundle", ArenaMapRegistry.Iceberg.GrassBundleFileName);
         Assert.Equal("arena_yard_grass.bundle", ArenaMapRegistry.Yard.GrassBundleFileName);
+        Assert.Equal("arena_prison_grass.bundle", ArenaMapRegistry.Prison.GrassBundleFileName);
+        Assert.Equal("arena_railwaystation_grass.bundle", ArenaMapRegistry.RailwayStation.GrassBundleFileName);
         foreach (var map in ArenaMapRegistry.All)
         {
             Assert.Equal(map.Key + "_grass.bundle", map.GrassBundleFileName);

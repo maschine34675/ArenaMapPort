@@ -36,7 +36,7 @@ public sealed class GateSoundModelTests
         return null;
     }
 
-    static readonly string[] Maps = { "equator", "bay5", "airpit", "bowl", "iceberg", "autoservice", "yard" };
+    static readonly string[] Maps = { "equator", "bay5", "airpit", "bowl", "iceberg", "autoservice", "yard", "prison", "railwaystation" };
 
     // ---- manifest built from the tracked row sidecar (the real rows, synthetic whole clips) --------------------------------
 
@@ -129,7 +129,7 @@ public sealed class GateSoundModelTests
     [Fact]
     public void TheRealRowsGiveEveryGatePartAtMostOneSoundAndTheSoundingPartsAreThePlanSet()
     {
-        var expected = new Dictionary<string, int> { ["equator"] = 5, ["bay5"] = 5, ["airpit"] = 11, ["bowl"] = 4, ["iceberg"] = 6, ["autoservice"] = 4, ["yard"] = 3 };
+        var expected = new Dictionary<string, int> { ["equator"] = 5, ["bay5"] = 5, ["airpit"] = 11, ["bowl"] = 4, ["iceberg"] = 6, ["autoservice"] = 4, ["yard"] = 3, ["prison"] = 2, ["railwaystation"] = 4 };
         foreach (var stem in Maps)
         {
             var manifest = FromSidecar(stem);
@@ -156,7 +156,8 @@ public sealed class GateSoundModelTests
             // Iceberg: 6 rows, 11 gate keys (4 + 6 + 1 pose groups), every key hits exactly one row (2026-10-30 second pass of the integration review)
             // Autoservice (PLAN-AUTOSERVICE item 7/12): 4 rows without a part, 19 gate keys (the big gate's leaf, 6 + 6 + 6 roller nodes), each hits exactly one row
             // Yard (PLAN-YARD item 9/15): 3 rows (the gondola without a part, the two leaves of the swing gate by part), 3 gate keys, each hits exactly one row
-            Assert.Equal(new Dictionary<string, int> { ["equator"] = 10, ["bay5"] = 7, ["airpit"] = 11, ["bowl"] = 4, ["iceberg"] = 11, ["autoservice"] = 19, ["yard"] = 3 }[stem], sounding);
+            // Prison (release 1.0.0): 2 rows (the north portcullis and the south tower gate, no part), 2 gate keys; Railway Station: 4 rows (one per sliding-door barrier, no part), 8 gate keys (two leaves a gate), each hits exactly one row
+            Assert.Equal(new Dictionary<string, int> { ["equator"] = 10, ["bay5"] = 7, ["airpit"] = 11, ["bowl"] = 4, ["iceberg"] = 11, ["autoservice"] = 19, ["yard"] = 3, ["prison"] = 2, ["railwaystation"] = 8 }[stem], sounding);
         }
     }
 
@@ -174,7 +175,9 @@ public sealed class GateSoundModelTests
                 // all of them, whatever the clip is called (its check-point clip is Equator's arena_equator_old_slide_doors, which is -15.0 dB
                 // there). That loudness is an open listening item of docs/progress/iceberg-release.md, so the number is pinned per map, not per clip.
                 // Yard: the second leaf of the swing gate (ARENA_GATES_SOUND/gate_door_2) authors player volume 0.9 (20 log10(0.9) = -0.9 dB on top of the mixer's -15), its other two rows 1.0
-                double expected = stem == "iceberg" ? -0.9 : stem == "yard" && row.Origin.EndsWith("gate_door_2") ? -15.9 : row.Clip switch
+                // Prison's two players are Iceberg's case (no mixer group, player volume 0.9); Railway Station's four name no mixer group either and author player volume 0.95 (20 log10(0.95) = -0.45 dB):
+                // source-faithful and about 15 dB above the maps whose players name ArenaGates, a listening item of the release (nothing here says it was listened to)
+                double expected = stem == "iceberg" || stem == "prison" ? -0.9 : stem == "railwaystation" ? 20.0 * Math.Log10(0.95) : stem == "yard" && row.Origin.EndsWith("gate_door_2") ? -15.9 : row.Clip switch
                 {
                     "arena_bay5_roller_door_full" => -15.9,
                     "arena_bay5_big_gates" => -17.5,
@@ -498,8 +501,8 @@ public sealed class GateSoundModelTests
             Assert.All(manifest.Rows, r => Assert.True(r.MaxDistance >= (stem == "yard" && r.Clip == "arena_yard_gates_metall" ? 20f : 30f) && r.MinDistance < 1.5f));
         }
         // 9 ids of the four older maps plus Iceberg's two own ones (arena_san_gates_blue/red; its check-point clip reuses Equator's id) plus
-        // Autoservice's four (Arena_autoservice_gates_indoor/outdoor_left/right) plus Yard's two (arena_yard_gates_full/metall)
-        Assert.Equal(17, Maps.SelectMany(s => FromSidecar(s).Clips).Select(c => c.Id).Distinct().Count());
+        // Autoservice's four (Arena_autoservice_gates_indoor/outdoor_left/right) plus Yard's two (arena_yard_gates_full/metall), Prison's two (arena_prison_metal_gates_01_full/02_full) and Railway Station's one (arena_train_old_slide_doors)
+        Assert.Equal(20, Maps.SelectMany(s => FromSidecar(s).Clips).Select(c => c.Id).Distinct().Count());
     }
 
     // ---- PCM ------------------------------------------------------------------------------------------------------------------------
@@ -553,7 +556,7 @@ public sealed class GateSoundModelTests
     public void TheStagedWavsMatchTheirManifestWhenThePackageIsExtracted()
     {
         int checkedFiles = 0;
-        foreach (var map in new[] { "arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard" })
+        foreach (var map in new[] { "arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard", "arena_prison", "arena_railwaystation" })
         {
             string text = RepoTextOrNull($"work/extract/gate-sounds/{map}/gate-sounds.json");
             if (text == null) continue;
@@ -581,6 +584,6 @@ public sealed class GateSoundModelTests
                 checkedFiles++;
             }
         }
-        Assert.True(checkedFiles == 0 || checkedFiles == 18, "a package of some maps only");   // 9 clips of the four older maps, Iceberg's 3, Autoservice's 4 and Yard's 2
+        Assert.True(checkedFiles == 0 || checkedFiles == 21, "a package of some maps only");   // 9 clips of the four older maps, Iceberg's 3, Autoservice's 4, Yard's 2, Prison's 2 and Railway Station's 1
     }
 }

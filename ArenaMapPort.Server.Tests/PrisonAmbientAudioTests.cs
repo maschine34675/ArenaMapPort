@@ -6,8 +6,8 @@ using Xunit;
 namespace ArenaMapPort.Server.Tests;
 
 /// <summary>
-/// Release 1.0.0 Phase A (ambient audio, package v2). The Prison profile is staged in <c>AmbientAudioProfiles.Staged</c> until the lock-step promotion of
-/// the two maps of 1.0.0 moves it into <see cref="AmbientAudioProfiles.All"/>; the generic table tests (<c>AmbientAudioProfilesTests</c>) cover it while it waits. What is specific to
+/// Release 1.0.0 Phase A (ambient audio, package v2). The Prison profile waited in <c>AmbientAudioProfiles.Staged</c> from Phase A until the lock-step promotion of
+/// the two maps of 1.0.0 (umbrella S3, 2026-11-28) moved it into <see cref="AmbientAudioProfiles.All"/>; the generic table tests (<c>AmbientAudioProfilesTests</c>) cover it there. What is specific to
 /// Prison is pinned here against the contract the validators check on the package and the bundle
 /// (<c>tools/extract/native_contracts/prison.json</c>, key <c>audio</c>): 52 exported players of three kinds, the water spline chain of Iceberg's shape, the two players under an
 /// inactive ancestor that no group lists, the four minDistance-0 drips, no silent clip, nothing dropped or forced, and the start mix.
@@ -36,9 +36,7 @@ public sealed class PrisonAmbientAudioTests
         return audio.Clone();
     }
 
-    // Staged until the promotion, released afterwards: the test must hold on both sides of it.
-    static AmbientAudioProfile Profile() =>
-        AmbientAudioProfiles.All.Concat(AmbientAudioProfiles.Staged).Single(p => p.MapKey == Key);
+    static AmbientAudioProfile Profile() => AmbientAudioProfiles.Get(Key);
 
     static (string Name, string Value)[] Pins(JsonElement states, string name) =>
         states.GetProperty(name).EnumerateObject().Select(p => (p.Name, p.Value.GetString())).Order().ToArray();
@@ -133,15 +131,16 @@ public sealed class PrisonAmbientAudioTests
     }
 
     [Fact]
-    public void TheProfileIsStagedAndOutsideTheReleasedTableUntilThePromotion()
+    public void TheProfileIsInTheReleasedTableAndNoLongerStaged()
     {
-        // Catalog-only: the row waits in Staged, so the driver binds no config key for the map and the released-set tests keep their meaning.
-        // The promotion moves it into All; this test then says so and is rewritten with that commit, like Yard's.
+        // Prison joined ArenaMapRegistry.All with the lock-step promotion of release 1.0.0 (umbrella S3): the released table, TryGet and Get see its profile and the staged list is empty.
+        Assert.True(AmbientAudioProfiles.TryGet(Key, out var found));
+        Assert.Same(found, AmbientAudioProfiles.Get(Key));
+        Assert.Contains(AmbientAudioProfiles.All, p => p.MapKey == Key);
+        Assert.Equal(AmbientAudioProfiles.All[^2], AmbientAudioProfiles.Get(Key));          // second to last, after Yard's and before Railway Station's
+        Assert.DoesNotContain(AmbientAudioProfiles.Staged, p => p.MapKey == Key);
+        Assert.Contains(ArenaMapPort.Shared.ArenaMapRegistry.All, m => m.Key == Key);
         Assert.Contains(ArenaMapPort.Shared.ArenaMapRegistry.Catalog, m => m.Key == Key);
-        bool released = ArenaMapPort.Shared.ArenaMapRegistry.All.Any(m => m.Key == Key);
-        Assert.Equal(released, AmbientAudioProfiles.All.Any(p => p.MapKey == Key));
-        Assert.Equal(!released, AmbientAudioProfiles.Staged.Any(p => p.MapKey == Key));
-        Assert.Equal(released, AmbientAudioProfiles.TryGet(Key, out _));
     }
 
     [Fact]

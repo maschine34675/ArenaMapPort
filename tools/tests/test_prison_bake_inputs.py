@@ -6,8 +6,8 @@ Scripts-scene border cubes.
 Why: the Unity bake is a 15-minute batch run, so everything checkable offline is pinned here, as test_yard_bake_inputs.py did for Yard. The DECIDED_*
 constants are the values tools/maps/prison.json carries since item 10; the Prison descriptor row of ArenaMapPort.Shared/ArenaMapDescriptor.cs mirrors them
 number for number (the descriptor row and its mirror tests exist since 2026-11-28; Prison left
-PENDING_MIRROR_KEYS). Prison is Catalog-only until the promotion commit of release 1.0.0, so none of this reaches a
-release. Groups, each skipped when its input is absent:
+PENDING_MIRROR_KEYS). Prison was Catalog-only until the promotion commit of release 1.0.0 (umbrella S3, 2026-11-28), so the pins
+now describe a released map. Groups, each skipped when its input is absent:
 
   * constants and code pins (repository only): the validators accept the decided values, ARENA_SOURCES["prison"] is the measured row;
   * the sidecar: tools/maps/prison.json carries every decided key, equal to the constants, and none of the omitted ones;
@@ -97,12 +97,13 @@ DECIDED_SIDECAR_KEYS = {
     "uses_server_time": USES_SERVER_TIME,
     "puddle_water_material_names": PUDDLE_WATER_MATERIAL_NAMES,
     "puddle_extra_surfaces": PUDDLE_EXTRA_SURFACES,
+    "has_native_water": True,        # the promotion rows (1.0.0, umbrella S3): validate_map_descriptors ties the flags to NATIVE_WATER_MAP_KEYS / NATIVE_GRASS_MAP_KEYS
+    "has_native_grass": True,
 }
-# Keys the sidecar must NOT carry (yet), and why: has_native_water and has_native_grass are tied by validate_map_descriptors to membership in
-# NATIVE_WATER_MAP_KEYS / NATIVE_GRASS_MAP_KEYS, which are RELEASE lists that change only in the promotion commit (which then adds both keys and removes
-# them from this tuple); no authored_borders (the AirPit shape), no emission cap or floor (the strongest emissive material is 1.43), no shader fallback
-# names and no distant shadow rows (lights hand-off 6.1: no rows needed).
-OMITTED_SIDECAR_KEYS = ("has_native_water", "has_native_grass", "authored_borders", "emission_cap", "emission_floor", "shader_fallback_names",
+# Keys the sidecar must NOT carry, and why: no authored_borders (the AirPit shape), no emission cap or floor (the strongest emissive material is 1.43), no shader
+# fallback names and no distant shadow rows (lights hand-off 6.1: no rows needed). has_native_water and has_native_grass moved to DECIDED_SIDECAR_KEYS with the
+# 1.0.0 promotion, which added Prison to NATIVE_WATER_MAP_KEYS and NATIVE_GRASS_MAP_KEYS.
+OMITTED_SIDECAR_KEYS = ("authored_borders", "emission_cap", "emission_floor", "shader_fallback_names",
                         "distant_shadow_caster_paths")
 
 # Anchors: every position is read from the tracked sidecars (no literal copy of a position).

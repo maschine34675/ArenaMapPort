@@ -40,7 +40,7 @@ namespace ArenaMapPort.Client
     /// consequence, not a separately heard item). Revision 4 of <see cref="Migrate"/> moves a saved Yard mix that still equals the start mix (3 / 0.1 / 2, saved at any revision 0 to 3) to the new default once and as a whole;
     /// every other saved Yard mix and every other map stay as they are (a saved Equator, Bay5 or Air Pit mix equal to its <c>PreviousValues</c> at revision 3 is a mix the user chose after
     /// the 2026-10-14 migration, so revision 4 never reuses the generic rule). Not host-checked yet.
-    /// Prison (release 1.0.0 Phase A, 2026-11-28; Catalog-only, its profile waits in <see cref="AmbientAudioProfiles.Staged"/>) starts with gain 3 dB, offset 0.1 and range 2, Yard's computed start and not heard: the
+    /// Prison (release 1.0.0 Phase A, 2026-11-28; in the profile table since the promotion of 2026-11-28 (umbrella S3)) starts with gain 3 dB, offset 0.1 and range 2, Yard's computed start and not heard: the
     /// volume is <c>volume * gain + offset</c> (gain 3 dB = x1.413) and Prison is exterior-loud and interior-quiet: its 29 <c>CommonAmbientOutGroup</c> players have the median volume 0.30 (0.10 to 1.0; the
     /// two <c>far_fight</c> players 0.84 and 1.0 reach 150 m), its 20 <c>CommonAmbientInGroup</c> players the median 0.10 (the three <c>cracles</c> 0.075, the four zero-minDistance <c>water_drops</c> 0.10 with a 5 m reach,
     /// the <c>sbau</c> 0.30) and the water loop of the spline chain 0.08 (reach 30 m). Bowl's offset 0.4 would lift the drips to 0.54 and the crackles to 0.51 (five to seven times their authored level) and
@@ -50,7 +50,7 @@ namespace ArenaMapPort.Client
     /// would carry the winds to 45 m across the whole area. The exterior is already 2.2 times Yard's computed level and Yard's author raised Yard only after listening (5 dB / 0.1 / 3): this start is deliberately
     /// the quiet side, untried. Its keys are new, so no migration step touches them: <c>PreviousValues</c> equals <c>Values</c> (a saved start mix "moves" to itself at revision 3), <see cref="HasLegacyMix"/> is false
     /// and revision 4 names Yard only.
-    /// Railway Station (release 1.0.0 Phase A, 2026-11-28; Catalog-only, its profile waits in <see cref="AmbientAudioProfiles.Staged"/>) starts with gain 3 dB, offset 0.2 and range 2.5, a start value until a
+    /// Railway Station (release 1.0.0 Phase A, 2026-11-28; in the profile table since the promotion of 2026-11-28 (umbrella S3)) starts with gain 3 dB, offset 0.2 and range 2.5, a start value until a
     /// listening pass, computed from the authored volumes and not heard: its 43 players are all one interior group (<c>CommonAmbientInGroup</c>, bus <c>CommonAmbInEffects</c>, no exterior group) with the volumes
     /// 0.06 x5 (<c>water_drops</c>), 0.08 x7, 0.10 x14 (the median), 0.19 x3, 0.28 x10 (<c>indoor_wind</c>), 0.30 x3 and 1.0 x1 (<c>train_far</c>, reach 100 m). The volume is <c>volume * gain + offset</c>
     /// (gain 3 dB = x1.413): Equator's row (2 dB, 0.4, 2.5), the one interior-only map the author has listened to, would put the 0.06 drops at 0.48 and the median at 0.53 (0.90 of it against the authored 0.6) and flatten the

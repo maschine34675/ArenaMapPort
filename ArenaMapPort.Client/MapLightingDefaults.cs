@@ -52,7 +52,7 @@ namespace ArenaMapPort.Client
         }
 
         /// <summary>
-        /// Defaults for <c>Lighting (&lt;mapKey&gt;)</c>. Rig-active maps (Equator, Bay5, AirPit, Bowl, Iceberg, AutoService, Yard and, pending their promotion, Prison and Railway Station) get the
+        /// Defaults for <c>Lighting (&lt;mapKey&gt;)</c>. Rig-active maps (Equator, Bay5, AirPit, Bowl, Iceberg, AutoService, Yard, Prison and Railway Station) get the
         /// Reserve donor set; every other key gets Donor "Off" with neutral values, a complete no-op.
         /// The tuned values below the donor set are map-specific on purpose: Equator's were accepted on the
         /// host (ambient 0.5, reflection 0.85, indoor reflection 0.95, specular cap 0.3, cover 30 percent for
@@ -68,7 +68,7 @@ namespace ArenaMapPort.Client
             bool iceberg = mapKey == ArenaMapRegistry.Iceberg.Key; // PLAN-ICEBERG item 12, 2026-10-30
             bool autoService = mapKey == ArenaMapRegistry.AutoService.Key; // PLAN-AUTOSERVICE item 12, 2026-11-11
             bool yard = mapKey == ArenaMapRegistry.Yard.Key; // PLAN-YARD item 13, 2026-11-20 (promoted with item 15, 2026-11-21)
-            // Prison and Railway Station (release 1.0.0 Phase B, 2026-11-28): Catalog-only until the lock-step promotion, so these rows are dormant until it (WeatherRig.BindConfig, the only
+            // Prison and Railway Station (release 1.0.0 Phase B, 2026-11-28): registered by the lock-step promotion of 2026-11-28 (umbrella S3), so these rows are live (WeatherRig.BindConfig, the only
             // caller, takes a map from the registry); an unlisted map would silently get Donor Off and ZeroLevel 0.
             bool prison = mapKey == ArenaMapRegistry.Prison.Key;
             bool railwayStation = mapKey == ArenaMapRegistry.RailwayStation.Key;

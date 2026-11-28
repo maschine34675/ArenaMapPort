@@ -1601,7 +1601,7 @@ def format_text(rep: dict) -> str:
 
 def build_parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--stem", required=True, help="map stem: equator, bay5, airpit, bowl, iceberg, autoservice, yard (tools/maps/<stem>*.json)")
+    ap.add_argument("--stem", required=True, help="map stem: equator, bay5, airpit, bowl, iceberg, autoservice, yard, prison, railwaystation (tools/maps/<stem>*.json)")
     ap.add_argument("--maps-dir", default=str(REPO / "tools" / "maps"), help="folder of the sidecars")
     ap.add_argument("--navmesh", help="built NavMesh bundle (default work/build/<stem>/arena_<stem>_navmesh.bundle; equator: work/build/full)")
     ap.add_argument("--package", help="extracted package folder (colliders: gate footprints, standing room, exit solid check)")

@@ -318,7 +318,15 @@ class AutoservicePinTests(unittest.TestCase):
 
 
 class PrisonPinTests(unittest.TestCase):
-    """2026-11-28: Prison joins the exporter tables (PLAN-PRISON item 14); the package is not staged until the lock-step promotion."""
+    """2026-11-28: Prison joins the exporter tables (PLAN-PRISON item 14); the package is staged since the lock-step promotion of release 1.0.0 (umbrella S3, 2026-11-28)."""
+
+    def test_prison_is_in_the_flare_list_and_the_client_array(self):
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "validate"))
+        import validate_distribution as VDIST
+        self.assertIn("arena_prison", VDIST.FLARE_MAP_KEYS)
+        source = (Path(__file__).resolve().parents[2] / "ArenaMapPort.Client" / "NativeMultiFlare.cs").read_text(encoding="utf-8")
+        self.assertIn("ArenaMapRegistry.Prison", source)
 
     def test_prison_pins_scene_table_and_census(self):
         self.assertEqual(M.SCENES["arena_prison"], {
@@ -373,7 +381,15 @@ class PrisonPinTests(unittest.TestCase):
 
 
 class RailwayStationPinTests(unittest.TestCase):
-    """2026-11-28: Railway Station joins the exporter tables (PLAN-RAILWAYSTATION item 13); the package is not staged until the lock-step promotion."""
+    """2026-11-28: Railway Station joins the exporter tables (PLAN-RAILWAYSTATION item 13); the package is staged since the lock-step promotion of release 1.0.0 (umbrella S3, 2026-11-28)."""
+
+    def test_railwaystation_is_in_the_flare_list_and_the_client_array(self):
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "validate"))
+        import validate_distribution as VDIST
+        self.assertIn("arena_railwaystation", VDIST.FLARE_MAP_KEYS)
+        source = (Path(__file__).resolve().parents[2] / "ArenaMapPort.Client" / "NativeMultiFlare.cs").read_text(encoding="utf-8")
+        self.assertIn("ArenaMapRegistry.RailwayStation", source)
 
     def test_railwaystation_pins_scene_table_and_census(self):
         self.assertEqual(M.SCENES["arena_railwaystation"], {

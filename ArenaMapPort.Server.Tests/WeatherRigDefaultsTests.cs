@@ -164,10 +164,10 @@ public sealed class WeatherRigDefaultsTests
     }
 
     [Fact]
-    public void TheSevenReleasedMapsKeepEveryValueOfTheirRigRowWithTheTwoNewRowsInPlace()
+    public void TheNineReleasedMapsKeepEveryValueOfTheirRigRow()
     {
         // The whole row of each released map, spelled out here (values pinned by the tests above and by their released builds) and compared with the table: a Prison or
-        // Railway Station condition that leaks into the shared expressions (`bool rig`, the ZeroLevel ternary) moves one of these.
+        // Railway Station condition that leaks into the shared expressions (`bool rig`, the ZeroLevel ternary) moves one of these (both joined the released set with the 1.0.0 promotion).
         static Row Reserve(float zero) => new("Reserve_Base_Scripts", zero, 0.025f, true, true, 1f, 1f, 0.5f, 50, 1f, false, 1f);
         Assert.Equal(Equator, Row.Of(ArenaMapRegistry.Equator.Key));
         Assert.Equal(Bay5, Row.Of(ArenaMapRegistry.Bay5.Key));
@@ -176,6 +176,8 @@ public sealed class WeatherRigDefaultsTests
         Assert.Equal(Reserve(-3.7f), Row.Of(ArenaMapRegistry.Iceberg.Key));
         Assert.Equal(Reserve(-8.2f), Row.Of(ArenaMapRegistry.AutoService.Key));
         Assert.Equal(Reserve(1.7f), Row.Of(ArenaMapRegistry.Yard.Key));
+        Assert.Equal(Reserve(-4.9f), Row.Of(ArenaMapRegistry.Prison.Key));
+        Assert.Equal(Reserve(-5.0f), Row.Of(ArenaMapRegistry.RailwayStation.Key));
         // and the keys the table was never given stay neutral
         Assert.Equal(Neutral, Row.Of("arena_prison_spike"));
         Assert.Equal(Neutral, Row.Of(""));
@@ -185,9 +187,8 @@ public sealed class WeatherRigDefaultsTests
     public void EveryOtherCatalogMapKeepsDonorOffAndNeutralValues()
     {
         // Yard (PLAN-YARD item 13) has its own rig row; since its promotion (item 15) it is in All and drops out of the Except.
-        // Prison and Railway Station (release 1.0.0 Phase B) have rig rows of their own too and are excluded by key, so the count is the same before and after their promotion.
-        var pendingNewMaps = new[] { ArenaMapRegistry.Prison.Key, ArenaMapRegistry.RailwayStation.Key };
-        var parked = ArenaMapRegistry.Catalog.Except(ArenaMapRegistry.All).Where(m => !pendingNewMaps.Contains(m.Key)).ToArray();
+        // Prison and Railway Station (release 1.0.0) have rig rows of their own and joined All with the promotion of 2026-11-28, so they drop out of the Except too.
+        var parked = ArenaMapRegistry.Catalog.Except(ArenaMapRegistry.All).ToArray();
         Assert.Equal(5, parked.Length);
         foreach (var map in parked) Assert.Equal(Neutral, Row.Of(map.Key));
         Assert.Equal(Neutral, Row.Of("bigmap"));
@@ -200,9 +201,8 @@ public sealed class WeatherRigDefaultsTests
         var active = ArenaMapRegistry.Catalog.Where(m => MapLightingDefaults.Rig(m.Key).Donor != MapLightingDefaults.OffDonor)
             .Select(m => m.Key);
         // Yard's row exists from PLAN-YARD item 13 on and it joined ArenaMapRegistry.All with item 15: the active rigs are exactly the released set.
-        // Prison and Railway Station (release 1.0.0 Phase B) have their rows before their promotion: the union is the released set both before and after it.
-        var pendingNewMaps = new[] { ArenaMapRegistry.Prison.Key, ArenaMapRegistry.RailwayStation.Key };
-        Assert.Equal(ArenaMapRegistry.All.Select(m => m.Key).Union(pendingNewMaps).Order(), active.Order());
+        // Prison and Railway Station (release 1.0.0) joined All with the promotion of 2026-11-28: the active rigs are the nine released maps.
+        Assert.Equal(ArenaMapRegistry.All.Select(m => m.Key).Order(), active.Order());
     }
 
     [Fact]

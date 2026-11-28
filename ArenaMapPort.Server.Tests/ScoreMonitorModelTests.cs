@@ -148,6 +148,8 @@ public sealed class ScoreMonitorModelTests
     [InlineData("arena_iceberg", 6, 4)]      // the two word-13 boards (capture point status, by inference) stay dark
     [InlineData("arena_autoservice", 4, 4)]
     [InlineData("arena_yard", 8, 8)]
+    [InlineData("arena_prison", 12, 12)]            // six timers and six alive boards, all active in the scene (release 1.0.0)
+    [InlineData("arena_railwaystation", 15, 15)]    // seven timers, one score board, seven alive boards, all active in the scene (release 1.0.0)
     public void OnlyTheActiveRowsWithAFaceAreUsable(string key, int rows, int usable)
     {
         var map = ArenaMapRegistry.All.Single(m => m.Key == key);

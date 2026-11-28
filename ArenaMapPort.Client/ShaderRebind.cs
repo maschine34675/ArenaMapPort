@@ -322,7 +322,7 @@ namespace ArenaMapPort.Client
             // ShaderStandinPolicy: Bay5 behind the legacy
             // EnableShaderFallbacks switch (default OFF, plain swap, as before), AirPit behind
             // AirPitShaderStandins (default ON, only its four names, plus ShaderStandins' texture/float work), Bowl and
-            // AutoService and Yard behind their own switches (BowlShaderStandins, AutoServiceShaderStandins, YardShaderStandins; AutoService and Yard with the cloth work too),
+            // AutoService, Yard and Railway Station behind their own switches (BowlShaderStandins, AutoServiceShaderStandins, YardShaderStandins, RailwayStationShaderStandins; AutoService, Yard and Railway Station with the cloth work too), Prison never (no rows),
             // every other map never — several of these names (Cloth/ClothShader,
             // Custom/Billboard_FogSheet_Simple) are also used on arena_equator, which was never evaluated
             // with these unverified substitutes (adversarial review). Widening it needs its own review.
@@ -331,7 +331,7 @@ namespace ArenaMapPort.Client
                 ShaderStandinPolicy.FallbacksActive(map.Key,
                     _enableShaderFallbacks != null && _enableShaderFallbacks.Value, ShaderStandins.AirPitStandinsEnabled,
                     ShaderStandins.BowlStandinsEnabled, ShaderStandins.AutoServiceStandinsEnabled,
-                    ShaderStandins.YardStandinsEnabled) &&
+                    ShaderStandins.YardStandinsEnabled, ShaderStandins.RailwayStationStandinsEnabled) &&
                 ShaderStandinPolicy.TryGetFallback(map.Key, originalName, out var fallbackName))
             {
                 target = FindLoadedExact(fallbackName) ?? Shader.Find(fallbackName);

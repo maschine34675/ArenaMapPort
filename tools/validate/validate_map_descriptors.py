@@ -1271,25 +1271,26 @@ def registry_entries(text: str) -> dict[str, dict]:
 # staged on feature/iceberg, not released yet (its bundles wait for the first Unity build).
 # Autoservice joined with PLAN-AUTOSERVICE item 12 (2026-11-11) in the same state (its bundles wait for U1, item 13).
 # Yard joined with PLAN-YARD item 15 (2026-11-21) in the same state (bundles at item 16, key at item 17).
-RELEASE_MAP_NAMES = ("Equator", "Bay5", "AirPit", "Bowl", "Iceberg", "AutoService", "Yard")
-RELEASE_MAP_KEYS = ("arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard")
-# Released maps that have NO spectator crowd (Iceberg only since Autoservice's crowd, PLAN-AUTOSERVICE phase C, 2026-11-11; PLAN-ICEBERG "No spectator crowd and no murmur bed", 2026-10-30: Iceberg's scenes hold no crowd objects,
+# Prison and RailwayStation joined with umbrella S3 of PLAN-1.0.0 (2026-11-28), the lock-step promotion of release 1.0.0 (their bundles and keys come with the first staging).
+RELEASE_MAP_NAMES = ("Equator", "Bay5", "AirPit", "Bowl", "Iceberg", "AutoService", "Yard", "Prison", "RailwayStation")
+RELEASE_MAP_KEYS = ("arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard", "arena_prison", "arena_railwaystation")
+# Released maps that have NO spectator crowd (Iceberg, and since the promotion of release 1.0.0, 2026-11-28, Prison and Railway Station: decided crowdless in PLAN-1.0.0; Iceberg alone since Autoservice's crowd, PLAN-AUTOSERVICE phase C, 2026-11-11; PLAN-ICEBERG "No spectator crowd and no murmur bed", 2026-10-30: Iceberg's scenes hold no crowd objects,
 # only 12 FansAmbient sound entries). They get no spectators/<key>/ package and no crowd murmur: everything that would otherwise demand a crowd
 # for every released map (the packer's rules and required files, the distribution validator) reads this one list; the crowd maps themselves are
 # extract_spectator.MAP_SCENES, and tools/tests/test_crowdless_maps.py pins that both sets partition the release and that the client's
 # ArenaSpectators.DesignScene returns null for exactly these keys. Adding a map here is a decision, never a way around a missing package.
-CROWDLESS_MAP_KEYS = ("arena_iceberg",)
+CROWDLESS_MAP_KEYS = ("arena_iceberg", "arena_prison", "arena_railwaystation")
 # Maps with a native sea-water package, the ONE list validate_distribution (WATER_MAP_KEYS: the exact file set under water/), the packer (the required
 # files of the map's part) and the extractor's table (extract_water.MAPS, pinned by tools/tests/test_water_extraction.py) agree on. native_water_errors
 # makes every sidecar's has_native_water and every descriptor's HasNativeWater equal to membership here. Bay5's harbor (2026-09-28) and Iceberg's sea
-# (2026-10-31); Equator, AirPit and Bowl have no sea mesh. Adding a map is a decision with an export (extract_water.py --map), a csproj row and a host look.
-NATIVE_WATER_MAP_KEYS = ("arena_bay5", "arena_iceberg")
+# (2026-10-31) and Prison's sea (2026-11-28); Equator, AirPit, Bowl and Railway Station have no sea mesh. Adding a map is a decision with an export (extract_water.py --map), a csproj row and a host look.
+NATIVE_WATER_MAP_KEYS = ("arena_bay5", "arena_iceberg", "arena_prison")
 # Maps with Arena grass that ships as the additional grass bundle bundles/<key>_grass.bundle (the project's grass pack, AMPB-encrypted with the map's
 # own key; user decision 2026-11-21 "das gras als zusaetzliches bundle ausliefern, standardmaessig an. auf alle maps anwenden"). The ONE list
 # validate_distribution (GRASS_MAP_KEYS: a grass bundle exists for exactly these maps), validate_port (the staged copy against work/build/grass),
 # the packer (the file of the map's part) and the grass pack tool agree on; native_grass_errors makes every sidecar's has_native_grass and every
-# descriptor's HasNativeGrass equal to membership here. Equator, Bay5, AirPit and Chop Shop have no Arena grass. Registry order.
-NATIVE_GRASS_MAP_KEYS = ("arena_bowl", "arena_iceberg", "arena_yard")
+# descriptor's HasNativeGrass equal to membership here. Equator, Bay5, AirPit and Chop Shop have no Arena grass. Registry order (Prison and Railway Station joined with release 1.0.0).
+NATIVE_GRASS_MAP_KEYS = ("arena_bowl", "arena_iceberg", "arena_yard", "arena_prison", "arena_railwaystation")
 
 
 def registry_membership_errors(text: str, entries: dict) -> list[str]:

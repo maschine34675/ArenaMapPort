@@ -444,9 +444,9 @@ class SidecarTests(unittest.TestCase):
         yard = json.loads((REPO / "tools" / "maps" / "yard.json").read_text(encoding="utf-8"))
         self.assertEqual(VD.door_pose_errors(yard, REPO / "tools" / "maps" / "yard.doors.json", entries["Yard"].get("DoorPoses")), [])   # Yard, since item 10 part 2 (registered since item 15)
         prison = json.loads((REPO / "tools" / "maps" / "prison.json").read_text(encoding="utf-8"))
-        self.assertEqual(VD.door_pose_errors(prison, REPO / "tools" / "maps" / "prison.doors.json", entries["Prison"].get("DoorPoses")), [])   # Prison, since PLAN-PRISON item 10 (Catalog only until the promotion)
+        self.assertEqual(VD.door_pose_errors(prison, REPO / "tools" / "maps" / "prison.doors.json", entries["Prison"].get("DoorPoses")), [])   # Prison, since PLAN-PRISON item 10 (promoted with release 1.0.0; Catalog only until the promotion)
         railway = json.loads((REPO / "tools" / "maps" / "railwaystation.json").read_text(encoding="utf-8"))
-        self.assertEqual(VD.door_pose_errors(railway, REPO / "tools" / "maps" / "railwaystation.doors.json", entries["RailwayStation"].get("DoorPoses")), [])   # Railway Station, since PLAN-RAILWAYSTATION item 9 (Catalog only until the promotion)
+        self.assertEqual(VD.door_pose_errors(railway, REPO / "tools" / "maps" / "railwaystation.doors.json", entries["RailwayStation"].get("DoorPoses")), [])   # Railway Station, since PLAN-RAILWAYSTATION item 9 (promoted with release 1.0.0; Catalog only until the promotion)
         for name, entry in entries.items():
             if name not in ("Bowl", "Equator", "Bay5", "AirPit", "Iceberg", "AutoService", "Yard", "Prison", "RailwayStation"):     # the six released maps, Yard, Prison and Railway Station; the spike maps carry none
                 self.assertIsNone(entry.get("DoorPoses"), name)
@@ -3238,7 +3238,7 @@ class RealYardTests(unittest.TestCase):
 
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Prison (PLAN-PRISON item 9, 2026-11-28): two DotAnimators below DOORS of Arena_Prison_TeamFight_DesignStuff (level 103), one kind-1 move element
-# each, linear, no rotation, no switch, no lamp group, no new ease. Catalog-only until the promotion: the registry mirrors the rows since 2026-11-28 (PENDING_MIRROR_KEYS is empty).
+# each, linear, no rotation, no switch, no lamp group, no new ease. Promoted with release 1.0.0 (umbrella S3, 2026-11-28); the registry mirrors the rows since 2026-11-28 (PENDING_MIRROR_KEYS is empty).
 # ---------------------------------------------------------------------------------------------------------------------------------
 
 PRISON_SCENE = "Arena_Prison_TeamFight_DesignStuff"
@@ -3291,7 +3291,7 @@ class PrisonDoorSidecarTests(unittest.TestCase):
 
     def test_the_rows_validate_against_the_registry_now_that_prison_is_not_pending(self):
         self.assertNotIn("arena_prison", VD.PENDING_MIRROR_KEYS)                           # PLAN-PRISON item 10: the descriptor row carries the rows
-        self.assertNotIn("arena_prison", VD.RELEASE_MAP_KEYS)                              # Catalog-only until the promotion
+        self.assertIn("arena_prison", VD.RELEASE_MAP_KEYS)                                 # promoted with release 1.0.0 (umbrella S3)
         path = REPO / "tools" / "maps" / "prison.doors.json"
         descriptor = prison_descriptor()
         registry = VD.registry_entries((REPO / "ArenaMapPort.Shared" / "ArenaMapDescriptor.cs").read_text(encoding="utf-8"))["Prison"]["DoorPoses"]
@@ -3408,7 +3408,7 @@ class RealPrisonDoorTests(unittest.TestCase):
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Railway Station (PLAN-RAILWAYSTATION item 8, 2026-11-28): eight DotAnimators below DOORS of Arena_Train_TeamFight_DesignStuff (level 159), one kind-1 move
 # element each, linear 2.0 s, no rotation, no switch, no lamp group, no new ease: the four sliding gates (a Left and a Right leaf each, barrier
-# DOORS/Sliding_Doors (n), unique names so no `at`). Catalog-only until the promotion: the registry mirrors the rows since 2026-11-28 (PENDING_MIRROR_KEYS is empty).
+# DOORS/Sliding_Doors (n), unique names so no `at`). Promoted with release 1.0.0 (umbrella S3, 2026-11-28); the registry mirrors the rows since 2026-11-28 (PENDING_MIRROR_KEYS is empty).
 # ---------------------------------------------------------------------------------------------------------------------------------
 
 RAILWAY_SCENE = "Arena_Train_TeamFight_DesignStuff"
@@ -3452,7 +3452,7 @@ class RailwayStationDoorSidecarTests(unittest.TestCase):
 
     def test_the_rows_validate_against_the_registry_now_that_railway_station_is_not_pending(self):
         self.assertNotIn("arena_railwaystation", VD.PENDING_MIRROR_KEYS)                   # PLAN-RAILWAYSTATION item 9: the descriptor row carries the rows
-        self.assertNotIn("arena_railwaystation", VD.RELEASE_MAP_KEYS)                      # Catalog-only until the promotion
+        self.assertIn("arena_railwaystation", VD.RELEASE_MAP_KEYS)                         # promoted with release 1.0.0 (umbrella S3)
         path = REPO / "tools" / "maps" / "railwaystation.doors.json"
         descriptor = railway_descriptor()
         registry = VD.registry_entries((REPO / "ArenaMapPort.Shared" / "ArenaMapDescriptor.cs").read_text(encoding="utf-8"))["RailwayStation"]["DoorPoses"]

@@ -25,7 +25,7 @@ namespace ArenaMapPort.Client
     }
 
     /// <summary>
-    /// The colours of the grass and the season rule. The three grass maps (Bowl, Iceberg, Yard) carry the same GrassInitialization colour lists (G2 section 7: the three scenes differ only in the placement file name;
+    /// The colours of the grass and the season rule. The first three grass maps (Bowl, Iceberg, Yard; Prison and Railway Station joined with release 1.0.0) carry the same GrassInitialization colour lists (G2 section 7: the three scenes differ only in the placement file name;
     /// tools/extract/extract_grass.py proves it for Bowl and Iceberg against the constants below and fails when a map differs, in which case the lists become per-map). Yard is a summer map (user, 2026-11-08 "sommer reicht"), and the host runs whatever season the server reports (AutumnLate on 2026-11-21): EFT's own
     /// GrassInitialization.SetSeasonsMaterials would pick the SeasonsColors list for Autumn, Spring and AutumnLate and the WinterColors list (white) for Winter and SpringEarly, and throws on anything else
     /// (Storm). The port never calls it and never forwards a season: the grass takes Arena's Summer lists (DryColor, HealthyColor) always, whatever <see cref="ForSeason"/> is asked.

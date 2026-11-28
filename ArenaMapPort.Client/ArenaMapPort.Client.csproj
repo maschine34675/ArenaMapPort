@@ -17,7 +17,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>maschine-ArenaMapPort.Client</AssemblyName>
     <RootNamespace>ArenaMapPort.Client</RootNamespace>
-    <Description>Loads and repairs the Equator, Bay5, Air Pit, Bowl, Iceberg, Chop Shop and Block Arena maps in SPT.</Description>
+    <Description>Loads and repairs the Equator, Bay5, Air Pit, Bowl, Iceberg, Chop Shop, Block, Fort and Skybridge Arena maps in SPT.</Description>
     <Company>https://github.com/maschine34675/ArenaMapPort</Company>
     <Authors>maschine</Authors>
     <Version>0.7.0</Version>
@@ -188,7 +188,7 @@
        ArenaMapPort has no runtime consumers and does not distribute them. -->
 
   <!-- The crowd maps are extract_spectator.MAP_SCENES (Equator, Bay5, AirPit, Bowl, Autoservice since 2026-11-11, Yard since 2026-11-21 (PLAN-YARD item 15); the fans of both sit in their TeamFight design scene); stage_spectators.py stages exactly those.
-       Iceberg has no crowd and no murmur bed: it is validate_map_descriptors.CROWDLESS_MAP_KEYS, so nothing is staged for it and nothing demands a package. -->
+       Iceberg, Prison and Railway Station (release 1.0.0 umbrella S3, 2026-11-28) have no crowd and no murmur bed: they are validate_map_descriptors.CROWDLESS_MAP_KEYS, so nothing is staged for them and nothing demands a package. -->
   <Target Name="ArenaMapPortStageSpectator" AfterTargets="ArenaMapPortDistCopy" Condition="'$(Configuration)'=='Release'">
     <Exec Command="python &quot;$(MSBuildThisFileDirectory)..\tools\extract\stage_spectators.py&quot; stage --output &quot;$(ArenaMapPortDistDir)\spectators&quot;" />
   </Target>
@@ -260,7 +260,7 @@
     <Copy SourceFiles="@(ArenaMapPortOverview->'$(ArenaMapPortOverviewRoot)\%(Identity)')" DestinationFiles="@(ArenaMapPortOverview->'$(ArenaMapPortDistDir)\dynamicmaps\%(Identity)')" />
   </Target>
 
-  <!-- PLAN-TWO-MAPS item 8 (AirPit joined by PLAN-AIRPIT item 20, Bowl by PLAN-BOWL item 8/15, Iceberg by PLAN-ICEBERG item 12, Autoservice by PLAN-AUTOSERVICE item 12, Yard by PLAN-YARD item 15): AiAnchors.cs reads <plugin>/ai/<key>.ai.json at
+  <!-- PLAN-TWO-MAPS item 8 (AirPit joined by PLAN-AIRPIT item 20, Bowl by PLAN-BOWL item 8/15, Iceberg by PLAN-ICEBERG item 12, Autoservice by PLAN-AUTOSERVICE item 12, Yard by PLAN-YARD item 15, Prison and Railway Station by release 1.0.0 umbrella S3): AiAnchors.cs reads <plugin>/ai/<key>.ai.json at
        raid start, <key> being the map key without its "arena_" prefix. The sidecars are git-tracked
        (tools/maps/*.ai.json, written by tools/extract/extract_ai_anchors.py), so they are staged with the DLL on
        every Release build, DllOnly included. One row per released map that has a sidecar. -->
@@ -273,6 +273,8 @@
       <ArenaMapPortAiSidecar Include="$(MSBuildThisFileDirectory)..\tools\maps\iceberg.ai.json" />
       <ArenaMapPortAiSidecar Include="$(MSBuildThisFileDirectory)..\tools\maps\autoservice.ai.json" />
       <ArenaMapPortAiSidecar Include="$(MSBuildThisFileDirectory)..\tools\maps\yard.ai.json" />
+      <ArenaMapPortAiSidecar Include="$(MSBuildThisFileDirectory)..\tools\maps\prison.ai.json" />
+      <ArenaMapPortAiSidecar Include="$(MSBuildThisFileDirectory)..\tools\maps\railwaystation.ai.json" />
     </ItemGroup>
     <Error Condition="!Exists('%(ArenaMapPortAiSidecar.Identity)')" Text="[ArenaMapPort] missing AI sidecar %(ArenaMapPortAiSidecar.Identity)" />
     <MakeDir Directories="$(ArenaMapPortDistDir)\ai" />
@@ -285,8 +287,8 @@
     <PropertyGroup>
       <ArenaMapPortAcousticsDir>$(MSBuildThisFileDirectory)..\work\extract\spatial-audio</ArenaMapPortAcousticsDir>
     </PropertyGroup>
-    <Error Condition="!Exists('$(ArenaMapPortAcousticsDir)\arena_equator\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_bay5\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_airpit\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_bowl\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_iceberg\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_autoservice\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_yard\spatial-audio.json')"
-           Text="Missing native acoustic input; run tools/extract/extract_spatial_audio.py (AirPit: --map arena_airpit, Bowl: --map arena_bowl, Iceberg: --map arena_iceberg, Autoservice: --map arena_autoservice, Yard: --map arena_yard)" />
+    <Error Condition="!Exists('$(ArenaMapPortAcousticsDir)\arena_equator\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_bay5\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_airpit\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_bowl\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_iceberg\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_autoservice\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_yard\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_prison\spatial-audio.json') Or !Exists('$(ArenaMapPortAcousticsDir)\arena_railwaystation\spatial-audio.json')"
+           Text="Missing native acoustic input; run tools/extract/extract_spatial_audio.py (AirPit: --map arena_airpit, Bowl: --map arena_bowl, Iceberg: --map arena_iceberg, Autoservice: --map arena_autoservice, Yard: --map arena_yard, Prison: --map arena_prison, Railway Station: --map arena_railwaystation)" />
     <ItemGroup>
       <ArenaMapPortAcousticFile Include="$(ArenaMapPortAcousticsDir)\arena_equator\**\spatial-audio.json;$(ArenaMapPortAcousticsDir)\arena_equator\**\source.audiobakedata;$(ArenaMapPortAcousticsDir)\arena_equator\**\*.wav"><MapKey>arena_equator</MapKey></ArenaMapPortAcousticFile>
       <ArenaMapPortAcousticFile Include="$(ArenaMapPortAcousticsDir)\arena_bay5\**\spatial-audio.json;$(ArenaMapPortAcousticsDir)\arena_bay5\**\source.audiobakedata;$(ArenaMapPortAcousticsDir)\arena_bay5\**\*.wav"><MapKey>arena_bay5</MapKey></ArenaMapPortAcousticFile>
@@ -295,6 +297,8 @@
       <ArenaMapPortAcousticFile Include="$(ArenaMapPortAcousticsDir)\arena_iceberg\**\spatial-audio.json;$(ArenaMapPortAcousticsDir)\arena_iceberg\**\source.audiobakedata;$(ArenaMapPortAcousticsDir)\arena_iceberg\**\*.wav"><MapKey>arena_iceberg</MapKey></ArenaMapPortAcousticFile>
       <ArenaMapPortAcousticFile Include="$(ArenaMapPortAcousticsDir)\arena_autoservice\**\spatial-audio.json;$(ArenaMapPortAcousticsDir)\arena_autoservice\**\source.audiobakedata;$(ArenaMapPortAcousticsDir)\arena_autoservice\**\*.wav"><MapKey>arena_autoservice</MapKey></ArenaMapPortAcousticFile>
       <ArenaMapPortAcousticFile Include="$(ArenaMapPortAcousticsDir)\arena_yard\**\spatial-audio.json;$(ArenaMapPortAcousticsDir)\arena_yard\**\source.audiobakedata;$(ArenaMapPortAcousticsDir)\arena_yard\**\*.wav"><MapKey>arena_yard</MapKey></ArenaMapPortAcousticFile>
+      <ArenaMapPortAcousticFile Include="$(ArenaMapPortAcousticsDir)\arena_prison\**\spatial-audio.json;$(ArenaMapPortAcousticsDir)\arena_prison\**\source.audiobakedata;$(ArenaMapPortAcousticsDir)\arena_prison\**\*.wav"><MapKey>arena_prison</MapKey></ArenaMapPortAcousticFile>
+      <ArenaMapPortAcousticFile Include="$(ArenaMapPortAcousticsDir)\arena_railwaystation\**\spatial-audio.json;$(ArenaMapPortAcousticsDir)\arena_railwaystation\**\source.audiobakedata;$(ArenaMapPortAcousticsDir)\arena_railwaystation\**\*.wav"><MapKey>arena_railwaystation</MapKey></ArenaMapPortAcousticFile>
     </ItemGroup>
     <Copy SourceFiles="@(ArenaMapPortAcousticFile)" DestinationFiles="@(ArenaMapPortAcousticFile->'$(ArenaMapPortDistDir)\acoustics\%(MapKey)\%(RecursiveDir)%(Filename)%(Extension)')" />
   </Target>
@@ -307,7 +311,7 @@
     <PropertyGroup>
       <ArenaMapPortGateSoundsDir>$(MSBuildThisFileDirectory)..\work\extract\gate-sounds</ArenaMapPortGateSoundsDir>
     </PropertyGroup>
-    <Error Condition="!Exists('$(ArenaMapPortGateSoundsDir)\arena_equator\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_bay5\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_airpit\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_bowl\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_iceberg\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_autoservice\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_yard\gate-sounds.json')"
+    <Error Condition="!Exists('$(ArenaMapPortGateSoundsDir)\arena_equator\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_bay5\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_airpit\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_bowl\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_iceberg\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_autoservice\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_yard\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_prison\gate-sounds.json') Or !Exists('$(ArenaMapPortGateSoundsDir)\arena_railwaystation\gate-sounds.json')"
            Text="Missing gate sound input; run tools/extract/extract_gate_sounds.py clips" />
     <ItemGroup>
       <ArenaMapPortGateSoundFile Include="$(ArenaMapPortGateSoundsDir)\arena_equator\gate-sounds.json;$(ArenaMapPortGateSoundsDir)\arena_equator\*.wav"><MapKey>arena_equator</MapKey></ArenaMapPortGateSoundFile>
@@ -317,6 +321,8 @@
       <ArenaMapPortGateSoundFile Include="$(ArenaMapPortGateSoundsDir)\arena_iceberg\gate-sounds.json;$(ArenaMapPortGateSoundsDir)\arena_iceberg\*.wav"><MapKey>arena_iceberg</MapKey></ArenaMapPortGateSoundFile>
       <ArenaMapPortGateSoundFile Include="$(ArenaMapPortGateSoundsDir)\arena_autoservice\gate-sounds.json;$(ArenaMapPortGateSoundsDir)\arena_autoservice\*.wav"><MapKey>arena_autoservice</MapKey></ArenaMapPortGateSoundFile>
       <ArenaMapPortGateSoundFile Include="$(ArenaMapPortGateSoundsDir)\arena_yard\gate-sounds.json;$(ArenaMapPortGateSoundsDir)\arena_yard\*.wav"><MapKey>arena_yard</MapKey></ArenaMapPortGateSoundFile>
+      <ArenaMapPortGateSoundFile Include="$(ArenaMapPortGateSoundsDir)\arena_prison\gate-sounds.json;$(ArenaMapPortGateSoundsDir)\arena_prison\*.wav"><MapKey>arena_prison</MapKey></ArenaMapPortGateSoundFile>
+      <ArenaMapPortGateSoundFile Include="$(ArenaMapPortGateSoundsDir)\arena_railwaystation\gate-sounds.json;$(ArenaMapPortGateSoundsDir)\arena_railwaystation\*.wav"><MapKey>arena_railwaystation</MapKey></ArenaMapPortGateSoundFile>
     </ItemGroup>
     <Copy SourceFiles="@(ArenaMapPortGateSoundFile)" DestinationFiles="@(ArenaMapPortGateSoundFile->'$(ArenaMapPortDistDir)\gate-sounds\%(MapKey)\%(Filename)%(Extension)')" />
   </Target>
@@ -332,6 +338,10 @@
            Text="Missing original Bowl flare input; run tools/extract/extract_multiflare.py --map arena_bowl --output work/extract/multiflare/arena_bowl" />
     <Error Condition="!Exists('$(ArenaMapPortFlareDir)\arena_autoservice\flares.json')"
            Text="Missing original Autoservice flare input; run tools/extract/extract_multiflare.py --map arena_autoservice --output work/extract/multiflare/arena_autoservice" />
+    <Error Condition="!Exists('$(ArenaMapPortFlareDir)\arena_prison\flares.json')"
+           Text="Missing original Prison flare input; run tools/extract/extract_multiflare.py --map arena_prison --output work/extract/multiflare/arena_prison" />
+    <Error Condition="!Exists('$(ArenaMapPortFlareDir)\arena_railwaystation\flares.json')"
+           Text="Missing original Railway Station flare input; run tools/extract/extract_multiflare.py --map arena_railwaystation --output work/extract/multiflare/arena_railwaystation" />
     <ItemGroup>
       <ArenaMapPortFlareFile Include="$(ArenaMapPortFlareDir)\arena_equator\flares.json;$(ArenaMapPortFlareDir)\arena_equator\textures\*.bin">
         <MapKey>arena_equator</MapKey>
@@ -345,6 +355,12 @@
       <ArenaMapPortFlareFile Include="$(ArenaMapPortFlareDir)\arena_autoservice\flares.json;$(ArenaMapPortFlareDir)\arena_autoservice\textures\*.bin">
         <MapKey>arena_autoservice</MapKey>
       </ArenaMapPortFlareFile>
+      <ArenaMapPortFlareFile Include="$(ArenaMapPortFlareDir)\arena_prison\flares.json;$(ArenaMapPortFlareDir)\arena_prison\textures\*.bin">
+        <MapKey>arena_prison</MapKey>
+      </ArenaMapPortFlareFile>
+      <ArenaMapPortFlareFile Include="$(ArenaMapPortFlareDir)\arena_railwaystation\flares.json;$(ArenaMapPortFlareDir)\arena_railwaystation\textures\*.bin">
+        <MapKey>arena_railwaystation</MapKey>
+      </ArenaMapPortFlareFile>
     </ItemGroup>
     <Copy SourceFiles="@(ArenaMapPortFlareFile)" DestinationFiles="@(ArenaMapPortFlareFile->'$(ArenaMapPortDistDir)\flares\%(MapKey)\%(Filename)%(Extension)')" Condition="'%(ArenaMapPortFlareFile.Extension)'=='.json'" />
     <Copy SourceFiles="@(ArenaMapPortFlareFile)" DestinationFiles="@(ArenaMapPortFlareFile->'$(ArenaMapPortDistDir)\flares\%(MapKey)\textures\%(Filename)%(Extension)')" Condition="'%(ArenaMapPortFlareFile.Extension)'=='.bin'" />
@@ -352,7 +368,7 @@
 
   <!-- Original native water settings and raw mip chains; generated from the user's Arena install by tools/extract/extract_water.py (one run per
        map, its map option names the key) into the ignored work/extract/STEM-water. One explicit list per map with a native sea (the descriptor's HasNativeWater: Bay5's harbor since
-       2026-09-28, Iceberg's sea since 2026-10-31); a missing file is an Error in Release and DllOnly builds alike. Plaintext on purpose: the textures
+       2026-09-28, Iceberg's sea since 2026-10-31, Prison's sea with release 1.0.0 umbrella S3; Railway Station has none); a missing file is an Error in Release and DllOnly builds alike. Plaintext on purpose: the textures
        are fragments of resource streams no key sample touches (the extractor refuses one that would). -->
   <Target Name="ArenaMapPortStageWater" AfterTargets="ArenaMapPortDistCopy" Condition="'$(Configuration)'=='Release'">
     <PropertyGroup>
@@ -369,6 +385,11 @@
       <ArenaMapPortWaterFile Include="$(ArenaMapPortWaterRoot)\iceberg-water\textures\normals.bin"><MapKey>arena_iceberg</MapKey><Dest>textures\normals.bin</Dest></ArenaMapPortWaterFile>
       <ArenaMapPortWaterFile Include="$(ArenaMapPortWaterRoot)\iceberg-water\textures\normalsDetails.bin"><MapKey>arena_iceberg</MapKey><Dest>textures\normalsDetails.bin</Dest></ArenaMapPortWaterFile>
       <ArenaMapPortWaterFile Include="$(ArenaMapPortWaterRoot)\iceberg-water\textures\rippleTexture.bin"><MapKey>arena_iceberg</MapKey><Dest>textures\rippleTexture.bin</Dest></ArenaMapPortWaterFile>
+      <ArenaMapPortWaterFile Include="$(ArenaMapPortWaterRoot)\prison-water\water.json"><MapKey>arena_prison</MapKey><Dest>water.json</Dest></ArenaMapPortWaterFile>
+      <ArenaMapPortWaterFile Include="$(ArenaMapPortWaterRoot)\prison-water\textures\foam.bin"><MapKey>arena_prison</MapKey><Dest>textures\foam.bin</Dest></ArenaMapPortWaterFile>
+      <ArenaMapPortWaterFile Include="$(ArenaMapPortWaterRoot)\prison-water\textures\normals.bin"><MapKey>arena_prison</MapKey><Dest>textures\normals.bin</Dest></ArenaMapPortWaterFile>
+      <ArenaMapPortWaterFile Include="$(ArenaMapPortWaterRoot)\prison-water\textures\normalsDetails.bin"><MapKey>arena_prison</MapKey><Dest>textures\normalsDetails.bin</Dest></ArenaMapPortWaterFile>
+      <ArenaMapPortWaterFile Include="$(ArenaMapPortWaterRoot)\prison-water\textures\rippleTexture.bin"><MapKey>arena_prison</MapKey><Dest>textures\rippleTexture.bin</Dest></ArenaMapPortWaterFile>
     </ItemGroup>
     <Error Condition="!Exists('%(ArenaMapPortWaterFile.Identity)')" Text="Missing native water input %(ArenaMapPortWaterFile.Identity); run tools/extract/extract_water.py --map %(ArenaMapPortWaterFile.MapKey)" />
     <Copy SourceFiles="@(ArenaMapPortWaterFile)" DestinationFiles="@(ArenaMapPortWaterFile->'$(ArenaMapPortDistDir)\water\%(MapKey)\%(Dest)')" />
@@ -429,6 +450,16 @@
            its preset bundle lands in the same shared preset dir. The map has a spectator crowd (27 fans) and a DynamicMaps overview, but no flare package
            or native water; its overview, acoustics and gate sounds have their own staging targets. -->
       <ArenaMapPortYardBuildDir>$(MSBuildThisFileDirectory)..\work\build\yard</ArenaMapPortYardBuildDir>
+      <!-- Prison (docs/PLAN-PRISON.md, release 1.0.0 umbrella S3): tools/build_all.ps1 -MapKey arena_prison -MapDescriptor D:/ArenaMapPort/tools/maps/prison.json
+           -PackageDir D:/ArenaMapPort/work/extract/prison-native-v2 -FullMap -OutputDir D:/ArenaMapPort/work/build/prison (the first Unity build, built 2026-11-28);
+           its preset bundle lands in the same shared preset dir. The map has no spectator crowd and no DynamicMaps overview yet (umbrella S7); it has flares, native sea
+           water and grass, and its acoustics and gate sounds have their own staging targets. -->
+      <ArenaMapPortPrisonBuildDir>$(MSBuildThisFileDirectory)..\work\build\prison</ArenaMapPortPrisonBuildDir>
+      <!-- Railway Station (docs/PLAN-RAILWAYSTATION.md, release 1.0.0 umbrella S3): tools/build_all.ps1 -MapKey arena_railwaystation -MapDescriptor
+           D:/ArenaMapPort/tools/maps/railwaystation.json -PackageDir D:/ArenaMapPort/work/extract/railwaystation-native-v2 -FullMap -OutputDir
+           D:/ArenaMapPort/work/build/railwaystation (the first Unity build, built 2026-11-28); its preset bundle lands in the same shared preset dir. The map has no spectator
+           crowd, no native water and no DynamicMaps overview yet (umbrella S7); it has flares and grass, and its acoustics and gate sounds have their own staging targets. -->
+      <ArenaMapPortRailwayStationBuildDir>$(MSBuildThisFileDirectory)..\work\build\railwaystation</ArenaMapPortRailwayStationBuildDir>
       <!-- The grass packs (the plaintext of the staged <map key>_grass.bundle files), written by python tools/extract/extract_grass.py pack (all maps); ignored work/ output, never in git. -->
       <ArenaMapPortGrassBuildDir>$(MSBuildThisFileDirectory)..\work\build\grass</ArenaMapPortGrassBuildDir>
     </PropertyGroup>
@@ -479,17 +510,29 @@
       <ArenaMapPortBundles Include="$(ArenaMapPortYardBuildDir)\arena_yard_navmesh.bundle"><MapKey>arena_yard</MapKey></ArenaMapPortBundles>
       <ArenaMapPortBundles Include="$(ArenaMapPortPresetBuildDir)\arena_yard_preset.bundle"><MapKey>arena_yard</MapKey></ArenaMapPortBundles>
       <ArenaMapPortYardShaderSidecarSrc Include="$(ArenaMapPortYardBuildDir)\material-shaders.json" />
-      <!-- The grass bundles (2026-11-21, docs/progress/native-grass.md stage 2): the additional bundle of each map with Arena grass (ArenaMapDescriptor.HasNativeGrass: Bowl, Iceberg, Yard),
+      <!-- Prison and Railway Station: same explicit-list rule (release 1.0.0 umbrella S3, 2026-11-28). Their bundles come from the first Unity builds of 2026-11-28; the
+           encrypted copies in dist/ exist only after the first staging (a two-pass: each map's key is created by its own build, see the stage commands below). -->
+      <ArenaMapPortBundles Include="$(ArenaMapPortPrisonBuildDir)\arena_prison_scenes.bundle"><MapKey>arena_prison</MapKey></ArenaMapPortBundles>
+      <ArenaMapPortBundles Include="$(ArenaMapPortPrisonBuildDir)\arena_prison_navmesh.bundle"><MapKey>arena_prison</MapKey></ArenaMapPortBundles>
+      <ArenaMapPortBundles Include="$(ArenaMapPortPresetBuildDir)\arena_prison_preset.bundle"><MapKey>arena_prison</MapKey></ArenaMapPortBundles>
+      <ArenaMapPortPrisonShaderSidecarSrc Include="$(ArenaMapPortPrisonBuildDir)\material-shaders.json" />
+      <ArenaMapPortBundles Include="$(ArenaMapPortRailwayStationBuildDir)\arena_railwaystation_scenes.bundle"><MapKey>arena_railwaystation</MapKey></ArenaMapPortBundles>
+      <ArenaMapPortBundles Include="$(ArenaMapPortRailwayStationBuildDir)\arena_railwaystation_navmesh.bundle"><MapKey>arena_railwaystation</MapKey></ArenaMapPortBundles>
+      <ArenaMapPortBundles Include="$(ArenaMapPortPresetBuildDir)\arena_railwaystation_preset.bundle"><MapKey>arena_railwaystation</MapKey></ArenaMapPortBundles>
+      <ArenaMapPortRailwayStationShaderSidecarSrc Include="$(ArenaMapPortRailwayStationBuildDir)\material-shaders.json" />
+      <!-- The grass bundles (2026-11-21, docs/progress/native-grass.md stage 2): the additional bundle of each map with Arena grass (ArenaMapDescriptor.HasNativeGrass: Bowl, Iceberg, Yard, Prison, Railway Station),
            the project's own grass pack (format AMGP, NOT a Unity AssetBundle) built without Unity by python tools/extract/extract_grass.py pack (all maps) into work/build/grass. They are a hard
            input of a non-DllOnly build like every other staged file, but a separate item list: validate_bundle_blocks.py reads UnityFS headers and must never see them. The stage command takes any
            number of bundle arguments; the tool encrypts them with the map's own content key like the map's three bundles (<map key>_grass.bundle is a name it accepts). -->
       <ArenaMapPortGrassBundles Include="$(ArenaMapPortGrassBuildDir)\arena_bowl_grass.bundle"><MapKey>arena_bowl</MapKey></ArenaMapPortGrassBundles>
       <ArenaMapPortGrassBundles Include="$(ArenaMapPortGrassBuildDir)\arena_iceberg_grass.bundle"><MapKey>arena_iceberg</MapKey></ArenaMapPortGrassBundles>
       <ArenaMapPortGrassBundles Include="$(ArenaMapPortGrassBuildDir)\arena_yard_grass.bundle"><MapKey>arena_yard</MapKey></ArenaMapPortGrassBundles>
+      <ArenaMapPortGrassBundles Include="$(ArenaMapPortGrassBuildDir)\arena_prison_grass.bundle"><MapKey>arena_prison</MapKey></ArenaMapPortGrassBundles>
+      <ArenaMapPortGrassBundles Include="$(ArenaMapPortGrassBuildDir)\arena_railwaystation_grass.bundle"><MapKey>arena_railwaystation</MapKey></ArenaMapPortGrassBundles>
     </ItemGroup>
     <Error Text="[ArenaMapPort] expected grass bundle missing: %(ArenaMapPortGrassBundles.Identity) -- run python tools/extract/extract_grass.py pack --map all first (it builds the grass pack of every map with Arena grass from the installed Arena into work/build/grass)"
            Condition="!Exists('%(ArenaMapPortGrassBundles.Identity)')" />
-    <Error Text="[ArenaMapPort] expected bundle missing: %(ArenaMapPortBundles.Identity) -- run tools/build_all.ps1 (full, -MapKey arena_bay5, -MapKey arena_airpit -FullMap, -MapKey arena_bowl -FullMap, -MapKey arena_iceberg -FullMap, -MapKey arena_autoservice -FullMap and -MapKey arena_yard -FullMap) and tools/preset/patch_preset.py (all seven maps) first"
+    <Error Text="[ArenaMapPort] expected bundle missing: %(ArenaMapPortBundles.Identity) -- run tools/build_all.ps1 (full, -MapKey arena_bay5, -MapKey arena_airpit -FullMap, -MapKey arena_bowl -FullMap, -MapKey arena_iceberg -FullMap, -MapKey arena_autoservice -FullMap, -MapKey arena_yard -FullMap, -MapKey arena_prison -FullMap and -MapKey arena_railwaystation -FullMap) and tools/preset/patch_preset.py (all nine maps) first"
            Condition="!Exists('%(ArenaMapPortBundles.Identity)')" />
     <Error Text="[ArenaMapPort] expected Equator material-shaders.json missing: %(ArenaMapPortShaderSidecar.Identity) -- run tools/build_all.ps1 -MapKey arena_equator first"
            Condition="!Exists('%(ArenaMapPortShaderSidecar.Identity)')" />
@@ -505,6 +548,10 @@
            Condition="!Exists('%(ArenaMapPortAutoServiceShaderSidecarSrc.Identity)')" />
     <Error Text="[ArenaMapPort] expected Yard material-shaders.json missing: %(ArenaMapPortYardShaderSidecarSrc.Identity) -- run tools/build_all.ps1 -MapKey arena_yard -FullMap first"
            Condition="!Exists('%(ArenaMapPortYardShaderSidecarSrc.Identity)')" />
+    <Error Text="[ArenaMapPort] expected Prison material-shaders.json missing: %(ArenaMapPortPrisonShaderSidecarSrc.Identity) -- run tools/build_all.ps1 -MapKey arena_prison -FullMap first"
+           Condition="!Exists('%(ArenaMapPortPrisonShaderSidecarSrc.Identity)')" />
+    <Error Text="[ArenaMapPort] expected Railway Station material-shaders.json missing: %(ArenaMapPortRailwayStationShaderSidecarSrc.Identity) -- run tools/build_all.ps1 -MapKey arena_railwaystation -FullMap first"
+           Condition="!Exists('%(ArenaMapPortRailwayStationShaderSidecarSrc.Identity)')" />
     <!-- Stage 2 of the Arena gate: the bundles are not copied, they are ENCRYPTED into dist (AMPB containers, deterministic: an unchanged
          bundle gives identical bytes and an unchanged output is left alone) and the per-map key file keys/<map>.json is written from the
          Arena installation of this machine (found through the launcher's registry entry; ArenaMapPortArena=<folder> overrides). A content
@@ -514,8 +561,8 @@
          a released map whose key file had gone missing would have been recreated silently during Iceberg's first stage. Every other build
          refuses when a map's key file is missing, because a lost key store must be restored from its backup, not recreated: a new key would make
          every released bundle of that map unreadable (integration review, 2026-10-19). A DllOnly build never gets here. -->
-    <Error Condition="'$(ArenaMapPortCreateReleaseKeys)'=='true' And '$(ArenaMapPortCreateKeyMap)'!='arena_equator' And '$(ArenaMapPortCreateKeyMap)'!='arena_bay5' And '$(ArenaMapPortCreateKeyMap)'!='arena_airpit' And '$(ArenaMapPortCreateKeyMap)'!='arena_bowl' And '$(ArenaMapPortCreateKeyMap)'!='arena_iceberg' And '$(ArenaMapPortCreateKeyMap)'!='arena_autoservice' And '$(ArenaMapPortCreateKeyMap)'!='arena_yard'"
-           Text="[ArenaMapPort] -p:ArenaMapPortCreateReleaseKeys=true creates the content key of ONE map and needs -p:ArenaMapPortCreateKeyMap=arena_equator|arena_bay5|arena_airpit|arena_bowl|arena_iceberg|arena_autoservice|arena_yard (got '$(ArenaMapPortCreateKeyMap)'); every other map's key file must already exist in work/release-keys" />
+    <Error Condition="'$(ArenaMapPortCreateReleaseKeys)'=='true' And '$(ArenaMapPortCreateKeyMap)'!='arena_equator' And '$(ArenaMapPortCreateKeyMap)'!='arena_bay5' And '$(ArenaMapPortCreateKeyMap)'!='arena_airpit' And '$(ArenaMapPortCreateKeyMap)'!='arena_bowl' And '$(ArenaMapPortCreateKeyMap)'!='arena_iceberg' And '$(ArenaMapPortCreateKeyMap)'!='arena_autoservice' And '$(ArenaMapPortCreateKeyMap)'!='arena_yard' And '$(ArenaMapPortCreateKeyMap)'!='arena_prison' And '$(ArenaMapPortCreateKeyMap)'!='arena_railwaystation'"
+           Text="[ArenaMapPort] -p:ArenaMapPortCreateReleaseKeys=true creates the content key of ONE map and needs -p:ArenaMapPortCreateKeyMap=arena_equator|arena_bay5|arena_airpit|arena_bowl|arena_iceberg|arena_autoservice|arena_yard|arena_prison|arena_railwaystation (got '$(ArenaMapPortCreateKeyMap)'); every other map's key file must already exist in work/release-keys" />
     <PropertyGroup>
       <ArenaMapPortArenaArg Condition="'$(ArenaMapPortArena)'==''">auto</ArenaMapPortArenaArg>
       <ArenaMapPortArenaArg Condition="'$(ArenaMapPortArena)'!=''">$(ArenaMapPortArena)</ArenaMapPortArenaArg>
@@ -526,6 +573,8 @@
       <ArenaMapPortCreateKey_arena_iceberg Condition="'$(ArenaMapPortCreateReleaseKeys)'=='true' and '$(ArenaMapPortCreateKeyMap)'=='arena_iceberg'">--create-key</ArenaMapPortCreateKey_arena_iceberg>
       <ArenaMapPortCreateKey_arena_autoservice Condition="'$(ArenaMapPortCreateReleaseKeys)'=='true' and '$(ArenaMapPortCreateKeyMap)'=='arena_autoservice'">--create-key</ArenaMapPortCreateKey_arena_autoservice>
       <ArenaMapPortCreateKey_arena_yard Condition="'$(ArenaMapPortCreateReleaseKeys)'=='true' and '$(ArenaMapPortCreateKeyMap)'=='arena_yard'">--create-key</ArenaMapPortCreateKey_arena_yard>
+      <ArenaMapPortCreateKey_arena_prison Condition="'$(ArenaMapPortCreateReleaseKeys)'=='true' and '$(ArenaMapPortCreateKeyMap)'=='arena_prison'">--create-key</ArenaMapPortCreateKey_arena_prison>
+      <ArenaMapPortCreateKey_arena_railwaystation Condition="'$(ArenaMapPortCreateReleaseKeys)'=='true' and '$(ArenaMapPortCreateKeyMap)'=='arena_railwaystation'">--create-key</ArenaMapPortCreateKey_arena_railwaystation>
       <ArenaMapPortStageCommon>--out-dir &quot;$(ArenaMapPortDistDir)&quot; --key-store &quot;$(ArenaMapPortReleaseKeysDir)&quot; --sources &quot;$(ArenaMapPortKeySources)&quot; --arena &quot;$(ArenaMapPortArenaArg)&quot;</ArenaMapPortStageCommon>
     </PropertyGroup>
     <Message Importance="high" Condition="'$(ArenaMapPortCreateReleaseKeys)'!='true'"
@@ -550,6 +599,12 @@
     <!-- Yard's FIRST staging creates its content key (PLAN-YARD item 17): -p:ArenaMapPortCreateReleaseKeys=true
          -p:ArenaMapPortCreateKeyMap=arena_yard once, then back up work/release-keys at once -->
     <Exec Command="&quot;$(ArenaMapPortBundleCryptExe)&quot; stage --map-key arena_yard @(ArenaMapPortBundles->WithMetadataValue('MapKey','arena_yard')->'--bundle &quot;%(FullPath)&quot;', ' ') @(ArenaMapPortGrassBundles->WithMetadataValue('MapKey','arena_yard')->'--bundle &quot;%(FullPath)&quot;', ' ') $(ArenaMapPortStageCommon) $(ArenaMapPortCreateKey_arena_yard)" StandardOutputImportance="high" />
+    <!-- Prison and Railway Station: the FIRST staging of the two creates two content keys, ONE PER BUILD (release 1.0.0 umbrella S3, docs/PLAN-1.0.0.md S5). Pass 1:
+         -p:ArenaMapPortCreateReleaseKeys=true -p:ArenaMapPortCreateKeyMap=arena_prison creates Prison's key and is expected to stop at the Railway Station command below
+         (no key for it yet, the tool's "there is no content key" failure); back work/release-keys up at once. Pass 2 with arena_railwaystation creates the second key and
+         completes (Prison's key exists then, so its command stages without the create-key flag). Prison's command stands BEFORE Railway Station's on purpose. -->
+    <Exec Command="&quot;$(ArenaMapPortBundleCryptExe)&quot; stage --map-key arena_prison @(ArenaMapPortBundles->WithMetadataValue('MapKey','arena_prison')->'--bundle &quot;%(FullPath)&quot;', ' ') @(ArenaMapPortGrassBundles->WithMetadataValue('MapKey','arena_prison')->'--bundle &quot;%(FullPath)&quot;', ' ') $(ArenaMapPortStageCommon) $(ArenaMapPortCreateKey_arena_prison)" StandardOutputImportance="high" />
+    <Exec Command="&quot;$(ArenaMapPortBundleCryptExe)&quot; stage --map-key arena_railwaystation @(ArenaMapPortBundles->WithMetadataValue('MapKey','arena_railwaystation')->'--bundle &quot;%(FullPath)&quot;', ' ') @(ArenaMapPortGrassBundles->WithMetadataValue('MapKey','arena_railwaystation')->'--bundle &quot;%(FullPath)&quot;', ' ') $(ArenaMapPortStageCommon) $(ArenaMapPortCreateKey_arena_railwaystation)" StandardOutputImportance="high" />
     <Copy SourceFiles="@(ArenaMapPortShaderSidecar)" DestinationFiles="$(ArenaMapPortDistDir)\material-shaders.arena_equator.json" SkipUnchangedFiles="false" />
     <Copy SourceFiles="@(ArenaMapPortBay5ShaderSidecarSrc)" DestinationFiles="$(ArenaMapPortDistDir)\material-shaders.arena_bay5.json" SkipUnchangedFiles="false" />
     <Copy SourceFiles="@(ArenaMapPortAirPitShaderSidecarSrc)" DestinationFiles="$(ArenaMapPortDistDir)\material-shaders.arena_airpit.json" SkipUnchangedFiles="false" />
@@ -557,6 +612,8 @@
     <Copy SourceFiles="@(ArenaMapPortIcebergShaderSidecarSrc)" DestinationFiles="$(ArenaMapPortDistDir)\material-shaders.arena_iceberg.json" SkipUnchangedFiles="false" />
     <Copy SourceFiles="@(ArenaMapPortAutoServiceShaderSidecarSrc)" DestinationFiles="$(ArenaMapPortDistDir)\material-shaders.arena_autoservice.json" SkipUnchangedFiles="false" />
     <Copy SourceFiles="@(ArenaMapPortYardShaderSidecarSrc)" DestinationFiles="$(ArenaMapPortDistDir)\material-shaders.arena_yard.json" SkipUnchangedFiles="false" />
+    <Copy SourceFiles="@(ArenaMapPortPrisonShaderSidecarSrc)" DestinationFiles="$(ArenaMapPortDistDir)\material-shaders.arena_prison.json" SkipUnchangedFiles="false" />
+    <Copy SourceFiles="@(ArenaMapPortRailwayStationShaderSidecarSrc)" DestinationFiles="$(ArenaMapPortDistDir)\material-shaders.arena_railwaystation.json" SkipUnchangedFiles="false" />
     <Message Importance="high"
              Text="[ArenaMapPort] staged %(ArenaMapPortBundles.Filename)%(ArenaMapPortBundles.Extension) from work/build ENCRYPTED into dist/.../bundles/ (key files in dist/.../keys/)" />
     <Message Importance="high"
@@ -568,6 +625,8 @@
     <Message Importance="high" Text="[ArenaMapPort] staged material-shaders.arena_iceberg.json from $(ArenaMapPortIcebergBuildDir) into dist/.../ArenaMapPort/" />
     <Message Importance="high" Text="[ArenaMapPort] staged material-shaders.arena_autoservice.json from $(ArenaMapPortAutoServiceBuildDir) into dist/.../ArenaMapPort/" />
     <Message Importance="high" Text="[ArenaMapPort] staged material-shaders.arena_yard.json from $(ArenaMapPortYardBuildDir) into dist/.../ArenaMapPort/" />
+    <Message Importance="high" Text="[ArenaMapPort] staged material-shaders.arena_prison.json from $(ArenaMapPortPrisonBuildDir) into dist/.../ArenaMapPort/" />
+    <Message Importance="high" Text="[ArenaMapPort] staged material-shaders.arena_railwaystation.json from $(ArenaMapPortRailwayStationBuildDir) into dist/.../ArenaMapPort/" />
   </Target>
 
   <!-- Parked map outputs remain recoverable under work; they never enter this release. -->

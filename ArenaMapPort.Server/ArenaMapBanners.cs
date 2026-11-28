@@ -20,8 +20,8 @@ namespace ArenaMapPort.Server;
 /// Matchmaker_Banner_TheBowl / Matchmaker_Banners_Iceberg / Matchmaker_Banner_chop-shop / Matchmaker_Banner_Yard / Matchmaker_Banner_Fort / Matchmaker_Banner_SkyBridge art (extracted read-only by
 /// tools/extract/extract_banners.py, never committed).
 ///
-/// The maps of <see cref="ArenaMapRegistry.All"/> only (Equator, Bay5, AirPit, Bowl, Iceberg, Chop Shop and Yard; Bowl joined
-/// with PLAN-BOWL item 8, 2026-10-18, Iceberg's row with PLAN-ICEBERG item 10, 2026-10-30, Yard's with PLAN-YARD item 15, 2026-11-21) — deliberately NOT a field on
+/// The maps of <see cref="ArenaMapRegistry.All"/> only (Equator, Bay5, AirPit, Bowl, Iceberg, Chop Shop, Yard, Prison and Railway Station; Bowl joined
+/// with PLAN-BOWL item 8, 2026-10-18, Iceberg's row with PLAN-ICEBERG item 10, 2026-10-30, Yard's with PLAN-YARD item 15, 2026-11-21, Prison's and Railway Station's with umbrella S3 of PLAN-1.0.0, 2026-11-28) — deliberately NOT a field on
 /// <see cref="ArenaMapDescriptor"/> (Shared/Client/UnityProject are out of scope for this pass;
 /// keeping it here also means the nine parked maps need no descriptor change at all to stay
 /// bannerless). <c>db/&lt;key&gt;/base.json</c> keeps shipping <c>Banners: []</c> byte-for-byte
@@ -65,8 +65,8 @@ public static class ArenaMapBanners
         // The row preceded the map's promotion into ArenaMapRegistry.All (PLAN-YARD item 15, 2026-11-21); it is only consulted for the maps of All.
         [ArenaMapRegistry.Yard.Key] = new Descriptor("arena_yard_banner", "arena_yard"),
         // Release 1.0.0 (PLAN-PRISON item 11 and PLAN-RAILWAYSTATION item 10, 2026-11-28): Arena's Matchmaker_Banner_Fort and Matchmaker_Banner_SkyBridge,
-        // extract_banners.BANNERS["arena_prison"] and ["arena_railwaystation"]. Both rows precede the maps' promotion into ArenaMapRegistry.All (the
-        // 1.0.0 lock-step promotion): they are only consulted for the maps of All, so until then they serve nothing.
+        // extract_banners.BANNERS["arena_prison"] and ["arena_railwaystation"]. Both rows preceded the maps' promotion into ArenaMapRegistry.All (the
+        // 1.0.0 lock-step promotion, umbrella S3 of PLAN-1.0.0, 2026-11-28); they are only consulted for the maps of All.
         [ArenaMapRegistry.Prison.Key] = new Descriptor("arena_prison_banner", "arena_prison"),
         [ArenaMapRegistry.RailwayStation.Key] = new Descriptor("arena_railwaystation_banner", "arena_railwaystation"),
     };

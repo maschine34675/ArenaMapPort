@@ -30,8 +30,8 @@ namespace ArenaMapPort.Client
         internal static void Install()
         {
             // Every released map that carries StaticDeferredDecal components (AirPit: 481, PLAN-AIRPIT item 19;
-            // Bowl: 766, PLAN-BOWL item 8, 2026-10-18; Iceberg: 215, PLAN-ICEBERG item 12, 2026-10-30; AutoService: 304, PLAN-AUTOSERVICE item 12, 2026-11-11; Yard: 526, PLAN-YARD item 15, 2026-11-21).
-            foreach (var map in new[] { ArenaMapRegistry.Equator, ArenaMapRegistry.Bay5, ArenaMapRegistry.AirPit, ArenaMapRegistry.Bowl, ArenaMapRegistry.Iceberg, ArenaMapRegistry.AutoService, ArenaMapRegistry.Yard })
+            // Bowl: 766, PLAN-BOWL item 8, 2026-10-18; Iceberg: 215, PLAN-ICEBERG item 12, 2026-10-30; AutoService: 304, PLAN-AUTOSERVICE item 12, 2026-11-11; Yard: 526, PLAN-YARD item 15, 2026-11-21; Prison: 213 and Railway Station: 342, release 1.0.0 umbrella S3, 2026-11-28).
+            foreach (var map in new[] { ArenaMapRegistry.Equator, ArenaMapRegistry.Bay5, ArenaMapRegistry.AirPit, ArenaMapRegistry.Bowl, ArenaMapRegistry.Iceberg, ArenaMapRegistry.AutoService, ArenaMapRegistry.Yard, ArenaMapRegistry.Prison, ArenaMapRegistry.RailwayStation })
                 Settings[map.Key] = Plugin.Instance.Settings.Bind($"Decals ({map.Key})", "Enabled", true,
                     "Render original Arena projection decals (graffiti, dirt, markings). Live comparison toggle; preserves source inactive objects.");
             SceneManager.sceneLoaded += OnSceneLoaded;

@@ -36,7 +36,7 @@ def crowd_keys():
 class PartitionTests(unittest.TestCase):
     def test_the_crowd_maps_and_the_crowdless_maps_partition_the_released_maps(self):
         crowdless = set(VD.CROWDLESS_MAP_KEYS)
-        self.assertEqual(crowdless, {"arena_iceberg"})
+        self.assertEqual(crowdless, {"arena_iceberg", "arena_prison", "arena_railwaystation"})   # Iceberg, Prison and Railway Station have no spectator crowd
         self.assertEqual(len(crowdless), len(VD.CROWDLESS_MAP_KEYS))
         self.assertFalse(crowd_keys() & crowdless)
         self.assertEqual(crowd_keys() | crowdless, set(VD.RELEASE_MAP_KEYS))
@@ -134,7 +134,7 @@ class NotYetRulesTests(unittest.TestCase):
         self.assertNotIn("arena_iceberg", VDIST.FLARE_MAP_KEYS)
         self.assertEqual(VDIST.OVERVIEW_MAP_NAMES, ("Equator", "Bay5", "AirPit", "Bowl", "Iceberg", "AutoService", "Yard"))
         # Autoservice (PLAN-AUTOSERVICE item 11/12) has a flare package: the eight gas-lamp flares of work/extract/multiflare/arena_autoservice
-        self.assertEqual(VDIST.FLARE_MAP_KEYS, ("arena_equator", "arena_bay5", "arena_bowl", "arena_autoservice"))
+        self.assertEqual(VDIST.FLARE_MAP_KEYS, ("arena_equator", "arena_bay5", "arena_bowl", "arena_autoservice", "arena_prison", "arena_railwaystation"))   # Prison and Railway Station have flare packages since the 1.0.0 promotion
 
     def test_autoservice_has_flares_and_overview_but_no_water(self):
         self.assertIn("arena_autoservice", VDIST.FLARE_MAP_KEYS)
@@ -169,7 +169,7 @@ class NotYetRulesTests(unittest.TestCase):
 
     def test_iceberg_has_native_water_since_2026_10_31(self):
         self.assertIn("arena_iceberg", VDIST.WATER_MAP_KEYS)
-        self.assertEqual(VDIST.WATER_MAP_KEYS, ("arena_bay5", "arena_iceberg"))
+        self.assertEqual(VDIST.WATER_MAP_KEYS, ("arena_bay5", "arena_iceberg", "arena_prison"))   # Prison has a native sea since the 1.0.0 promotion
         self.assertEqual(VDIST.WATER_MAP_KEYS, VD.NATIVE_WATER_MAP_KEYS)
 
     def test_the_client_csproj_stages_iceberg_overview_but_no_flare_rows(self):

@@ -42,7 +42,7 @@
 
 .PARAMETER DynamicMapsMap
   Selects Equator (default), Bay5, AirPit, Bowl, Iceberg, AutoService (Chop Shop) or Yard (Block) for DynamicMapsPackage. The selected map fixes the package
-  filename, internal map ID, image path and destination; no other map destinations are allowed.
+  filename, internal map ID, image path and destination; no other map destinations are allowed. Prison (Fort) and Railway Station (Skybridge) have no overview pack yet (umbrella item S7 of PLAN-1.0.0), so they are not values here.
 
 .PARAMETER DllOnly
   Updates maschine-ArenaMapPort.Client.dll and, by default, maschine-ArenaMapPort.Server.dll
@@ -663,7 +663,7 @@ function Invoke-LegacySpectatorTextureRemoval {
         $replacements += 'spectators/shared/' + $row.file
     }
     # the four crowd maps that ever had legacy per-map texture copies (the first four of extract_spectator.MAP_SCENES); Autoservice (crowd since 2026-11-11), Yard (crowd, promoted 2026-11-21; never
-    # released with them) and crowdless Iceberg (validate_map_descriptors.CROWDLESS_MAP_KEYS) have none, so they are not listed here
+    # released with them) and the crowdless maps Iceberg, Prison and Railway Station (validate_map_descriptors.CROWDLESS_MAP_KEYS) have none, so they are not listed here
     $maps = @('arena_airpit', 'arena_equator', 'arena_bay5', 'arena_bowl')
     foreach ($map in $maps) { $replacements += "spectators/$map/spectator.json.gz" }
     foreach ($relative in $replacements) {
@@ -852,7 +852,7 @@ foreach ($m in $Mappings) {
 # the DynamicMaps mode and the migrations never get here. Park the unfinished map's files or finish its build (build_all, then a client
 # Release build without DllOnly) before a whole-dist deploy.
 #
-# The additional grass bundle (2026-11-21, on by default): a map whose sidecar tools/maps/<stem>.json says "has_native_grass": true (Bowl, Iceberg, Yard; the one
+# The additional grass bundle (2026-11-21, on by default): a map whose sidecar tools/maps/<stem>.json says "has_native_grass": true (Bowl, Iceberg, Yard, Prison, Railway Station; the one
 # list is validate_map_descriptors.NATIVE_GRASS_MAP_KEYS, which holds every sidecar equal to it) also needs bundles/<map_key>_grass.bundle, or the deploy would
 # install a map without its grass. The sidecars are read from this script's own repo; no sidecar folder means no grass map.
 $grassMapKeys = @()

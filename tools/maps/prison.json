@@ -24,6 +24,8 @@
     0.07920660823583603
   ],
   "uses_server_time": true,
+  "has_native_water": true,
+  "has_native_grass": true,
   "opened_barriers": [
     "DOORS/SPAWN_GATE_DEF",
     "DOORS/Tower_spawn_gate"

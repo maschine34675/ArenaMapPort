@@ -10,7 +10,7 @@ starts with "UnityFS". The container is read through tools/bundle/bundle_crypt.p
 Every bundle's block table is also checked (tools/validate/validate_bundle_blocks.py, 2026-10-29): a data block with a
 compression flag and csize >= usize evidently reaches Unity's player as raw LZ4 bytes (the intermittent Equator noise).
 
-Since the grass work (2026-11-21) the maps with Arena grass (NATIVE_GRASS_MAP_KEYS: Bowl, Iceberg, Yard) carry a fourth, additional file
+Since the grass work (2026-11-21) the maps with Arena grass (NATIVE_GRASS_MAP_KEYS: Bowl, Iceberg, Yard, Prison, Railway Station) carry a fourth, additional file
 bundles/<key>_grass.bundle: an AMPB container whose plaintext is the project's grass pack ("AMGP"), not a Unity AssetBundle. It gets the container checks
 of the other bundles and a parse of the pack header (validate_grass_bundles), and none of the UnityFS ones (prefix, block table, CAB names)."""
 import json
@@ -38,8 +38,11 @@ HEX64_RE = re.compile(r'[0-9a-f]{64}')
 KEY_FILE_MAX_BYTES = 64 * 1024
 
 # Not every released map carries every optional payload. The key set of the release itself comes from
-# validate_map_descriptors.RELEASE_MAP_KEYS (seven maps since Yard, PLAN-YARD item 15, 2026-11-21; six since Autoservice, PLAN-AUTOSERVICE item 12,
-# 2026-11-11; five since Iceberg, PLAN-ICEBERG item 12, 2026-10-30). All seven have overview packs (Chop Shop joined on 2026-11-14; Yard/Block on 2026-11-21).
+# validate_map_descriptors.RELEASE_MAP_KEYS (nine maps since Prison and Railway Station, umbrella S3 of PLAN-1.0.0, 2026-11-28; seven since Yard, PLAN-YARD item 15,
+# 2026-11-21; six since Autoservice, PLAN-AUTOSERVICE item 12, 2026-11-11; five since Iceberg, PLAN-ICEBERG item 12, 2026-10-30). Seven have overview packs (Chop Shop joined
+# on 2026-11-14; Yard/Block on 2026-11-21); Prison and Railway Station have none yet (a DynamicMaps overview is umbrella item S7), so they are in no OVERVIEW_MAP_NAMES list.
+# Prison (Fort) and Railway Station (Skybridge) are crowdless (CROWDLESS_MAP_KEYS) and both have a MultiFlare package (FLARE_MAP_KEYS); Prison also has a native sea
+# (WATER_MAP_KEYS), and its acoustics folder holds two room-tone WAVs (Railway Station's one), which validate_acoustics handles by the graph's clip list.
 # Yard has no MultiFlare package (0 of its 14 flare lights are active), no native water, and a
 # crowd (extract_spectator.MAP_SCENES); its acoustics folder holds two room-tone WAVs (indoor and outdoor tone), which validate_acoustics handles by the graph's clip list. AirPit has no active flare light (item 22), so it has no
 # flare package; Bowl ships one (4 of its 28 lights are active, item 17).
@@ -49,12 +52,12 @@ KEY_FILE_MAX_BYTES = 64 * 1024
 # Autoservice (PLAN-AUTOSERVICE item 11/12) HAS a MultiFlare package (8 active gas-lamp flares, work/extract/multiflare/arena_autoservice), so it is in
 # FLARE_MAP_KEYS; it has an overview but no water; since 2026-11-11 it has a crowd (extract_spectator.MAP_SCENES), so it is not in CROWDLESS_MAP_KEYS.
 OVERVIEW_MAP_NAMES = ('Equator', 'Bay5', 'AirPit', 'Bowl', 'Iceberg', 'AutoService', 'Yard')
-FLARE_MAP_KEYS = ('arena_equator', 'arena_bay5', 'arena_bowl', 'arena_autoservice')
-# The maps with a native sea-water surface (the Sea/Plane mesh of Bay5's harbor and of Iceberg's sea, NativeWaterRepairs.cs): the one list
+FLARE_MAP_KEYS = ('arena_equator', 'arena_bay5', 'arena_bowl', 'arena_autoservice', 'arena_prison', 'arena_railwaystation')
+# The maps with a native sea-water surface (the Sea/Plane mesh of Bay5's harbor, of Iceberg's sea and of Prison's sea, NativeWaterRepairs.cs): the one list
 # validate_map_descriptors.NATIVE_WATER_MAP_KEYS, which that validator holds equal to every sidecar's has_native_water and every descriptor's
-# HasNativeWater. Equator, AirPit and Bowl carry no water package, so a water directory for any other key is parked or stray output.
+# HasNativeWater. Equator, AirPit, Bowl and Railway Station carry no water package, so a water directory for any other key is parked or stray output.
 WATER_MAP_KEYS = NATIVE_WATER_MAP_KEYS
-# The maps with Arena grass (Bowl, Iceberg, Yard; user decision 2026-11-21): each ships the additional bundle bundles/<key>_grass.bundle, an AMPB
+# The maps with Arena grass (Bowl, Iceberg, Yard; user decision 2026-11-21; Prison and Railway Station joined with release 1.0.0): each ships the additional bundle bundles/<key>_grass.bundle, an AMPB
 # container (the map's own content key) whose PLAINTEXT is the project's grass pack, not a Unity AssetBundle. The one list is
 # validate_map_descriptors.NATIVE_GRASS_MAP_KEYS (held equal to every sidecar's has_native_grass and every descriptor's HasNativeGrass); a map
 # without Arena grass must not carry a grass bundle.
@@ -68,9 +71,9 @@ GRASS_RECORD_SIZE = 68        # one placement record, the .pcl record size
 # kind -> (name, format): 1 placement records (format 0), 2 Arena's GrassTexArray (DXT5), 3 GrassNormalArray (DXT1), 4 Grass_new_1_N (DXT1)
 GRASS_KINDS = {1: ('placement', 0), 2: ('albedo array', 5), 3: ('normal array', 1), 4: ('normal texture', 1)}
 GRASS_BLOCK_BYTES = {1: 8, 5: 16}     # BC1 and BC3 bytes per 4 x 4 block
-# The clump count of each map's placement, recorded from Arena's .pcl files (size 68 x count: Bowl 7,727,724 B, Iceberg 1,047,880 B, Yard 688,976 B): a
+# The clump count of each map's placement, recorded from Arena's .pcl files (size 68 x count: Bowl 7,727,724 B, Iceberg 1,047,880 B, Yard 688,976 B, Prison 1,841,508 B, Railway Station 160,820 B): a
 # pack of another map, or of a changed Arena file, fails by count. A deliberate change of Arena's data is re-pinned here with its record.
-GRASS_PLACEMENT_RECORDS = {'arena_bowl': 113643, 'arena_iceberg': 15410, 'arena_yard': 10132}
+GRASS_PLACEMENT_RECORDS = {'arena_bowl': 113643, 'arena_iceberg': 15410, 'arena_yard': 10132, 'arena_prison': 27081, 'arena_railwaystation': 2365}
 
 
 def grass_bundle_name(key):
@@ -393,9 +396,9 @@ def _check_art_files(root, expected, label):
 
 
 # Maps whose banner and loading-screen rows exist in the extractor tables before their promotion (Yard until PLAN-YARD
-# item 15, 2026-11-21; Prison and Railway Station from the release 1.0.0 identity rows of 2026-11-28 until their lock-step promotion, which
-# empties the set again). The tables must equal the released set plus these.
-PENDING_ART_KEYS = frozenset({'arena_prison', 'arena_railwaystation'})
+# item 15, 2026-11-21; Prison and Railway Station from the release 1.0.0 identity rows of 2026-11-28 until their lock-step promotion, umbrella S3,
+# the same day). The set is empty since then; the seam stays for the next map. The tables must equal the released set plus these.
+PENDING_ART_KEYS = frozenset()
 
 
 def validate_art(plugin, server, keys):
@@ -592,7 +595,7 @@ def _file_sha256(path):
 
 
 def validate_water(plugin):
-    """Original sea water settings and raw texture mip chains of the maps in WATER_MAP_KEYS (Bay5's harbor, Iceberg's sea), staged by the
+    """Original sea water settings and raw texture mip chains of the maps in WATER_MAP_KEYS (Bay5's harbor, Iceberg's and Prison's sea), staged by the
     client csproj (Release and DllOnly) from the ignored work/extract/<stem>-water inputs of tools/extract/extract_water.py
     (docs/progress/bay5-water.md, iceberg-release.md "native sea water").
     NativeWaterRepairs.cs reads <plugin>/water/<key>/water.json at raid start: schema 1, the map's own key, and the

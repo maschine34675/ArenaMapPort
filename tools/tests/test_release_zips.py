@@ -760,6 +760,9 @@ class BuildTests(FakeRepoCase):
         self.assertEqual(release.prose_name("AutoService"), "Chop Shop")
         # Yard (PLAN-YARD item 15): the registry display is "Yard", the in-game name is "Block"
         self.assertEqual(release.prose_name("Yard"), "Block")
+        # Prison and Railway Station (release 1.0.0 promotion): the in-game names are Fort and Skybridge (the lead's defaults)
+        self.assertEqual(release.prose_name("Prison"), "Fort")
+        self.assertEqual(release.prose_name("RailwayStation"), "Skybridge")
         self.assertIn("Chop Shop and Block live in this plugin's own dynamicmaps folder", readme)
         self.assertEqual(release.MapRelease("arena_airpit", "airpit", "AirPit").display, "AirPit")
 
@@ -2799,12 +2802,12 @@ class BowlPartTests(FakeRepoCase):
 
 
 class GrassBundleTests(BowlPartTests):
-    """The additional grass bundle (2026-11-21, user decision): the maps in NATIVE_GRASS_MAP_KEYS (Bowl, Iceberg, Yard) ship bundles/<key>_grass.bundle,
+    """The additional grass bundle (2026-11-21, user decision): the maps in NATIVE_GRASS_MAP_KEYS (Bowl, Iceberg, Yard, Prison, Railway Station) ship bundles/<key>_grass.bundle,
     an AMPB container in the map's own part; every other map has no rule for one. Bowl stands for the grass maps here (the fake dist stages it for
     exactly the keys of the list); the setUp and the part test it inherits run first, then the grass rules."""
 
-    def test_the_grass_bundle_is_required_in_the_maps_part_and_the_three_maps_are_the_list(self):
-        self.assertEqual(release.NATIVE_GRASS_MAP_KEYS, ("arena_bowl", "arena_iceberg", "arena_yard"))
+    def test_the_grass_bundle_is_required_in_the_maps_part_and_the_five_maps_are_the_list(self):
+        self.assertEqual(release.NATIVE_GRASS_MAP_KEYS, ("arena_bowl", "arena_iceberg", "arena_yard", "arena_prison", "arena_railwaystation"))
         spec = release.load_spec(self.repo, maps=MAPS + (BOWL,))
         required = release.required_files(spec)
         self.assertIn(f"{PLUGIN}/bundles/arena_bowl_grass.bundle", required["bowl"])
@@ -2899,6 +2902,43 @@ class RealDistSmokeTests(unittest.TestCase):
         self.assertEqual(spec.server_dll, f"{SERVER}/maschine-ArenaMapPort.Server.dll")
         print(f"\nreal dist: {len(files)} files, 0 unclassified, parts "
               + ", ".join(f"{p.id}={len(p.files)}" for p in parts), file=sys.stderr)
+
+
+class NineMapPlanTests(unittest.TestCase):
+    """The real plan after the 1.0.0 promotion (umbrella S3, 2026-11-28): Prison and Railway Station are the eighth and ninth part with their own required files
+    (no spectator crowd, no DynamicMaps overview until S7; native sea for Prison only). Reads only the descriptor tables, never dist/."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.spec = release.load_spec(REPO, "9.9.9")
+        cls.required = release.required_files(cls.spec)
+
+    def test_the_parts_are_the_core_and_the_nine_maps_in_registry_order(self):
+        from validate_map_descriptors import RELEASE_MAP_KEYS
+        self.assertEqual(len(RELEASE_MAP_KEYS), 9)
+        self.assertEqual(list(self.required), ["core"] + [k.removeprefix("arena_") for k in RELEASE_MAP_KEYS])
+        self.assertEqual(list(self.required)[-2:], ["prison", "railwaystation"])
+
+    def test_prison_and_railway_station_require_their_bundles_grass_bundle_key_art_and_server_files(self):
+        for stem in ("prison", "railwaystation"):
+            names = set(self.required[stem])
+            key = f"arena_{stem}"
+            for leaf in (f"bundles/{key}_scenes.bundle", f"bundles/{key}_navmesh.bundle", f"bundles/{key}_preset.bundle", f"bundles/{key}_grass.bundle",
+                         f"keys/{key}.json", f"material-shaders.{key}.json", f"acoustics/{key}/spatial-audio.json", f"gate-sounds/{key}/gate-sounds.json",
+                         f"ai/{stem}.ai.json", f"loadscreens/{key}_1.jpg"):
+                self.assertIn(f"{PLUGIN}/{leaf}", names, leaf)
+            self.assertIn(f"{SERVER}/db/{key}/base.json", names)
+            self.assertIn(f"{SERVER}/banners/{key}.jpg", names)
+
+    def test_neither_has_a_crowd_or_an_overview_and_only_prison_has_a_sea(self):
+        for stem in ("prison", "railwaystation"):
+            names = self.required[stem]
+            self.assertEqual([n for n in names if "/spectators/" in n or "/dynamicmaps/" in n], [], stem)
+        self.assertTrue([n for n in self.required["prison"] if f"{PLUGIN}/water/arena_prison/" in n])
+        self.assertEqual([n for n in self.required["railwaystation"] if "/water/" in n], [])
+
+    def test_the_prose_names_are_fort_and_skybridge(self):
+        self.assertEqual([release.prose_name(m.display) for m in self.spec.maps][-2:], ["Fort", "Skybridge"])
 
 
 class PlayerTextOverviewPinTests(unittest.TestCase):

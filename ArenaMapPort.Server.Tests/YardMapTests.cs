@@ -79,9 +79,8 @@ public sealed class YardMapTests
         Assert.Contains(Yard, ArenaMapRegistry.All);
         Assert.Contains(Yard, ArenaMapRegistry.Catalog);
         Assert.Contains("arena_yard", ArenaMapRegistry.All.Select(m => m.Key));
-        Assert.Equal(7, ArenaMapRegistry.All.Count);
-        Assert.Equal(Yard, ArenaMapRegistry.All[^1]);                                // joined after Autoservice, last in the release order
-        Assert.Equal(ArenaMapRegistry.AutoService, ArenaMapRegistry.All[^2]);
+        Assert.Equal(Yard, ArenaMapRegistry.All[^3]);                                // joined after Autoservice; Prison and Railway Station follow it since release 1.0.0
+        Assert.Equal(ArenaMapRegistry.AutoService, ArenaMapRegistry.All[^4]);
         // the regenerated base.json carries the descriptor's identity, not the spike's placeholder
         Assert.Equal(Yard.LocaleName, server.RootElement.GetProperty("Name").GetString());
         Assert.Equal(Yard.Key, server.RootElement.GetProperty("Id").GetString());

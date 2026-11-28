@@ -82,14 +82,14 @@ public sealed class ArenaMapBannersTests : IDisposable
     }
 
     [Fact]
-    public void Prison_and_RailwayStation_have_banner_rows_but_are_still_outside_the_registered_set()
+    public void Prison_and_RailwayStation_have_banner_rows_and_are_in_the_registered_set()
     {
-        // Release 1.0.0 identity rows (2026-11-28): the rows precede the lock-step promotion. The server only resolves banners for the maps of
-        // ArenaMapRegistry.All, so until the promotion adds both there the rows serve nothing; this pin fails on the promotion on purpose (invert it there).
+        // Release 1.0.0 identity rows (2026-11-28) preceded the lock-step promotion, which put both maps into ArenaMapRegistry.All the same day: the server
+        // resolves banners for the maps of All, so the rows serve both now, and Load requires the two banner files.
         foreach (var map in new[] { ArenaMapRegistry.Prison, ArenaMapRegistry.RailwayStation })
         {
             Assert.NotNull(ArenaMapBanners.For(map));
-            Assert.DoesNotContain(map, ArenaMapRegistry.All);
+            Assert.Contains(map, ArenaMapRegistry.All);
             Assert.Contains(map, ArenaMapRegistry.Catalog);
         }
     }
@@ -102,7 +102,7 @@ public sealed class ArenaMapBannersTests : IDisposable
         var resolved = ArenaMapBanners.Resolve(ArenaMapRegistry.Factory, _bannersDir, warnings.Add);
 
         Assert.Null(resolved);
-        // Factory (a parked map; Bowl was this fixture until PLAN-BOWL item 8 released it, Prison until the 1.0.0 identity rows) has no banner descriptor at all -- Resolve must not warn about a
+        // Factory (a parked map; Bowl was this fixture until PLAN-BOWL item 8 released it, Prison and Railway Station until the 1.0.0 identity rows and promotion) has no banner descriptor at all -- Resolve must not warn about a
         // "missing file" for a map that was never supposed to have one.
         Assert.Empty(warnings);
     }

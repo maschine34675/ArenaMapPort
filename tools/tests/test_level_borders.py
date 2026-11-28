@@ -148,10 +148,10 @@ class CsharpLiteralTests(unittest.TestCase):
         bad = subprocess.run([sys.executable, script, "--csharp"], capture_output=True, text=True)
         self.assertNotEqual(bad.returncode, 0)                                            # the Arena run needs --plan, --root and --out
 
-    def test_yard_is_the_one_map_with_border_boxes_and_a_border_sidecar(self):
+    def test_yard_and_prison_are_the_maps_with_border_boxes_and_a_border_sidecar(self):
         entries = VD.registry_entries(DESCRIPTOR.read_text(encoding="utf-8"))
         for name, entry in entries.items():
-            if name not in ("Yard", "Prison"):          # Prison's literal joins its descriptor row with the Phase B work (release 1.0.0)
+            if name not in ("Yard", "Prison"):        
                 self.assertNotIn("LevelBorderBoxes", entry, name)
         self.assertEqual(sorted(p.name for p in MAPS.glob("*.borders.json")), ["prison.borders.json", "yard.borders.json"])
         for stem in ("equator", "bay5", "airpit", "bowl", "iceberg", "autoservice"):

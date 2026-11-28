@@ -38,7 +38,7 @@ namespace ArenaMapPort.Client
         const string Tag = "[RaidFix]";
         static readonly Dictionary<string, ConfigEntry<bool>> _enabled = new Dictionary<string, ConfigEntry<bool>>();
 
-        /// <summary>One developer key per map that has rows, bound like AuthoredBorders' (Yard is the one map with rows; the six older maps have none and bind nothing.)</summary>
+        /// <summary>One developer key per map that has rows, bound like AuthoredBorders' (Yard and Prison have rows; the other maps have none and bind nothing.)</summary>
         internal static void BindConfig()
         {
             foreach (var map in ArenaMapRegistry.All)

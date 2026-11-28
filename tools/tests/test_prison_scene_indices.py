@@ -1,6 +1,6 @@
 """Prison's BuildSettings scene indices and plan facts (release 1.0.0, Phase A, 2026-11-28).
 
-Prison ("Fort" to players, key arena_prison) is a Catalog-only map that becomes the eighth released map. Every later step of the port (the plan's
+Prison ("Fort" to players, key arena_prison) is the eighth released map (promoted with release 1.0.0, umbrella S3, 2026-11-28; Catalog-only before). Every later step of the port (the plan's
 `index` fields, the key-source row, the extraction packages, the Unity importer's identity patch) addresses a scene by its BuildSettings index. Unlike
 Yard, no Prison scene moved between the Arena 0.5.4 spike and 0.6.2. This module pins the indices that matter, by asset path, against
 

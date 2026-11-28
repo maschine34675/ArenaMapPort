@@ -88,7 +88,7 @@ namespace ArenaMapPort.Client
             AuthoredBorderRepairs.Apply(); // AirPit: invisible walls along Arena's TeamFight outline (after the openings)
             try
             {
-                LevelBorderBoxRepairs.Apply(); // Yard (descriptor LevelBorderBoxes, none on the released maps): Arena's Scripts-scene border cubes as invisible LevelBorder-layer walls
+                LevelBorderBoxRepairs.Apply(); // Yard and Prison (descriptor LevelBorderBoxes, none on the other maps): Arena's Scripts-scene border cubes as invisible LevelBorder-layer walls
             }
             catch (System.Exception e)
             {

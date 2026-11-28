@@ -22,7 +22,7 @@ using Object = UnityEngine.Object;
 namespace ArenaMapPort.Client
 {
     /// <summary>
-    /// Native grass on every map that has Arena grass (<see cref="ArenaMapDescriptor.HasNativeGrass"/>: Bowl, Iceberg, Yard; PLAN-YARD items 22 and 23; design: work/tmp/yard-grass/handoff/design-final.md),
+    /// Native grass on every map that has Arena grass (<see cref="ArenaMapDescriptor.HasNativeGrass"/>: Bowl, Iceberg, Yard, Prison, Railway Station; PLAN-YARD items 22 and 23; design: work/tmp/yard-grass/handoff/design-final.md),
     /// ON by default (user, 2026-11-21): the key <c>Map (&lt;key&gt;)/Grass</c> is a bool that defaults to true and is no public option.
     ///
     /// What vanilla and Arena do: Arena's Grass scene carries two GPUInstancerPrefabManager (normal and optic camera) and a GrassInitialization component that reads

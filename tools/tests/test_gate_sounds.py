@@ -1429,7 +1429,7 @@ class YardPackageTests(unittest.TestCase):
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Railway Station (2026-11-28, PLAN-RAILWAYSTATION item 8): the Sound scene (level 266) holds eight EntitySoundPlayers, four of them serve the
 # TeamFight sliding gates (the other four are BlastGang's and are skipped); all play one clip at authored pitch 1.15 and name no mixer group.
-# Catalog-only until the promotion, so the released loops above stay as they are.
+# Promoted with release 1.0.0 (umbrella S3); the released loops above are the older maps' and stay as they are.
 # ---------------------------------------------------------------------------------------------------------------------------------
 
 RAILWAY = "arena_railwaystation"
@@ -1529,10 +1529,14 @@ class RailwayStationRowSidecarTests(unittest.TestCase):
         self.assertEqual(sorted({Path(f).name for entry in table for f in entry["files"]}),
                          ["sharedassets156.assets.resS", "sharedassets158.assets.resS", "sharedassets159.assets.resS", "sharedassets161.assets.resS"])
 
-    def test_the_client_build_stages_nothing_of_this_map_before_the_promotion(self):
-        # the csproj names the maps it stages one by one (ArenaMapPortStageGateSounds); the promotion adds this map's row, nothing does before
+    def test_the_client_build_stages_this_map_since_the_promotion(self):
+        # the csproj names the maps it stages one by one (ArenaMapPortStageGateSounds); the 1.0.0 promotion (umbrella S3, 2026-11-28) added this map's rows
         text = (REPO / "ArenaMapPort.Client" / "ArenaMapPort.Client.csproj").read_text(encoding="utf-8")
-        self.assertNotIn("arena_railwaystation", text)
+        start = text.index('<Target Name="ArenaMapPortStageGateSounds"')
+        body = text[start:text.index("</Target>", start)]
+        sep = chr(92)
+        self.assertIn(f"$(ArenaMapPortGateSoundsDir){sep}arena_railwaystation{sep}gate-sounds.json", body)
+        self.assertIn(f"$(ArenaMapPortGateSoundsDir){sep}arena_railwaystation{sep}*.wav", body)
 
 
 @unittest.skipUnless(HAVE_ARENA, "Arena is not installed")
@@ -1641,7 +1645,7 @@ class RailwayStationPackageTests(unittest.TestCase):
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Prison (2026-11-28, PLAN-PRISON item 9): two players of the Sound scene (level 205, ARENA_SOUND_GATES) serve the two portcullis gates, both
 # PCM16 clips of 3.348 s that the client fits to the halved drives; a third player (another mode's gate) is skipped. The player names no mixer
-# group (null, 0 dB: the plan's "the tool bakes ArenaGates" was wrong, the source wins). Catalog-only until the promotion.
+# group (null, 0 dB: the plan's "the tool bakes ArenaGates" was wrong, the source wins). Promoted with release 1.0.0 (umbrella S3, 2026-11-28).
 # ---------------------------------------------------------------------------------------------------------------------------------
 
 PRISON = "arena_prison"

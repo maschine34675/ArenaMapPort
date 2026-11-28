@@ -7,10 +7,10 @@ using Xunit;
 namespace ArenaMapPort.Server.Tests;
 
 /// <summary>
-/// Native sea water for Bay5 (2026-09-28) and Iceberg (2026-10-31), docs/progress/bay5-water.md and iceberg-release.md "native sea water".
+/// Native sea water for Bay5 (2026-09-28), Iceberg (2026-10-31) and Prison (release 1.0.0, 2026-11-28), docs/progress/bay5-water.md and iceberg-release.md "native sea water".
 /// NativeWaterRepairs.cs (WaterSSR types, a coroutine) cannot run here, so the table it is driven by (NativeWaterModel, linked), the descriptor
 /// flag that selects the maps, the facts of the source text (no map literal in the generic path, the lifecycle calls that make the placeholder come
-/// back on teardown) and the client build's staging of both packages are pinned instead. The Python side pins the extractor, the validator and the packer.
+/// back on teardown) and the client build's staging of the three packages are pinned instead. The Python side pins the extractor, the validator and the packer.
 /// </summary>
 public sealed class NativeWaterTests
 {
@@ -40,10 +40,10 @@ public sealed class NativeWaterTests
         return i >= 0 ? line.Substring(0, i) : line;
     }));
 
-    static readonly string[] WaterMaps = { "arena_bay5", "arena_iceberg" };
+    static readonly string[] WaterMaps = { "arena_bay5", "arena_iceberg", "arena_prison" };
 
     [Fact]
-    public void OnlyBay5AndIcebergHaveNativeWater_AndTheFlagMirrorsTheSidecars()
+    public void OnlyBay5IcebergAndPrisonHaveNativeWater_AndTheFlagMirrorsTheSidecars()
     {
         foreach (var map in ArenaMapRegistry.Catalog)
         {
@@ -54,6 +54,8 @@ public sealed class NativeWaterTests
         }
         Assert.True(ArenaMapRegistry.Bay5.HasNativeWater);
         Assert.True(ArenaMapRegistry.Iceberg.HasNativeWater);
+        Assert.True(ArenaMapRegistry.Prison.HasNativeWater);                       // release 1.0.0: the sea around the fort; Railway Station has no sea mesh
+        Assert.False(ArenaMapRegistry.RailwayStation.HasNativeWater);
         Assert.False(ArenaMapRegistry.Equator.HasNativeWater);
         Assert.False(ArenaMapRegistry.AirPit.HasNativeWater);
         Assert.False(ArenaMapRegistry.Bowl.HasNativeWater);
@@ -85,7 +87,7 @@ public sealed class NativeWaterTests
     }
 
     [Fact]
-    public void IcebergHasItsOwnKeyInItsOwnSection_AndNeitherCollidesWithThePuddleSwitch()
+    public void IcebergAndPrisonHaveTheirOwnKeyInTheirOwnSection_AndNoneCollidesWithThePuddleSwitch()
     {
         var map = ArenaMapRegistry.Iceberg;
         var row = NativeWaterModel.SwitchOf(map)!;
@@ -93,8 +95,15 @@ public sealed class NativeWaterTests
         Assert.Equal("NativeSeaWater", row.Key);
         Assert.Contains("Sea/Plane", row.Description);
         Assert.EndsWith("Live toggle; off restores the old placeholder.", row.Description);
+        var prison = ArenaMapRegistry.Prison;
+        var prisonRow = NativeWaterModel.SwitchOf(prison)!;
+        Assert.Equal("Water (arena_prison)", NativeWaterModel.SectionOf(prison));
+        Assert.Equal("NativeSeaWater", prisonRow.Key);                              // the same key name as Iceberg's, in its own section
+        Assert.Contains("Sea/Plane", prisonRow.Description);
+        Assert.EndsWith("Live toggle; off restores the old placeholder.", prisonRow.Description);
         var keys = NativeWaterModel.Switches.Select(r => r.Key).ToArray();
-        Assert.Equal(keys.Length, keys.Distinct().Count());
+        Assert.Equal(new[] { "NativeHarborWater", "NativeSeaWater", "NativeSeaWater" }, keys);
+        Assert.Equal(keys.Length, NativeWaterModel.Switches.Select(r => r.MapKey + "/" + r.Key).Distinct().Count());
         Assert.DoesNotContain("PuddleFootsteps", keys);      // the puddle switch of PuddleFootstepRepairs sits in the same "Water (<key>)" section
         Assert.All(NativeWaterModel.Switches, r => Assert.NotEmpty(r.Description));
     }
@@ -102,13 +111,16 @@ public sealed class NativeWaterTests
     [Fact]
     public void ThePackageLivesBelowThePluginDirectoryUnderTheMapKey()
     {
-        foreach (var map in new[] { ArenaMapRegistry.Bay5, ArenaMapRegistry.Iceberg })
+        foreach (var map in new[] { ArenaMapRegistry.Bay5, ArenaMapRegistry.Iceberg, ArenaMapRegistry.Prison })
             Assert.Equal(Path.Combine("plugin", "water", map.Key), NativeWaterModel.PackageDirectory("plugin", map));
     }
 
     [Theory]
     [InlineData(1, "arena_bay5", "Arena_Bay5_Main", null)]
     [InlineData(1, "arena_iceberg", "Arena_Sanatorium", null)]
+    [InlineData(1, "arena_prison", "Arena_Prison", null)]
+    [InlineData(2, "arena_prison", "Arena_Prison", "Unexpected water package identity")]
+    [InlineData(1, "arena_prison", "Arena_Sanatorium", "Water target outside arena_prison")]
     [InlineData(2, "arena_iceberg", "Arena_Sanatorium", "Unexpected water package identity")]
     [InlineData(0, "arena_bay5", "Arena_Bay5_Main", "Unexpected water package identity")]
     [InlineData(1, "arena_bay5", "Arena_Sanatorium", "Water target outside arena_bay5")]
@@ -118,9 +130,9 @@ public sealed class NativeWaterTests
     public void WaterJsonIdentity_IsSchema1_TheMapsOwnKey_AndASceneOfTheMap(int schema, string packageKey, string scene, string? error)
     {
         // The package of one map presented to the other map (a copied water directory) is refused, whichever way round.
-        var map = packageKey == "arena_bay5" ? ArenaMapRegistry.Bay5 : ArenaMapRegistry.Iceberg;
+        var map = ArenaMapRegistry.All.Single(m => m.Key == packageKey);
         Assert.Equal(error, NativeWaterModel.IdentityError(schema, packageKey, scene, map));
-        var other = map == ArenaMapRegistry.Bay5 ? ArenaMapRegistry.Iceberg : ArenaMapRegistry.Bay5;
+        var other = ArenaMapRegistry.All.First(m => m.HasNativeWater && m != map);
         Assert.Equal("Unexpected water package identity", NativeWaterModel.IdentityError(schema, packageKey, scene, other));
     }
 
@@ -148,7 +160,7 @@ public sealed class NativeWaterTests
     {
         var source = Text("ArenaMapPort.Client/NativeWaterRepairs.cs");
         var code = Code(source);
-        foreach (var literal in new[] { "Bay5", "bay5", "Iceberg", "iceberg", "NativeHarborWater", "NativeSeaWater", "\"arena_", "\"Water (", "Arena_" })
+        foreach (var literal in new[] { "Bay5", "bay5", "Iceberg", "iceberg", "Prison", "prison", "NativeHarborWater", "NativeSeaWater", "\"arena_", "\"Water (", "Arena_" })
             Assert.DoesNotContain(literal, code);
         // the maps come from the descriptor and the Scripts scene that loaded; the switch rows from the model
         Assert.Contains("foreach (var map in ArenaMapRegistry.All)", code);
@@ -188,7 +200,7 @@ public sealed class NativeWaterTests
     }
 
     [Fact]
-    public void TheClientBuildStagesBothPackagesInReleaseAndDllOnlyBuilds()
+    public void TheClientBuildStagesTheThreePackagesInReleaseAndDllOnlyBuilds()
     {
         var csproj = Text("ArenaMapPort.Client/ArenaMapPort.Client.csproj");
         int start = csproj.IndexOf("<Target Name=\"ArenaMapPortStageWater\"", StringComparison.Ordinal);
@@ -201,13 +213,13 @@ public sealed class NativeWaterTests
         Assert.DoesNotContain("DllOnly", target);
         // one explicit file list per map: water.json and the four texture mip chains, each a missing-input Error, copied to water\<key>\<Dest>
         var textures = new[] { "foam", "normals", "normalsDetails", "rippleTexture" };
-        foreach (var (key, folder) in new[] { ("arena_bay5", "bay5-water"), ("arena_iceberg", "iceberg-water") })
+        foreach (var (key, folder) in new[] { ("arena_bay5", "bay5-water"), ("arena_iceberg", "iceberg-water"), ("arena_prison", "prison-water") })
         {
             Assert.Single(Regex.Matches(target, Regex.Escape($@"\{folder}\water.json""><MapKey>{key}</MapKey><Dest>water.json</Dest>")));
             foreach (var texture in textures)
                 Assert.Single(Regex.Matches(target, Regex.Escape($@"\{folder}\textures\{texture}.bin""><MapKey>{key}</MapKey><Dest>textures\{texture}.bin</Dest>")));
         }
-        Assert.Equal(10, Regex.Matches(target, @"<ArenaMapPortWaterFile Include=").Count);
+        Assert.Equal(15, Regex.Matches(target, @"<ArenaMapPortWaterFile Include=").Count);
         Assert.Contains("<Error Condition=\"!Exists('%(ArenaMapPortWaterFile.Identity)')\" Text=\"Missing native water input %(ArenaMapPortWaterFile.Identity); run tools/extract/extract_water.py --map %(ArenaMapPortWaterFile.MapKey)\" />", target);
         Assert.Contains("DestinationFiles=\"@(ArenaMapPortWaterFile->'$(ArenaMapPortDistDir)\\water\\%(MapKey)\\%(Dest)')\"", target);
         Assert.DoesNotContain("airpit", target.ToLowerInvariant());

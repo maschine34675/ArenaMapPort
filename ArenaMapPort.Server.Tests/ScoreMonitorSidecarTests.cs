@@ -35,8 +35,8 @@ public sealed class ScoreMonitorSidecarTests
         "iceberg" => ArenaMapRegistry.Iceberg,
         "autoservice" => ArenaMapRegistry.AutoService,
         "yard" => ArenaMapRegistry.Yard, // in the released set since PLAN-YARD item 15 (2026-11-21); its rows were in the descriptor since item 10 part 2
-        "prison" => ArenaMapRegistry.Prison, // Catalog only until the promotion of release 1.0.0; its rows are in the descriptor since PLAN-PRISON item 10 (2026-11-28)
-        "railwaystation" => ArenaMapRegistry.RailwayStation, // Catalog only until the promotion of release 1.0.0; its rows are in the descriptor since PLAN-RAILWAYSTATION item 9 (2026-11-28)
+        "prison" => ArenaMapRegistry.Prison, // in the released set since the promotion of release 1.0.0 (2026-11-28); its rows were in the descriptor since PLAN-PRISON item 10
+        "railwaystation" => ArenaMapRegistry.RailwayStation, // in the released set since the promotion of release 1.0.0 (2026-11-28); its rows were in the descriptor since PLAN-RAILWAYSTATION item 9
         _ => throw new ArgumentOutOfRangeException(nameof(stem)),
     };
 
@@ -201,12 +201,11 @@ public sealed class ScoreMonitorSidecarTests
         foreach (var map in ArenaMapRegistry.Catalog)
         {
             // Yard carries its eight rows since item 10 part 2, 2026-11-21, and is in the released set since item 15: the descriptor row and the sidecar change in one commit
-            // Prison (Catalog only until the promotion of release 1.0.0) carries its twelve rows since PLAN-PRISON item 10, 2026-11-28
-            // Railway Station (Catalog only until the promotion) carries its fifteen rows since PLAN-RAILWAYSTATION item 9, 2026-11-28
-            var expected = ArenaMapRegistry.All.Contains(map) || ReferenceEquals(map, ArenaMapRegistry.Prison) || ReferenceEquals(map, ArenaMapRegistry.RailwayStation);
+            // Prison (twelve rows since PLAN-PRISON item 10) and Railway Station (fifteen rows since PLAN-RAILWAYSTATION item 9) joined the released set with the 1.0.0 promotion, 2026-11-28
+            var expected = ArenaMapRegistry.All.Contains(map);
             Assert.Equal(expected, map.ScoreMonitors.Length > 0);
         }
-        Assert.Equal(new[] { "arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard" }, ArenaMapRegistry.All.Select(m => m.Key).ToArray());
+        Assert.Equal(new[] { "arena_equator", "arena_bay5", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard", "arena_prison", "arena_railwaystation" }, ArenaMapRegistry.All.Select(m => m.Key).ToArray());
     }
 
     [Fact]

@@ -159,9 +159,10 @@ public sealed class LevelBorderBoxModelTests
     [Fact]
     public void AMapWithoutRowsPlansNothingAndHasNoUsableRow()
     {
-        // every registered map except Yard (in All since item 15 and the one map with rows): no usable row, so the pass plans nothing and Apply creates nothing
+        // every registered map except Yard and Prison (in All since item 15 and the 1.0.0 promotion, the two maps with rows): no usable row, so the pass plans nothing and Apply creates nothing
         Assert.Equal(104, LevelBorderBoxModel.CountUsable(ArenaMapRegistry.Yard.LevelBorderBoxes));
-        foreach (var map in ArenaMapRegistry.All.Where(m => !ReferenceEquals(m, ArenaMapRegistry.Yard)))
+        Assert.Equal(9, LevelBorderBoxModel.CountUsable(ArenaMapRegistry.Prison.LevelBorderBoxes));
+        foreach (var map in ArenaMapRegistry.All.Where(m => !ReferenceEquals(m, ArenaMapRegistry.Yard) && !ReferenceEquals(m, ArenaMapRegistry.Prison)))
         {
             Assert.Equal(0, LevelBorderBoxModel.CountUsable(map.LevelBorderBoxes));
             Assert.Equal(LevelBorderBoxModel.Pass.Nothing, LevelBorderBoxModel.PlanPass(false, 0, LevelBorderBoxModel.CountUsable(map.LevelBorderBoxes)));

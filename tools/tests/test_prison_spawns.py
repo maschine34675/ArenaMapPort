@@ -1,5 +1,5 @@
 """Prison data contract (docs/PLAN-PRISON.md item 8, 2026-11-28): tools/maps/prison.bots.json, prison.exits.json, prison.modes.json and prison.ai.json
-against each other, against Arena's own NavMesh and against the port's colliders. Prison is Catalog-only until the 1.0.0 promotion: nothing here reads the
+against each other, against Arena's own NavMesh and against the port's colliders. Prison was promoted with release 1.0.0 (umbrella S3): nothing here reads the
 descriptor mirror, the registry or a built bundle (no Prison NavMesh is built yet; spawn_coverage.py on the built bundle and test_spawn_layout_rules for
 Prison come after the first Unity build). The pattern is test_yard_spawns.py.
 

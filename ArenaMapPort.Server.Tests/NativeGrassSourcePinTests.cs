@@ -190,13 +190,13 @@ public sealed class NativeGrassSourcePinTests
     public void TheGrassBundleIsStagedAsAHardInputOfAFullBuildAndNeverSeenByTheUnityFsValidator()
     {
         string csproj = Source("ArenaMapPort.Client.csproj");
-        foreach (string key in new[] { "arena_bowl", "arena_iceberg", "arena_yard" })
+        foreach (string key in new[] { "arena_bowl", "arena_iceberg", "arena_yard", "arena_prison", "arena_railwaystation" })
         {
             Assert.Contains("<ArenaMapPortGrassBundles Include=\"$(ArenaMapPortGrassBuildDir)\\" + key + "_grass.bundle\"><MapKey>" + key + "</MapKey></ArenaMapPortGrassBundles>", csproj);
             Assert.Contains("@(ArenaMapPortGrassBundles->WithMetadataValue('MapKey','" + key + "')->'--bundle &quot;%(FullPath)&quot;', ' ')", csproj);
         }
-        Assert.Equal(3, Regex.Matches(csproj, "<ArenaMapPortGrassBundles Include=").Count);
-        Assert.Equal(3, Regex.Matches(csproj, @"@\(ArenaMapPortGrassBundles->WithMetadataValue").Count);       // the stage commands of the three grass maps only
+        Assert.Equal(5, Regex.Matches(csproj, "<ArenaMapPortGrassBundles Include=").Count);
+        Assert.Equal(5, Regex.Matches(csproj, @"@\(ArenaMapPortGrassBundles->WithMetadataValue").Count);       // the stage commands of the five grass maps only
         Assert.Contains("work\\build\\grass</ArenaMapPortGrassBuildDir>", csproj);
         // a missing pack stops a full build with the Error that names the extractor; a DllOnly build never gets there (the whole target's condition)
         string error = Between(csproj, "<Error Text=\"[ArenaMapPort] expected grass bundle missing", "/>");

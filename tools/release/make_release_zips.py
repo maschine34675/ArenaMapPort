@@ -48,10 +48,10 @@ dynamicmaps folder) or more than one is a hard error, never a silent skip; so is
 listed. The rules pin the leaf names the build stages, and required_files() demands everything every released
 map must carry (bundles, key file, database entry, shader sidecar, AI sidecar, banner, acoustic graph, gate sound
 manifest, spectator package, first loading screen); only flares and the overview map are optional per map, and a map listed in
-CROWDLESS_MAP_KEYS (Iceberg only since Autoservice got its crowd, 2026-11-11) has no spectator package at all (the rule and the required file are dropped for it, and a stray one is
-an unclassified file). Water is the mirror image: a map listed in NATIVE_WATER_MAP_KEYS (Bay5, Iceberg) must carry its package (water.json and the four
+CROWDLESS_MAP_KEYS (Iceberg, Prison and Railway Station since release 1.0.0) has no spectator package at all (the rule and the required file are dropped for it, and a stray one is
+an unclassified file). Water is the mirror image: a map listed in NATIVE_WATER_MAP_KEYS (Bay5, Iceberg, Prison) must carry its package (water.json and the four
 texture mip chains) and any other map has no water rule at all, so a stray one is an unclassified file. The grass is the same shape: a map listed in
-NATIVE_GRASS_MAP_KEYS (Bowl, Iceberg, Yard) must carry bundles/<key>_grass.bundle (an AMPB container like its three other bundles, in the map's own part)
+NATIVE_GRASS_MAP_KEYS (Bowl, Iceberg, Yard, Prison, Railway Station) must carry bundles/<key>_grass.bundle (an AMPB container like its three other bundles, in the map's own part)
 and a grass bundle of any other map is an unclassified file. Every ZIP carries
 BepInEx/plugins/maschine-ArenaMapPort/parts/<id>.json, a schema-1 manifest naming ALL parts (one, in the single
 layout) plus this ZIP's own entries with size and SHA-256, so any ZIP says which others complete the install.
@@ -378,17 +378,17 @@ def build_rules(spec: ReleaseSpec) -> list:
     for m in spec.maps:
         key = re.escape(m.key)
         add(m.stem, "bundle", re.escape(f"{PLUGIN_ROOT}/bundles/") + key + r"_(?:scenes|navmesh|preset)\.bundle")
-        if m.key in NATIVE_GRASS_MAP_KEYS:       # only the maps with Arena grass (Bowl, Iceberg, Yard) stage the additional grass bundle: one of any other map is unclassified
+        if m.key in NATIVE_GRASS_MAP_KEYS:       # only the maps with Arena grass (Bowl, Iceberg, Yard, Prison, Railway Station) stage the additional grass bundle: one of any other map is unclassified
             add(m.stem, "grass bundle", re.escape(f"{PLUGIN_ROOT}/bundles/{m.key}_grass.bundle"))
         add(m.stem, "key file", re.escape(f"{PLUGIN_ROOT}/keys/{m.key}.json"))
         add(m.stem, "acoustics", re.escape(f"{PLUGIN_ROOT}/acoustics/{m.key}/")
             + rf"(?:spatial-audio\.json|source\.audiobakedata|{LEAF}\.wav)")
         add(m.stem, "gate sounds", re.escape(f"{PLUGIN_ROOT}/gate-sounds/{m.key}/") + rf"(?:gate-sounds\.json|{LEAF}\.wav)")
-        if m.key not in CROWDLESS_MAP_KEYS:      # a crowdless map (Iceberg) stages no package: a spectators/<key>/ file of its is unclassified
+        if m.key not in CROWDLESS_MAP_KEYS:      # a crowdless map (Iceberg, Prison, Railway Station) stages no package: a spectators/<key>/ file of its is unclassified
             add(m.stem, "spectators", re.escape(f"{PLUGIN_ROOT}/spectators/{m.key}/spectator.json.gz"))
         add(m.stem, "ai sidecar", re.escape(f"{PLUGIN_ROOT}/ai/{m.stem}.ai.json"))
         add(m.stem, "flares", re.escape(f"{PLUGIN_ROOT}/flares/{m.key}/") + rf"(?:flares\.json|textures/{LEAF}\.bin)")
-        if m.key in NATIVE_WATER_MAP_KEYS:       # only the maps with a native sea (Bay5, Iceberg) stage a water package: one of any other map is unclassified
+        if m.key in NATIVE_WATER_MAP_KEYS:       # only the maps with a native sea (Bay5, Iceberg, Prison) stage a water package: one of any other map is unclassified
             add(m.stem, "water", re.escape(f"{PLUGIN_ROOT}/water/{m.key}/") + rf"(?:water\.json|textures/{LEAF}\.bin)")
         add(m.stem, "loading screen", re.escape(f"{PLUGIN_ROOT}/loadscreens/") + key + r"_[0-9]+\.jpg")
         folder = f"ArenaMapPort_{m.display}"
@@ -418,7 +418,7 @@ def required_files(spec: ReleaseSpec) -> dict:
     acoustic graph, banner or loading screens is not the map the README promises; the core part needs the score monitor
     manifest the client reads when a mode plugin claims the TV screens and the crowd murmur bed (the reaction clips beside the calls are not listed one
     by one: their names are the extractor's manifest, whose exact file set validate_distribution.py checks). A map with a native sea
-    (NATIVE_WATER_MAP_KEYS: Bay5's harbor, Iceberg's sea) needs its water package, since its water falls back to the unlit
+    (NATIVE_WATER_MAP_KEYS: Bay5's harbor, Iceberg's and Prison's sea) needs its water package, since its water falls back to the unlit
     placeholder without it. Only flares and the DynamicMaps overview are optional (AirPit has an overview but no flares)."""
     required = {CORE_ID: [spec.client_dll, spec.server_dll, DESCRIPTIONS_NAME, *SELECTION_MAP_NAMES, MONITORS_MANIFEST_NAME, SPECTATOR_AUDIO_MANIFEST_NAME, SPECTATOR_BED_NAME, SPECTATOR_TEXTURES_MANIFEST_NAME]}
     for m in spec.maps:
@@ -709,7 +709,7 @@ ENCRYPTION_TEXT = (
 
 # The game's own spelling of a map in prose. MapRelease.display is a folder name (DynamicMaps' ArenaMapPort_AirPit) and stays
 # as it is; every sentence of the generated README.txt says "Air Pit", like README.md, the release notes and the in-game name.
-PROSE_NAMES = {"AirPit": "Air Pit", "AutoService": "Chop Shop", "Yard": "Block"}
+PROSE_NAMES = {"AirPit": "Air Pit", "AutoService": "Chop Shop", "Yard": "Block", "Prison": "Fort", "RailwayStation": "Skybridge"}
 
 
 def prose_name(display: str) -> str:

@@ -1,7 +1,7 @@
 """Railway Station's flare, water, grass and crowd decisions (PLAN-RAILWAYSTATION items 13, 14 and 15, 2026-11-28; record docs/progress/railwaystation-release.md).
 
-Railway Station (Arena's Arena_Train family, key arena_railwaystation, "Skybridge") is Catalog-only until the lock-step promotion of release 1.0.0. This file pins what
-the offline packs step decided, in four groups; the state tests follow the release lists, so they stay true when the promotion flips them:
+Railway Station (Arena's Arena_Train family, key arena_railwaystation, "Skybridge") is promoted with release 1.0.0 (umbrella S3, 2026-11-28; it was Catalog-only before). This file pins what
+the offline packs step decided, in four groups; the state tests follow the release lists, and PromotionTests pins that the map is promoted:
 
   * flares: the exporter rows (scene table, census 50 / 21 / 199 / 84), the staged package under work/extract/multiflare, and that the map is in the flare list
     exactly when it is promoted;
@@ -51,6 +51,12 @@ FAMILY_LEVELS = (155, 156, 157, 158, 159, 161, 192, 154, 202, 266)    # every le
 def arena_data():
     data = eg.arena_data_dir()
     return data if (Path(data) / "level161").is_file() else None
+
+
+class PromotionTests(unittest.TestCase):
+    def test_the_map_is_promoted_with_release_1_0_0(self):
+        self.assertTrue(PROMOTED)
+        self.assertIn(KEY, VD.RELEASE_MAP_KEYS)
 
 
 class FlareTests(unittest.TestCase):

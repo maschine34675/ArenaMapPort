@@ -25,7 +25,7 @@ public sealed class ShaderStandinPolicyTests
     }
 
     [Fact]
-    public void TheAllowListsMirrorTheSidecarsAndOnlyBay5AirPitBowlAutoServiceAndYardHaveOne()
+    public void TheAllowListsMirrorTheSidecarsAndOnlyBay5AirPitBowlAutoServiceYardAndRailwayStationHaveOne()
     {
         foreach (var map in ArenaMapRegistry.Catalog)
         {
@@ -33,8 +33,7 @@ public sealed class ShaderStandinPolicyTests
             var hasKey = doc.RootElement.TryGetProperty("shader_fallback_names", out var names);
             var expected = hasKey ? names.EnumerateArray().Select(e => e.GetString()).ToArray() : new string[0];
             Assert.Equal(expected, map.ShaderFallbackNames);
-            if (map == ArenaMapRegistry.RailwayStation) continue;     // empty until its descriptor row (release 1.0.0 Phase B part 2), then the decided three: RailwayStationListIsEmptyUntilItsDescriptorRowOrExactlyTheDecidedThree
-            Assert.Equal(map == ArenaMapRegistry.Bay5 || map == ArenaMapRegistry.AirPit || map == ArenaMapRegistry.Bowl || map == ArenaMapRegistry.AutoService || map == ArenaMapRegistry.Yard,
+            Assert.Equal(map == ArenaMapRegistry.Bay5 || map == ArenaMapRegistry.AirPit || map == ArenaMapRegistry.Bowl || map == ArenaMapRegistry.AutoService || map == ArenaMapRegistry.Yard || map == ArenaMapRegistry.RailwayStation,
                 map.ShaderFallbackNames.Length > 0);
         }
         Assert.Equal(ShippedRows.Select(r => r.Original).Order(), ArenaMapRegistry.Bay5.ShaderFallbackNames.Order());
@@ -42,6 +41,8 @@ public sealed class ShaderStandinPolicyTests
         Assert.Equal(BowlNames, ArenaMapRegistry.Bowl.ShaderFallbackNames);
         Assert.Equal(AutoServiceNames, ArenaMapRegistry.AutoService.ShaderFallbackNames);
         Assert.Equal(YardNames, ArenaMapRegistry.Yard.ShaderFallbackNames);
+        Assert.Equal(RailwayStationNames, ArenaMapRegistry.RailwayStation.ShaderFallbackNames);
+        Assert.Empty(ArenaMapRegistry.Prison.ShaderFallbackNames);                 // Prison has no shader rows (decided 2026-11-28)
         // Every listed name has a substitute row for its map, and the policy reads the same list.
         foreach (var map in ArenaMapRegistry.Catalog)
         {
@@ -124,7 +125,7 @@ public sealed class ShaderStandinPolicyTests
         ArenaMapRegistry.Catalog.Select(m => m.Key)
             .Where(k => k != ArenaMapRegistry.Bay5.Key && k != ArenaMapRegistry.AirPit.Key && k != ArenaMapRegistry.Bowl.Key &&
                         k != ArenaMapRegistry.AutoService.Key && k != ArenaMapRegistry.Yard.Key &&
-                        k != ArenaMapRegistry.RailwayStation.Key);        // Railway Station has rows of its own (release 1.0.0 Phase B), tested below; Prison has none and stays here
+                        k != ArenaMapRegistry.RailwayStation.Key);        // Railway Station has rows of its own (release 1.0.0 Phase B), tested below; Prison has none and stays here (it is in the released set, with no rows)
 
     [Fact]
     public void YardListIsTheDecidedSixAndItsRowsAreDecided()
@@ -192,21 +193,41 @@ public sealed class ShaderStandinPolicyTests
     };
 
     [Fact]
-    public void RailwayStationListIsEmptyUntilItsDescriptorRowOrExactlyTheDecidedThree()
+    public void RailwayStationListIsExactlyTheDecidedThree()
     {
         var railway = ArenaMapRegistry.RailwayStation;
-        Assert.True(railway.ShaderFallbackNames.Length == 0 || railway.ShaderFallbackNames.SequenceEqual(RailwayStationNames),
-            string.Join(", ", railway.ShaderFallbackNames));
+        Assert.Equal(RailwayStationNames, railway.ShaderFallbackNames);
+        Assert.Contains(railway, ArenaMapRegistry.All);
         Assert.Equal(railway.ShaderFallbackNames, ShaderStandinPolicy.AllowedNames(railway.Key));
         Assert.Equal(railway.ShaderFallbackNames.Length > 0, ShaderStandinPolicy.UsesFallbackTable(railway.Key));
         // Once the list is there each name has its decided row (the same three as AutoService's, none for the fog sheet or the rock shader).
-        if (railway.ShaderFallbackNames.Length == 0) return;
         Assert.Equal("p0/Cutout/Bumped Diffuse", Target(railway.Key, "Cloth/ClothShader"));
         Assert.Equal(ShaderStandinPolicy.TwoSidedClothShader, Target(railway.Key, "Cloth/ClothShader_backface"));
         Assert.Equal("p0/Reflective/Bumped Specular SMap", Target(railway.Key, "p0/Reflective/Bumped Specular SMap Baked"));
         Assert.Null(Target(railway.Key, "Custom/Billboard_FogSheet_Simple"));
         Assert.Null(Target(railway.Key, ShaderStandinPolicy.RockShader));
         Assert.Null(Target(railway.Key, "Nature/SpeedTree8"));
+    }
+
+    [Fact]
+    public void TheRailwayStationSwitchIsBoundAsADeveloperKeyAndReachesFallbacksActiveAsTheSeventhArgument()
+    {
+        // ShaderStandins and ShaderRebind sit on BepInEx and Unity types, so the two lines the promotion added (umbrella S3, 2026-11-28) are pinned as source text.
+        static string Source(string relative)
+        {
+            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+            {
+                var path = Path.Combine(dir.FullName, "ArenaMapPort.Client", relative);
+                if (File.Exists(path)) return File.ReadAllText(path).Replace("\r\n", "\n");
+            }
+            throw new FileNotFoundException(relative);
+        }
+        string standins = Source("ShaderStandins.cs");
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(standins, @"settings\.Bind\(""MaterialFixes"", ""RailwayStationShaderStandins"", ShaderStandinPolicy\.RailwayStationStandinsDefault,"));
+        Assert.Contains("internal static bool RailwayStationStandinsEnabled", standins);
+        string rebind = System.Text.RegularExpressions.Regex.Replace(Source("ShaderRebind.cs"), @"\s+", " ");
+        Assert.Contains("ShaderStandinPolicy.FallbacksActive(map.Key, _enableShaderFallbacks != null && _enableShaderFallbacks.Value, ShaderStandins.AirPitStandinsEnabled, ShaderStandins.BowlStandinsEnabled, ShaderStandins.AutoServiceStandinsEnabled, ShaderStandins.YardStandinsEnabled, ShaderStandins.RailwayStationStandinsEnabled)", rebind);
+        Assert.DoesNotContain("PrisonShaderStandins", standins);                    // Prison has no rows and no switch
     }
 
     [Fact]
@@ -315,7 +336,7 @@ public sealed class ShaderStandinPolicyTests
     public void NoReleasedMapsFallbackActiveTargetOrFixChangedWithYardsRows()
     {
         // the six maps released before Yard (Yard is the seventh, with rows of its own: the tests above); this table says what none of them changed
-        // Prison and Railway Station (release 1.0.0) are excluded by key, so this table says the same before and after their promotion into All.
+        // Prison and Railway Station (release 1.0.0, in All since the promotion of 2026-11-28) have decided rows of their own (tests above and below) and are excluded by key.
         var pendingNewMaps = new[] { ArenaMapRegistry.Prison.Key, ArenaMapRegistry.RailwayStation.Key };
         var released = ArenaMapRegistry.All.Where(m => m != ArenaMapRegistry.Yard && !pendingNewMaps.Contains(m.Key)).Select(m => m.Key).ToArray();
         Assert.Equal(6, released.Length);

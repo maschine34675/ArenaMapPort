@@ -5,8 +5,8 @@ Reads resources.assets without changing the Arena install. The generated text is
 BSG-derived data and belongs under ignored work/ or dist/, never in source control.
 Select exact TextAsset names rather than build-dependent Unity path IDs. Only the
 released maps that HAVE an official text (DESCRIPTION_KEYS: Equator, Bay5, AirPit and, since PLAN-BOWL item 8, Bowl)
-are exported, and so are Autoservice (PLAN-AUTOSERVICE item 9, 2026-11-11; released since) and Yard (PLAN-YARD item 11,
-2026-11-20), whose row precedes its promotion into the registry (the server accepts such a pending entry,
+are exported, and so are Autoservice (PLAN-AUTOSERVICE item 9, 2026-11-11; released since), Yard (PLAN-YARD item 11,
+2026-11-20; released since) and, with release 1.0.0 (2026-11-28), Prison and Railway Station, whose rows precede their promotion into the registry (the server accepts such a pending entry,
 ArenaMapDescriptions.Load); each available translation must be complete. A released map whose location has no Name/Description
 row in Arena's locales (Iceberg, verified 2026-10-30 against 0.6.1.0.48206: only `EArenaBackgroundType/Iceberg`
 exists) gets no key here and no row in the pack: the server answers for it with the descriptor's own

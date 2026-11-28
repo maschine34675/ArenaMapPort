@@ -336,7 +336,7 @@ class ExtractorRuleTests(unittest.TestCase):
         self.assertIn("refusing to write", err.getvalue())
 
     def test_the_maps_table(self):
-        self.assertEqual(sorted(eg.MAPS)[:3], ["bowl", "iceberg", "prison"])    # the rows of the Catalog-only maps of 1.0.0 follow the three released ones
+        self.assertEqual(sorted(eg.MAPS)[:3], ["bowl", "iceberg", "prison"])    # Prison and Railway Station (promoted with release 1.0.0) have rows too
         self.assertEqual([eg.MAPS[s]["key"] for s in ("bowl", "iceberg", "yard")], ["arena_bowl", "arena_iceberg", "arena_yard"])
         self.assertEqual([eg.MAPS[s]["pcl"] for s in ("bowl", "iceberg", "yard")], ["ArenaGrassPrefabs_Bowl.pcl", "ArenaGrassPrefabs_Sanatorium.pcl", "ArenaGrassPrefabs_Yard.pcl"])
         # Prison (2026-11-28): scene 226 of Arena_Prison's family, Arena's own placement file name

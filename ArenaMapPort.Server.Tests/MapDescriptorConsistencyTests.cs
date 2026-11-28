@@ -121,10 +121,10 @@ public class MapDescriptorConsistencyTests
         // Yard (PLAN-YARD item 10, 2026-11-21; in the released set since item 15): the two gate units of its DOORS, the paths the rows of tools/maps/yard.doors.json name:
         // the north pocket's swing gate (two leaves) and the south pocket's rising gondola.
         Assert.Equal(new[] { "DOORS/Metal_gate_1", "DOORS/Construction_Cradle_02" }, ArenaMapRegistry.Yard.OpenedBarriers);
-        // Prison (release 1.0.0, PLAN-PRISON item 10, 2026-11-28; Catalog only until the promotion): the two gate units of its DOORS, the paths the rows of tools/maps/prison.doors.json
+        // Prison (release 1.0.0, PLAN-PRISON item 10, 2026-11-28; in the released set since the 1.0.0 promotion): the two gate units of its DOORS, the paths the rows of tools/maps/prison.doors.json
         // name: the north pocket's portcullis and the south pocket's tower gate (PrisonMapTests pins the sidecar mirror).
         Assert.Equal(new[] { "DOORS/SPAWN_GATE_DEF", "DOORS/Tower_spawn_gate" }, ArenaMapRegistry.Prison.OpenedBarriers);
-        // Railway Station (release 1.0.0, PLAN-RAILWAYSTATION item 9, 2026-11-28; Catalog only until the promotion): the four sliding gates of its DOORS, the unit paths the rows of
+        // Railway Station (release 1.0.0, PLAN-RAILWAYSTATION item 9, 2026-11-28; in the released set since the 1.0.0 promotion): the four sliding gates of its DOORS, the unit paths the rows of
         // tools/maps/railwaystation.doors.json name (two leaves each; RailwayStationMapTests pins the sidecar mirror).
         Assert.Equal(new[] { "DOORS/Sliding_Doors (1)", "DOORS/Sliding_Doors (2)", "DOORS/Sliding_Doors (3)", "DOORS/Sliding_Doors (4)" }, ArenaMapRegistry.RailwayStation.OpenedBarriers);
         var walked = new[] { ArenaMapRegistry.Equator, ArenaMapRegistry.Bay5, ArenaMapRegistry.AirPit, ArenaMapRegistry.Bowl, ArenaMapRegistry.Iceberg, ArenaMapRegistry.AutoService, ArenaMapRegistry.Yard, ArenaMapRegistry.Prison, ArenaMapRegistry.RailwayStation };
@@ -184,7 +184,7 @@ public class MapDescriptorConsistencyTests
     // 2026-11-21 (PLAN-YARD item 10 part 2): the oriented border walls of LevelBorderBoxRepairs are Arena's Scripts-scene cubes, which no package
     // imports; every map without such rows keeps the default (none), so the repair never runs for the six maps released before Yard. YardMapTests pins Yard's rows against the sidecar.
     // 2026-11-28 (release 1.0.0 Phase A): Prison's nine Scripts-scene cubes are the second set (tools/maps/prison.borders.json, mirrored by validate_map_descriptors.py);
-    // Prison is Catalog-only until the promotion, so the released set below still names Yard alone.
+    // Prison joined the released set with the promotion of release 1.0.0 (2026-11-28), so the released set below names Yard and Prison.
     [Fact]
     public void LevelBorderBoxes_ExistForYardAndPrisonOnly()
     {
@@ -196,9 +196,10 @@ public class MapDescriptorConsistencyTests
             bool hasRows = ReferenceEquals(map, ArenaMapRegistry.Yard) || ReferenceEquals(map, ArenaMapRegistry.Prison);
             Assert.Equal(hasRows, map.LevelBorderBoxes.Length > 0);
         }
-        // the released set (Yard joined it at item 15 and is the one map with rows, so the repair still never runs for the six maps released before it)
-        Assert.Equal(new[] { "arena_yard" }, ArenaMapRegistry.All.Where(m => m.LevelBorderBoxes.Length > 0).Select(m => m.Key).ToArray());
-        Assert.Equal(ArenaMapRegistry.Yard, ArenaMapRegistry.All[^1]);
+        // the released set (Yard joined it at item 15, Prison with the promotion of release 1.0.0; the repair still never runs for the six maps released before Yard, nor for Railway Station)
+        Assert.Equal(new[] { "arena_yard", "arena_prison" }, ArenaMapRegistry.All.Where(m => m.LevelBorderBoxes.Length > 0).Select(m => m.Key).ToArray());
+        Assert.Equal(ArenaMapRegistry.Yard, ArenaMapRegistry.All[^3]);
+        Assert.Equal(ArenaMapRegistry.Prison, ArenaMapRegistry.All[^2]);
     }
 
     // 2026-10-13: the passport-hall lamp fill (LampFillRepairs) is AirPit's alone; every other map keeps the default (none),
@@ -291,7 +292,7 @@ public class MapDescriptorConsistencyTests
             Assert.True(yard.BakeBounds[2 * axis] < yard.BakeBounds[2 * axis + 1]);
         Assert.DoesNotContain(yard.NavMeshBakeExclusions, p => yard.OpenedBarriers.Any(b => p == b || p.StartsWith(b + "/")));
 
-        // Prison (PLAN-PRISON item 10, 2026-11-28; Catalog only until the promotion): x and z are the plan's box, y -3..12 (the main floor spans -1.85..8.45, the sea plane lies at
+        // Prison (PLAN-PRISON item 10, 2026-11-28; in the released set since the 1.0.0 promotion): x and z are the plan's box, y -3..12 (the main floor spans -1.85..8.45, the sea plane lies at
         // -3.5); Arena's mask 9/11/13/18/30 plus 29 for the 176 kept TeamFight cubes, no layer 0, no exclusion (PrisonMapTests and test_prison_bake_inputs pin the numbers).
         var prison = ArenaMapRegistry.Prison;
         Assert.Empty(prison.NavMeshBakeExclusions);
@@ -303,7 +304,7 @@ public class MapDescriptorConsistencyTests
         for (var axis = 0; axis < 3; axis++)
             Assert.True(prison.BakeBounds[2 * axis] < prison.BakeBounds[2 * axis + 1]);
 
-        // Railway Station (PLAN-RAILWAYSTATION item 9, 2026-11-28; Catalog only until the promotion): x and z enclose Arena's surface volume, y -3..9 (the highest standing point is 7.15);
+        // Railway Station (PLAN-RAILWAYSTATION item 9, 2026-11-28; in the released set since the 1.0.0 promotion): x and z enclose Arena's surface volume, y -3..9 (the highest standing point is 7.15);
         // Arena's mask 9/11/13/18/30 plus 29 for the 140 kept TeamFight cubes, no layer 0, no exclusion (RailwayStationMapTests and test_railwaystation_bake_inputs pin the numbers).
         var railway = ArenaMapRegistry.RailwayStation;
         Assert.Empty(railway.NavMeshBakeExclusions);

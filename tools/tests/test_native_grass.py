@@ -28,7 +28,7 @@ import validate_map_descriptors as VD  # noqa: E402
 import validate_port as VPORT  # noqa: E402
 
 DESCRIPTOR_CS = REPO / "ArenaMapPort.Shared" / "ArenaMapDescriptor.cs"
-GRASS_KEYS = ("arena_bowl", "arena_iceberg", "arena_yard")
+GRASS_KEYS = ("arena_bowl", "arena_iceberg", "arena_yard", "arena_prison", "arena_railwaystation")
 PLUGIN = "BepInEx/plugins/maschine-ArenaMapPort"
 # A small art shape for the fixtures (the real set is 1024 x 1024, 5 slices, 11 mips); the pack tool's own tests use the real arithmetic.
 ART = (8, 8, 5, 4)
@@ -63,7 +63,7 @@ def small_records(records=3):
 
 
 class ListAgreementTests(unittest.TestCase):
-    def test_the_list_is_bowl_iceberg_and_yard_in_registry_order(self):
+    def test_the_list_is_the_five_grass_maps_in_registry_order(self):
         self.assertEqual(VD.NATIVE_GRASS_MAP_KEYS, GRASS_KEYS)
         self.assertEqual(list(VD.NATIVE_GRASS_MAP_KEYS), [key for key in VD.RELEASE_MAP_KEYS if key in GRASS_KEYS])
         self.assertTrue(set(VD.NATIVE_GRASS_MAP_KEYS) <= set(VD.RELEASE_MAP_KEYS))
@@ -325,7 +325,7 @@ class GrassBundleValidatorTests(unittest.TestCase):
     def run_check(self):
         VDIST.validate_grass_bundles(self.bundles, self.KEYS, Path("keys"))
 
-    def test_the_three_grass_bundles_pass_and_each_is_inspected_with_its_chunks_and_its_header_read(self):
+    def test_the_five_grass_bundles_pass_and_each_is_inspected_with_its_chunks_and_its_header_read(self):
         self.run_check()
         for key in GRASS_KEYS:
             name = f"{key}_grass.bundle"
@@ -390,7 +390,7 @@ class GrassBundleValidatorTests(unittest.TestCase):
             self.run_check()
 
     def test_different_placement_counts_are_fine_when_each_matches_its_pin(self):
-        counts = {"arena_bowl": 5, "arena_iceberg": 2, "arena_yard": 3}
+        counts = {"arena_bowl": 5, "arena_iceberg": 2, "arena_yard": 3, "arena_prison": 4, "arena_railwaystation": 6}
         for key, count in counts.items():
             self.put(key, pack_for(key, records=count))
         with patch.object(VDIST, "GRASS_PLACEMENT_RECORDS", counts):
@@ -512,7 +512,14 @@ class RealDistTests(unittest.TestCase):
         staged = {path.name for path in bundles.glob("*_grass.bundle")} if bundles.is_dir() else set()
         if not staged:
             self.skipTest("no grass bundle is staged yet: the staging build (Release client build without DllOnly, after the grass pack tool) comes first")
-        self.assertEqual(staged, {f"{key}_grass.bundle" for key in VD.NATIVE_GRASS_MAP_KEYS})
+        expected = {f"{key}_grass.bundle" for key in VD.NATIVE_GRASS_MAP_KEYS}
+        # a map promoted into the released set but not staged yet (Prison and Railway Station, release 1.0.0, before their first staging with a key) has none of its
+        # bundles in dist/ yet: that state skips, a half-staged map (its scenes bundle without its grass bundle) still fails
+        unstaged = {name for name in expected - staged if not any(bundles.glob(name.removesuffix("_grass.bundle") + "_*.bundle"))}
+        if unstaged and not (expected - staged - unstaged):
+            self.assertLessEqual(staged, expected)
+            self.skipTest(f"first staging pending for {sorted(unstaged)}")
+        self.assertEqual(staged, expected)
         for name in staged:
             with (bundles / name).open("rb") as stream:
                 self.assertEqual(stream.read(4), b"AMPB", name)

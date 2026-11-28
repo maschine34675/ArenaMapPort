@@ -56,7 +56,7 @@ public sealed class Bay5MapTests
         Assert.Equal(3, paths.Length);
         Assert.Equal(paths, ArenaMapRegistry.Equator.DistantShadowCasterPaths);
         Assert.All(paths, path => Assert.EndsWith("_SHADOW_LOD0", path));
-        // Chop Shop and Iceberg joined on 2026-11-12, Yard on 2026-11-21 (DistantShadowCasterTests); every other map still enrols nothing.
+        // Chop Shop and Iceberg joined on 2026-11-12, Yard on 2026-11-21, Railway Station on 2026-11-28 (DistantShadowCasterTests); every other map still enrols nothing (Prison lists none).
         foreach (var map in ArenaMapRegistry.Catalog.Where(m => m != ArenaMapRegistry.Equator && m != ArenaMapRegistry.AutoService
                      && m != ArenaMapRegistry.Iceberg && m != ArenaMapRegistry.Yard && m != ArenaMapRegistry.RailwayStation))
             Assert.Empty(map.DistantShadowCasterPaths);
@@ -76,6 +76,8 @@ public sealed class Bay5MapTests
     [InlineData("iceberg", "0877f2335044042e,34f527e8925ffebb", "")] // the floor under the wet quads is Concrete (58 percent of the samples): no extra surface
     [InlineData("autoservice", "0877f2335044042e", "")] // PLAN-AUTOSERVICE item 8/12: the rain-driven puddle decal only, Concrete is 74 percent under its 42 quads
     [InlineData("yard", "0877f2335044042e", "")] // PLAN-YARD item 10/15: the rain-driven puddle decal only, no extra surface (mirrors yard.json, YardMapTests)
+    [InlineData("prison", "0877f2335044042e", "Soil")] // 1.0.0 promotion: the rain-driven decal and Bowl's soil floor spelling (mirrors prison.json, PrisonMapTests)
+    [InlineData("railwaystation", "70f045bb011600e7", "")] // 1.0.0 promotion: the static indoor puddle only (mirrors railwaystation.json, RailwayStationMapTests)
     public void PuddleDataMatchesTheSidecarAndTheExpectedLists(string stem, string materials, string surfaces)
     {
         var expectedMaterials = materials.Split(',', StringSplitOptions.RemoveEmptyEntries);
@@ -94,9 +96,8 @@ public sealed class Bay5MapTests
     [Fact]
     public void ParkedMapsListNoPuddleDataAndTheSurfacesAreMembersOfTheNativeEnum()
     {
-        // Prison and Railway Station list puddle data from 2026-11-28 while Catalog-only: pinned in PrisonMapTests and RailwayStationMapTests.
-        foreach (var map in ArenaMapRegistry.Catalog.Where(m => !ArenaMapRegistry.All.Contains(m)
-                     && m != ArenaMapRegistry.Prison && m != ArenaMapRegistry.RailwayStation))
+        // Prison and Railway Station are in the released set since 2026-11-28: the Theory above and the loop over All below cover them.
+        foreach (var map in ArenaMapRegistry.Catalog.Where(m => !ArenaMapRegistry.All.Contains(m)))
         {
             Assert.Empty(map.PuddleWaterMaterialNames);
             Assert.Empty(map.PuddleExtraSurfaces);

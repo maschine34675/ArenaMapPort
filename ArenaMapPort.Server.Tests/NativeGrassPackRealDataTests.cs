@@ -27,7 +27,7 @@ public sealed class NativeGrassPackRealDataTests
         }
     }
 
-    static readonly string[] MapKeys = { "arena_bowl", "arena_iceberg", "arena_yard" };
+    static readonly string[] MapKeys = { "arena_bowl", "arena_iceberg", "arena_yard", "arena_prison", "arena_railwaystation" };
 
     static string PathOf(string mapKey)
     {
@@ -78,6 +78,26 @@ public sealed class NativeGrassPackRealDataTests
         Assert.InRange(r.Plan.MaxZ, 117.8f, 117.9f);
     }
 
+    [RealFact("arena_prison")]
+    public void PrisonsPackHas27081RecordsAndRailwayStationsPackHas2365()
+    {
+        GrassInputs prison = Load("arena_prison");
+        Assert.True(prison.Ok, prison.Error);
+        Assert.Equal("arena_prison", prison.Layout.MapKey);
+        Assert.Equal(27081, prison.Plan.Count);
+        Assert.Equal(1841508, prison.PlacementLength);                          // 68 bytes a clump
+    }
+
+    [RealFact("arena_railwaystation")]
+    public void RailwayStationsPackHas2365Records()
+    {
+        GrassInputs railway = Load("arena_railwaystation");
+        Assert.True(railway.Ok, railway.Error);
+        Assert.Equal("arena_railwaystation", railway.Layout.MapKey);
+        Assert.Equal(2365, railway.Plan.Count);
+        Assert.Equal(160820, railway.PlacementLength);
+    }
+
     [RealFact("arena_bowl")]
     public void BowlsPackHas113643RecordsAndTheMeasuredHistogramAndAFlatTilt()
     {
@@ -105,6 +125,8 @@ public sealed class NativeGrassPackRealDataTests
     [InlineData("arena_bowl")]
     [InlineData("arena_iceberg")]
     [InlineData("arena_yard")]
+    [InlineData("arena_prison")]
+    [InlineData("arena_railwaystation")]
     public void EveryRealPackHasArenasSharedArtShapesAndPassesTheStructureCheck(string mapKey)
     {
         GrassInputs r = Load(mapKey);
@@ -128,6 +150,8 @@ public sealed class NativeGrassPackRealDataTests
     [InlineData("arena_bowl")]
     [InlineData("arena_iceberg")]
     [InlineData("arena_yard")]
+    [InlineData("arena_prison")]
+    [InlineData("arena_railwaystation")]
     public void ARealPackIsRefusedForAnyOtherMap(string mapKey)
     {
         string other = MapKeys.First(k => k != mapKey);
@@ -141,6 +165,8 @@ public sealed class NativeGrassPackRealDataTests
     [InlineData("arena_bowl")]
     [InlineData("arena_iceberg")]
     [InlineData("arena_yard")]
+    [InlineData("arena_prison")]
+    [InlineData("arena_railwaystation")]
     public void TheRealPackIsAPlainPackNotAUnityBundleAndNotAContainer(string mapKey)
     {
         using var s = File.OpenRead(PathOf(mapKey));
@@ -156,6 +182,8 @@ public sealed class NativeGrassPackRealDataTests
     [InlineData("arena_bowl", 113643, 18913020L, 7727724L, 7727996L, 14718636L, 18213956L)]
     [InlineData("arena_iceberg", 15410, 12233176L, 1047880L, 1048152L, 8038792L, 11534112L)]
     [InlineData("arena_yard", 10132, 11874272L, 688976L, 689248L, 7679888L, 11175208L)]
+    [InlineData("arena_prison", 27081, 13026804L, 1841508L, 1841780L, 8832420L, 12327740L)]        // read on 2026-11-28 (extract_grass.py verify: 27081 records, 13026804 B)
+    [InlineData("arena_railwaystation", 2365, 11346116L, 160820L, 161092L, 7151732L, 10647052L)]   // read on 2026-11-28 (extract_grass.py verify: 2365 records, 11346116 B)
     public void TheCSharpReaderAgreesWithThePythonReaderOnEveryHeaderField(string mapKey, int records, long fileLength, long placement, long albedoAt, long normalAt, long textureAt)
     {
         var head = new byte[NativeGrassPack.HeaderSize];

@@ -6,8 +6,8 @@ shader and distant-shadow rows, and what the oracle says about the pockets, the 
 Why: the Unity bake is a 15-minute batch run (PLAN-RAILWAYSTATION item 22), so everything checkable offline is pinned here, as
 test_yard_bake_inputs.py did for Yard. The DECIDED_* constants are the values tools/maps/railwaystation.json carries since item 9; the Railway
 Station descriptor row of ArenaMapPort.Shared/ArenaMapDescriptor.cs must mirror them number for number (the integrate step of part 2, which also
-adds the C# mirror tests; until then validate_map_descriptors.py and the still-stub descriptor DISAGREE on purpose). The map is Catalog-only until
-the lock-step promotion of Prison and Railway Station, so none of this reaches a release. Groups, each skipped when its input is absent:
+adds the C# mirror tests; until then validate_map_descriptors.py and the still-stub descriptor DISAGREE on purpose). The map was Catalog-only until
+the lock-step promotion of Prison and Railway Station (release 1.0.0, umbrella S3, 2026-11-28), so the pins now describe a released map. Groups, each skipped when its input is absent:
 
   * constants and code pins (repository only): the validators accept the decided values, ARENA_SOURCES["railwaystation"] is the measured row;
   * the sidecar: tools/maps/railwaystation.json carries every decided key, equal to the constants, and none of the omitted ones;
@@ -105,10 +105,11 @@ DECIDED_SIDECAR_KEYS = {
     "uses_server_time": USES_SERVER_TIME,
     "puddle_water_material_names": PUDDLE_WATER_MATERIAL_NAMES,
     "shader_fallback_names": SHADER_FALLBACK_NAMES,
+    "has_native_grass": True,        # the promotion row (1.0.0, umbrella S3): validate_map_descriptors ties the flag to NATIVE_GRASS_MAP_KEYS
 }
 # Keys the sidecar must NOT carry, and why: no extra puddle surface, no authored_borders (the cubes are package objects), no emission cap (decided by
 # the lighting writer, pinned in test_railwaystation_shaders_lighting.py), no native water (no WaterContainer, no Terrain; the sea of Prison is not
-# this map's). has_native_grass is NOT listed: it is a promotion row (validate_map_descriptors ties the flag to NATIVE_GRASS_MAP_KEYS, a release list).
+# this map's). has_native_grass is a decided key since the 1.0.0 promotion added Railway Station to NATIVE_GRASS_MAP_KEYS.
 OMITTED_SIDECAR_KEYS = ("puddle_extra_surfaces", "authored_borders", "emission_cap", "emission_floor", "has_native_water")
 
 MODES = json.loads((MAPS / "railwaystation.modes.json").read_text(encoding="utf-8"))

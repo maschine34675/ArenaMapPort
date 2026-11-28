@@ -21,14 +21,14 @@ What this test cannot see (honest limits):
   * the five client foreach arrays are read by their text (the `ArenaMapRegistry.<Name>` tokens on the foreach line), not run;
   * prose, config descriptions and comments that spell out the map names are not checked (a grep-based "names the registry maps" check is NOT built, decided at the item 15 fix pass 2026-11-21:
     history comments name maps on purpose and would make it noisy; the sweep is manual);
-  * count pins that go from six to seven live in the tests that own them and fail there;
+  * count pins that go from seven to nine live in the tests that own them and fail there;
   * the Unity editor side is read only for the audio importer (the one per-map switch found there);
   * tables NOT covered (a new map still needs them by hand; PLAN-YARD item 15 lists them): extract_ai_anchors bounds and born/mine pins,
     extract_mode_objects TEAM_BOUND_RULES / SIDE_BOUND_RULES (optional layout rules), tools/extract/gate_sound_fit.json, the donor rows of
     spawn_coverage.py, the selection markers.json source_key row, extract_spatial_audio REVIEWED_MIRRORED_VOLUMES and repair rows,
     ShaderStandinPolicy's UsesExtendedStandins and target tables, and the completeness of the descriptor's own fields (a Catalog row has far
     fewer fields than a released map's);
-  * Python tables keyed by the sidecar stem assume stem == key without the `arena_` prefix (true for all six maps; the test checks it).
+  * Python tables keyed by the sidecar stem assume stem == key without the `arena_` prefix (true for all nine maps; the test checks it).
 """
 import json
 import re
@@ -48,9 +48,9 @@ import validate_map_descriptors as VD  # noqa: E402
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Optional features: the map is in the real has-list, or here.
 NO_FLARES = frozenset({"arena_airpit", "arena_iceberg", "arena_yard"})              # no active flare lamps in the play space (CROWDLESS-style decision list)
-NO_WATER = frozenset({"arena_equator", "arena_airpit", "arena_bowl", "arena_autoservice", "arena_yard"})   # no sea mesh (NATIVE_WATER_MAP_KEYS is the has-list)
+NO_WATER = frozenset({"arena_equator", "arena_airpit", "arena_bowl", "arena_autoservice", "arena_yard", "arena_railwaystation"})   # no sea mesh (NATIVE_WATER_MAP_KEYS is the has-list)
 NO_GRASS = frozenset({"arena_equator", "arena_bay5", "arena_airpit", "arena_autoservice"})   # no Arena grass (NATIVE_GRASS_MAP_KEYS is the has-list; Bowl, Iceberg and Yard ship the additional grass bundle since 2026-11-21)
-NO_OVERVIEW = frozenset()                                              # all seven maps have a DynamicMaps overview, including Yard/Block
+NO_OVERVIEW = frozenset({"arena_prison", "arena_railwaystation"})   # the seven maps before 1.0.0 have a DynamicMaps overview; Prison and Railway Station get theirs with umbrella item S7
 NO_OFFICIAL_DESCRIPTION = frozenset({"arena_iceberg"})                  # Arena's locales carry none; the port's own LocaleDescription is used
 # Maps that take an older path than the table the checklist asks about (their rows predate the table, listed so that the exemption is visible).
 LEGACY_AMBIENT_EXPORT = frozenset({"arena_equator", "arena_bay5"})      # native_features.AUDIO_EXPORTERS: ambient audio through Equator's / Bay5's own driver

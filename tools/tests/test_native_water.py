@@ -1,4 +1,4 @@
-"""The one list of maps with a native sea (Bay5's harbor since 2026-09-28, Iceberg's sea since 2026-10-31) and every place that must agree with it.
+"""The one list of maps with a native sea (Bay5's harbor since 2026-09-28, Iceberg's sea since 2026-10-31, Prison's sea with release 1.0.0) and every place that must agree with it.
 
 validate_map_descriptors.NATIVE_WATER_MAP_KEYS is the list; the sidecars' has_native_water, the C# descriptor's HasNativeWater (both held equal to it by
 native_water_errors), the distribution validator's WATER_MAP_KEYS, the packer's rules and required files, the extractor's table (extract_water.MAPS) and the
@@ -21,8 +21,8 @@ import validate_map_descriptors as VD  # noqa: E402
 
 DESCRIPTOR_CS = REPO / "ArenaMapPort.Shared" / "ArenaMapDescriptor.cs"
 CSPROJ = REPO / "ArenaMapPort.Client" / "ArenaMapPort.Client.csproj"
-WATER_KEYS = ("arena_bay5", "arena_iceberg")
-# The extractor rows of the released maps: the table minus the rows of a Catalog-only map (extract_water.PENDING_MAP_KEYS, 2026-11-28: Prison).
+WATER_KEYS = ("arena_bay5", "arena_iceberg", "arena_prison")
+# The extractor rows of the released maps: the table minus the rows of a Catalog-only map (extract_water.PENDING_MAP_KEYS, empty since the 1.0.0 promotion: Prison joined the released set).
 RELEASED_ROWS = {key: row for key, row in W.MAPS.items() if key not in W.PENDING_MAP_KEYS}
 
 
@@ -31,7 +31,7 @@ def sidecars():
 
 
 class ListAgreementTests(unittest.TestCase):
-    def test_the_list_is_bay5_and_iceberg(self):
+    def test_the_list_is_bay5_iceberg_and_prison(self):
         self.assertEqual(VD.NATIVE_WATER_MAP_KEYS, WATER_KEYS)
         self.assertTrue(set(VD.NATIVE_WATER_MAP_KEYS) <= set(VD.RELEASE_MAP_KEYS))
         self.assertEqual(len(VD.NATIVE_WATER_MAP_KEYS), len(set(VD.NATIVE_WATER_MAP_KEYS)))
@@ -58,16 +58,15 @@ class ListAgreementTests(unittest.TestCase):
                 self.assertTrue(documents[row.stem]["has_native_water"])
                 self.assertIn(row.scene, documents[row.stem]["all_scene_names"])
 
-    def test_a_pending_row_is_a_row_of_the_table_in_no_release_list_flag_or_staging_target(self):
-        # Until the promotion Prison has an extractor row (work/extract/prison-water can be written) and nothing else: the promotion empties
-        # PENDING_MAP_KEYS and adds the key to NATIVE_WATER_MAP_KEYS, the sidecar flag, the descriptor and the csproj target in ONE commit.
-        self.assertEqual(W.PENDING_MAP_KEYS, ("arena_prison",))
-        for key in W.PENDING_MAP_KEYS:
+    def test_the_pending_seam_is_empty_and_every_row_is_a_released_map(self):
+        # Prison had an extractor row and nothing else until its promotion (umbrella S3, 2026-11-28), which emptied PENDING_MAP_KEYS and added the key to
+        # NATIVE_WATER_MAP_KEYS, the sidecar flag, the descriptor and the csproj target in one commit; the seam stays for the next map.
+        self.assertEqual(W.PENDING_MAP_KEYS, ())
+        self.assertEqual(sorted(W.MAPS), sorted(VD.NATIVE_WATER_MAP_KEYS))
+        for key in W.MAPS:
             with self.subTest(map=key):
-                self.assertIn(key, W.MAPS)
-                self.assertNotIn(key, VD.NATIVE_WATER_MAP_KEYS)
-                self.assertNotIn(key, VD.RELEASE_MAP_KEYS)
-                self.assertNotIn(f"{W.MAPS[key].stem}-water", CSPROJ.read_text(encoding="utf-8"))
+                self.assertIn(key, VD.RELEASE_MAP_KEYS)
+        self.assertIn("prison-water", CSPROJ.read_text(encoding="utf-8"))
 
     def test_the_packers_texture_names_are_the_extractors(self):
         self.assertEqual(sorted(release.WATER_TEXTURES), sorted(name.lstrip("_") for name in W.TEXTURE_FIELDS))

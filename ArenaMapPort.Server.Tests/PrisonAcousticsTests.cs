@@ -6,7 +6,7 @@ using Xunit;
 namespace ArenaMapPort.Server.Tests;
 
 /// <summary>
-/// Prison's native acoustic graph as the client sees it (PLAN-PRISON item 12, docs/progress/prison-release.md; staged with the 1.0.0 promotion): 41 active
+/// Prison's native acoustic graph as the client sees it (PLAN-PRISON item 12, docs/progress/prison-release.md; staged since the 1.0.0 promotion): 41 active
 /// rooms from Arena's Sound scene (level205), six outdoor (EAudioRoomTypeMask 1 for five of them and 64 for Outdoor_main) and 35 indoor with the detailed
 /// type bits 2048 (IndoorBrick, 34 rooms) and 4096 (IndoorConcrete, one), none of them metal and none a hall (the largest floor edge is 27.5 m). The table
 /// is the full AABB size of each room in metres (twice the bounds extents), computed offline from the exported graph. RoomShotAcousticsModel and
@@ -252,7 +252,7 @@ public sealed class PrisonAcousticsTests
         Assert.Equal(270, root.GetProperty("nodes").GetArrayLength());
     }
 
-    // ---- the staged package (dist/BepInEx/plugins/maschine-ArenaMapPort/acoustics/arena_prison, written by a Release client build AFTER the promotion) ----
+    // ---- the staged package (dist/BepInEx/plugins/maschine-ArenaMapPort/acoustics/arena_prison, written by a client build since the 1.0.0 promotion) ----
 
     static string StagedFolder()
     {
@@ -269,7 +269,7 @@ public sealed class PrisonAcousticsTests
     {
         var staged = StagedFolder();
         var export = PackageFolder();
-        if (staged == null || export == null) return;   // Prison is not staged before the 1.0.0 promotion (dist keeps the seven maps' 424 files); validate_distribution.py checks the same later
+        if (staged == null || export == null) return;   // no dist/ or no extracted package on this machine (validate_distribution.py checks the same on the lead's side)
         var names = Directory.GetFiles(staged).Select(Path.GetFileName).Order().ToArray();
         Assert.Equal(new[] { "sharedassets205.assets_21.wav", "sharedassets39.assets_9.wav", "source.audiobakedata", "spatial-audio.json" }, names);
         foreach (var name in names)

@@ -38,16 +38,15 @@ class ParkedDistributionTests(unittest.TestCase):
 
     def test_both_scopes_archive_exact_outputs_preserve_hashes_and_are_idempotent(self):
         expected = {}
-        # Seven parked maps: Bowl left the list with PLAN-BOWL item 8 (2026-10-18), Iceberg with PLAN-ICEBERG item 12 (2026-10-30), Autoservice with
-        # PLAN-AUTOSERVICE item 12 (2026-11-11), Yard with PLAN-YARD item 15 (2026-11-21).
-        for stem in ('airpit2', 'prison', 'railwaystation',
-                     'factory', 'custom', 'shoreline', 'woods'):
+        # Five parked maps: Bowl left the list with PLAN-BOWL item 8 (2026-10-18), Iceberg with PLAN-ICEBERG item 12 (2026-10-30), Autoservice with
+        # PLAN-AUTOSERVICE item 12 (2026-11-11), Yard with PLAN-YARD item 15 (2026-11-21), Prison and Railway Station with the 1.0.0 promotion (2026-11-28).
+        for stem in ('airpit2', 'factory', 'custom', 'shoreline', 'woods'):
             for path in [*(self.client / f'bundles/arena_{stem}_{kind}.bundle' for kind in ('scenes', 'navmesh', 'preset')),
                          self.client / f'material-shaders.arena_{stem}.json', self.server / f'db/arena_{stem}/base.json']:
                 data = str(path.relative_to(self.root)).encode()
                 self.put(path, data)
                 expected[os.path.normcase(os.path.realpath(path))] = hashlib.sha256(data).hexdigest().upper()
-        # The seven released maps (Equator, Bay5, AirPit, Bowl, Iceberg, Autoservice, Yard) are never archived.
+        # The nine released maps (Equator, Bay5, AirPit, Bowl, Iceberg, Autoservice, Yard, Prison, Railway Station) are never archived.
         preserved = [self.client / 'bundles/arena_equator_scenes.bundle', self.client / 'bundles/arena_bay5_scenes.bundle',
                      self.client / 'bundles/arena_airpit_scenes.bundle', self.client / 'material-shaders.arena_airpit.json',
                      self.client / 'bundles/unknown.bundle', self.server / 'db/arena_equator/base.json',
@@ -65,6 +64,12 @@ class ParkedDistributionTests(unittest.TestCase):
                      self.client / 'bundles/arena_yard_scenes.bundle', self.client / 'bundles/arena_yard_navmesh.bundle',
                      self.client / 'bundles/arena_yard_preset.bundle', self.client / 'material-shaders.arena_yard.json',
                      self.server / 'db/arena_yard/base.json',
+                     self.client / 'bundles/arena_prison_scenes.bundle', self.client / 'bundles/arena_prison_navmesh.bundle',
+                     self.client / 'bundles/arena_prison_preset.bundle', self.client / 'material-shaders.arena_prison.json',
+                     self.server / 'db/arena_prison/base.json',
+                     self.client / 'bundles/arena_railwaystation_scenes.bundle', self.client / 'bundles/arena_railwaystation_navmesh.bundle',
+                     self.client / 'bundles/arena_railwaystation_preset.bundle', self.client / 'material-shaders.arena_railwaystation.json',
+                     self.server / 'db/arena_railwaystation/base.json',
                      # The additional grass bundles of the three grass maps (2026-11-21) are released files too: the parked list names no grass bundle.
                      self.client / 'bundles/arena_bowl_grass.bundle', self.client / 'bundles/arena_iceberg_grass.bundle',
                      self.client / 'bundles/arena_yard_grass.bundle']
@@ -74,7 +79,7 @@ class ParkedDistributionTests(unittest.TestCase):
         manifests = list((self.root / 'work/release-parked').rglob('manifest.json'))
         self.assertEqual(2, len(manifests))
         rows = [row for path in manifests for row in json.loads(path.read_text(encoding='utf-8-sig'))]
-        self.assertEqual(35, len(rows))
+        self.assertEqual(25, len(rows))
         for row in rows:
             self.assertTrue(row['Moved'])
             self.assertFalse(Path(row['Source']).exists())
@@ -87,7 +92,7 @@ class ParkedDistributionTests(unittest.TestCase):
             self.assertEqual(b'preserved', path.read_bytes())
 
     def test_complete_plan_is_checked_before_moving_first_file(self):
-        first = self.client / 'bundles/arena_prison_scenes.bundle'
+        first = self.client / 'bundles/arena_factory_scenes.bundle'
         self.put(first)
         (self.client / 'material-shaders.arena_woods.json').mkdir()
         self.run_script('Client', success=False)
@@ -110,13 +115,13 @@ class ParkedDistributionTests(unittest.TestCase):
     def test_linked_ancestor_is_rejected(self):
         outside = self.root / 'outside'
         outside.mkdir()
-        self.put(outside / 'arena_prison_scenes.bundle')
+        self.put(outside / 'arena_factory_scenes.bundle')
         try:
             os.symlink(outside, self.client / 'bundles', target_is_directory=True)
         except OSError as error:
             self.skipTest(f'Symlink creation unavailable: {error}')
         self.run_script('Client', success=False)
-        self.assertTrue((outside / 'arena_prison_scenes.bundle').exists())
+        self.assertTrue((outside / 'arena_factory_scenes.bundle').exists())
         self.assertFalse((self.root / 'work/release-parked').exists())
 
 

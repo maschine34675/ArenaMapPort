@@ -12,7 +12,7 @@ the gunshot reverb classes 6 Outdoor, 35 Shop, 0 Hall, 0 Metal. This module pins
 
 The synthetic controls run everywhere; the package tests read the ignored export (ARENAMAPPORT_SPATIAL_AUDIO_DIR, else work/extract/spatial-audio of
 this checkout) and skip without it; the live tests re-export from the installed Arena (ARENAMAPPORT_ARENA_DATA, else the default install) into a
-temporary folder and skip without it. Prison is Catalog-only until the 1.0.0 promotion: nothing here reads dist/ or the client's release lists.
+temporary folder and skip without it. Prison was promoted with release 1.0.0 (umbrella S3): nothing here reads dist/ or the client's release lists.
 """
 import copy
 import json

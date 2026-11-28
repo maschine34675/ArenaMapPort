@@ -38,8 +38,8 @@ public sealed class DoorPoseSidecarTests
         "iceberg" => ArenaMapRegistry.Iceberg,
         "autoservice" => ArenaMapRegistry.AutoService,
         "yard" => ArenaMapRegistry.Yard, // in the released set since PLAN-YARD item 15 (2026-11-21); its rows were in the descriptor since item 10 part 2
-        "prison" => ArenaMapRegistry.Prison, // Catalog only until the promotion of release 1.0.0; its rows are in the descriptor since PLAN-PRISON item 10 (2026-11-28)
-        "railwaystation" => ArenaMapRegistry.RailwayStation, // Catalog only until the promotion of release 1.0.0; its rows are in the descriptor since PLAN-RAILWAYSTATION item 9 (2026-11-28)
+        "prison" => ArenaMapRegistry.Prison, // in the released set since the promotion of release 1.0.0 (2026-11-28); its rows were in the descriptor since PLAN-PRISON item 10
+        "railwaystation" => ArenaMapRegistry.RailwayStation, // in the released set since the promotion of release 1.0.0 (2026-11-28); its rows were in the descriptor since PLAN-RAILWAYSTATION item 9
         _ => throw new ArgumentOutOfRangeException(nameof(stem)),
     };
 
@@ -421,11 +421,11 @@ public sealed class DoorPoseSidecarTests
     }
 
     [Fact]
-    public void OnlyTheSevenReleasedMapsCarryDoorPoses()
+    public void OnlyTheReleasedMapsCarryDoorPoses()
     {
         // Yard carries its three rows since item 10 part 2, 2026-11-21, and is in the released set since item 15: the descriptor row and the sidecar change in one commit
         foreach (var map in ArenaMapRegistry.Catalog)
-            Assert.Equal(ArenaMapRegistry.All.Contains(map) || ReferenceEquals(map, ArenaMapRegistry.Prison) || ReferenceEquals(map, ArenaMapRegistry.RailwayStation), map.DoorPoses.Length > 0);   // Prison and Railway Station (Catalog only until the promotion) carry their rows since PLAN-PRISON item 10 and PLAN-RAILWAYSTATION item 9
+            Assert.Equal(ArenaMapRegistry.All.Contains(map), map.DoorPoses.Length > 0);   // Prison and Railway Station joined the released set with the 1.0.0 promotion; their rows are older (PLAN-PRISON item 10, PLAN-RAILWAYSTATION item 9)
         Assert.All(ArenaMapRegistry.Bowl.DoorPoses.Concat(ArenaMapRegistry.Bay5.DoorPoses).Concat(ArenaMapRegistry.Iceberg.DoorPoses),
             p => Assert.False(p.IsSwitch));                                         // switches: AirPit's lamps and Equator's exit lamps only
         Assert.All(ArenaMapRegistry.Equator.DoorPoses.Where(p => p.IsSwitch), p => Assert.Equal("EXIT_LIGHT_EMISSIVE", p.Barrier));

@@ -1,5 +1,5 @@
 """Railway Station data contract (docs/PLAN-RAILWAYSTATION.md item 7, 2026-11-28): tools/maps/railwaystation.bots.json, .exits.json, .modes.json and .ai.json
-against each other, against Arena's own NavMesh and against the port's colliders. Railway Station ("Skybridge") is Catalog-only and not built: nothing here reads the
+against each other, against Arena's own NavMesh and against the port's colliders. Railway Station ("Skybridge") is promoted with release 1.0.0 (umbrella S3; built on 2026-11-28): nothing here reads the
 descriptor mirror, the registry or a built bundle (spawn_coverage.py and test_spawn_layout_rules on the BUILT mesh are plan item 22).
 
 Three layers, as in test_yard_spawns.py:

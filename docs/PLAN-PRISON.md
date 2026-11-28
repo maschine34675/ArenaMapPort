@@ -147,7 +147,7 @@ Defaults the user can change (all are reported at the first report, as on Yard);
 
 ## 1. Ordered work items
 
-Phase A (package) -> Phase B (a playable raid, offline) -> Phase C (host) -> Phase D (the author). U = Unity build, H = host raid; the lead does deploys, builds and host runs. Prison stays Catalog-only until the umbrella plan's promotion commit (item 18), so nothing
+Phase A (package) -> Phase B (a playable raid, offline) -> Phase C (host) -> Phase D (the author). U = Unity build, H = host raid; the lead does deploys, builds and host runs. Prison stays Catalog-only until the umbrella plan's promotion commit (item 18) (promotion, 2026-11-28: done in the working tree, Prison is the eighth entry of `ArenaMapRegistry.All`, registered without bundles and without a key; the lead commits it), so nothing
 deploys before it, and after it nothing deploys before the first staging (item 20). Shared single-line lists get ADDITIVE rows only, directly after the Yard row (the writer's own row, re-read before the edit); per-map tests go into `tools/tests/test_prison_*.py` and `ArenaMapPort.Server.Tests/Prison*Tests.cs`. A writer's
 record section goes to `work/tmp/prison-phase-<x>/record-section.md`.
 

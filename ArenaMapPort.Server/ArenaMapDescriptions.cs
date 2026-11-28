@@ -9,7 +9,7 @@ namespace ArenaMapPort.Server;
 /// Arena's locales carry a map description for only some maps (Equator, Bay5, AirPit and Bowl among the released ones;
 /// Iceberg has no Name or Description row at all, PLAN-ICEBERG item 10). The pack
 /// (<c>locales/map-descriptions.json</c>, written by <c>tools/extract/extract_map_descriptions.py</c>) must cover exactly
-/// the released maps that HAVE an official text (<see cref="OfficialTextMapKeys"/>: Equator, Bay5, AirPit, Bowl, Autoservice and, since PLAN-YARD item 15, Yard), plus, optionally, the entries of official-text
+/// the released maps that HAVE an official text (<see cref="OfficialTextMapKeys"/>: Equator, Bay5, AirPit, Bowl, Autoservice, Yard since PLAN-YARD item 15 and, since the 1.0.0 promotion, Prison and Railway Station), plus, optionally, the entries of official-text
 /// maps that are not released yet (the seam stays: it is empty now); a map without one is not in the pack
 /// and answers with its descriptor's <see cref="ArenaMapDescriptor.LocaleDescription"/> (the port's own words, one
 /// English string for every language). A damaged, stale or over-complete pack is still discarded as a whole, so the
@@ -36,8 +36,8 @@ public sealed class ArenaMapDescriptions
         // item 15 (2026-11-21), so Load now requires its entry.
         ArenaMapRegistry.Yard.Key,
         // Release 1.0.0 (PLAN-PRISON item 11 and PLAN-RAILWAYSTATION item 10, 2026-11-28): Arena's location ids 6690e7e7... ("Fort") and 662b728d...
-        // ("SkyBridge") have Name and Description rows. Both maps are Catalog-only until the 1.0.0 promotion, so Load accepts their entries (the extractor
-        // writes an eight-entry pack) and does not require them (the generic pending rule); the promotion makes them required.
+        // ("SkyBridge") have Name and Description rows. Both maps joined All with the 1.0.0 promotion (umbrella S3, 2026-11-28), so Load now requires their entries (the extractor
+        // writes the eight-entry pack: eight official-text maps and no Iceberg).
         ArenaMapRegistry.Prison.Key,
         ArenaMapRegistry.RailwayStation.Key,
     };

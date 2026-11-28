@@ -147,7 +147,7 @@ Defaults the user can change (each reported; none blocks Phase A or B):
 
 Phase A (package) -> Phase B (a playable raid, offline) -> Phase C (host) -> Phase D (the author's pass and the release). Prison is worked in parallel; a file both maps touch gets ADDITIVE rows only, each writer its own row directly after the Yard row (decisions.md).
 Items marked [umbrella] are executed from [docs/PLAN-1.0.0.md](PLAN-1.0.0.md) by the lead. Agents run no dotnet build or test, no Unity, no deploy, no host tool and no git state change, and never read `work/release-keys`; per-map tests go into per-map files
-(`tools/tests/test_railwaystation_*.py`, `ArenaMapPort.Server.Tests/RailwayStation*Tests.cs`). Railway Station stays Catalog-only until the promotion (item 16), and after it nothing deploys before item 19 (the half-staged-map rule). Records go to `work/tmp/railwaystation-phase-<x>/record-section.md`; the lead appends them to the record.
+(`tools/tests/test_railwaystation_*.py`, `ArenaMapPort.Server.Tests/RailwayStation*Tests.cs`). Railway Station stays Catalog-only until the promotion (item 16) (promotion, 2026-11-28: done in the working tree, Railway Station is the ninth entry of `ArenaMapRegistry.All`, registered without bundles and without a key; the lead commits it), and after it nothing deploys before item 19 (the half-staged-map rule). Records go to `work/tmp/railwaystation-phase-<x>/record-section.md`; the lead appends them to the record.
 
 ### Phase A - Package
 

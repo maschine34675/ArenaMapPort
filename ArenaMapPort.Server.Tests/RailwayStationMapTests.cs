@@ -7,9 +7,9 @@ namespace ArenaMapPort.Server.Tests;
 /// <summary>
 /// Release 1.0.0, PLAN-RAILWAYSTATION item 9 (docs/progress/railwaystation-release.md, 2026-11-28): tools/maps/railwaystation.json, railwaystation.exits.json,
 /// railwaystation.doors.json and railwaystation.monitors.json are the single sources of Railway Station's identity, bake inputs, exits, gate poses and score monitors,
-/// and the compiled descriptor (what the client reads) must say exactly what they say. Railway Station ("Arena: Skybridge", Arena's Arena_Train family) is in
-/// <see cref="ArenaMapRegistry.Catalog"/> and NOT in <see cref="ArenaMapRegistry.All"/> until the lock-step promotion of release 1.0.0 (with Prison); this file therefore has
-/// no db/arena_railwaystation/base.json half: the promotion regenerates that file with make_base_json.py and adds the comparison as YardMapTests has it. Modelled on
+/// and the compiled descriptor (what the client reads) must say exactly what they say. Railway Station ("Arena: Skybridge", Arena's Arena_Train family) joined
+/// <see cref="ArenaMapRegistry.All"/> with the lock-step promotion of release 1.0.0 (umbrella S3, 2026-11-28, with Prison), last in the release order; db/arena_railwaystation/base.json
+/// is what make_base_json.py generated from the same sidecars: the second half of this file checks it the way YardMapTests checks Yard's. Modelled on
 /// YardMapTests and PrisonMapTests; the sidecar numbers themselves are pinned on the Python side (test_railwaystation_bake_inputs, test_railwaystation_spawns,
 /// test_door_poses, test_score_monitors, test_gate_sounds). The door-pose and score-monitor rows are also covered by the Theories of DoorPoseSidecarTests and
 /// ScoreMonitorSidecarTests (Railway Station is one of their maps). The map has no LevelBorderBoxes: its 140 border cubes are scene objects (keep_level_borders).
@@ -65,16 +65,57 @@ public sealed class RailwayStationMapTests
         Assert.False(Railway.UsesFixedStartTimes);
     }
 
-    [Fact]
-    public void RailwayStationIsInTheCatalogAndNotInTheReleasedSetUntilThePromotion()
+    private static string BaseJsonPath => Path.Combine(AppContext.BaseDirectory, "db", "arena_railwaystation", "base.json");
+
+    private static float[] PositionOf(JsonElement spawnPoint)
     {
-        Assert.Contains(Railway, ArenaMapRegistry.Catalog);
-        Assert.DoesNotContain(Railway, ArenaMapRegistry.All);
-        Assert.DoesNotContain("arena_railwaystation", ArenaMapRegistry.All.Select(m => m.Key));
-        Assert.Equal(7, ArenaMapRegistry.All.Count);                                 // the released set is still the seven of 0.7.0
-        Assert.Equal(14, ArenaMapRegistry.Catalog.Count);
-        Assert.Single(ArenaMapRegistry.Catalog, m => m.Key == "arena_railwaystation");
+        var p = spawnPoint.GetProperty("Position");
+        return new[] { p.GetProperty("x").GetSingle(), p.GetProperty("y").GetSingle(), p.GetProperty("z").GetSingle() };
     }
+
+    [Fact]
+    public void RailwayStationIsInTheReleasedSetLastAndItsBaseJsonSaysTheDescriptor()
+    {
+        using var server = JsonDocument.Parse(File.ReadAllText(BaseJsonPath));
+        Assert.Contains(Railway, ArenaMapRegistry.All);
+        Assert.Contains(Railway, ArenaMapRegistry.Catalog);
+        Assert.Contains("arena_railwaystation", ArenaMapRegistry.All.Select(m => m.Key));
+        Assert.Equal(Railway, ArenaMapRegistry.All[^1]);                             // joined last, after Prison (the lock-step promotion of release 1.0.0)
+        Assert.Equal(ArenaMapRegistry.Prison, ArenaMapRegistry.All[^2]);
+        // the regenerated base.json carries the descriptor's identity, not the spike's placeholder
+        Assert.Equal(Railway.LocaleName, server.RootElement.GetProperty("Name").GetString());
+        Assert.Equal(Railway.Key, server.RootElement.GetProperty("Id").GetString());
+        Assert.Equal(Railway.IconX, server.RootElement.GetProperty("IconX").GetInt32());
+        Assert.Equal(Railway.IconY, server.RootElement.GetProperty("IconY").GetInt32());
+        Assert.DoesNotContain("spike", server.RootElement.GetProperty("Name").GetString()!, StringComparison.OrdinalIgnoreCase);
+        // never loot, never scavs
+        Assert.True(server.RootElement.GetProperty("DisabledForScav").GetBoolean());
+        Assert.Empty(server.RootElement.GetProperty("Loot").EnumerateArray());
+    }
+
+    [Fact]
+    public void ExitTransformsMatchTheSidecarAndServerEligibility()
+    {
+        using var sidecar = Load("railwaystation.exits.json");
+        using var server = JsonDocument.Parse(File.ReadAllText(BaseJsonPath));
+        var authored = sidecar.RootElement.GetProperty("exits").EnumerateArray().ToArray();
+        var shipped = server.RootElement.GetProperty("exits").EnumerateArray().ToArray();
+        Assert.Equal(Railway.Exits.Length, authored.Length);
+        Assert.Equal(Railway.Exits.Length, shipped.Length);
+        foreach (var expected in Railway.Exits)
+        {
+            var point = authored.Single(e => e.GetProperty("name").GetString() == expected.Name);
+            var exit = shipped.Single(e => e.GetProperty("Name").GetString() == expected.Name);
+            Assert.Equal(Railway.InfiltrationName, exit.GetProperty("EntryPoints").GetString());
+            Assert.Equal("Individual", exit.GetProperty("ExfiltrationType").GetString());
+            Assert.Equal("None", exit.GetProperty("PassageRequirement").GetString());
+            Assert.Equal(100, exit.GetProperty("Chance").GetDouble());
+            Assert.Equal(point.GetProperty("exfiltration_time").GetDouble(), exit.GetProperty("ExfiltrationTime").GetDouble());
+            Assert.Equal(8.0, exit.GetProperty("ExfiltrationTime").GetDouble());
+        }
+        Assert.Empty(ArenaMapRegistration.ExitNameMismatches(shipped.Select(e => e.GetProperty("Name").GetString()), Railway));
+    }
+
 
     [Fact]
     public void BakeInputsMirrorTheSidecar()
@@ -119,12 +160,11 @@ public sealed class RailwayStationMapTests
         // the sidecar leaves out exactly the keys the descriptor keeps at its defaults (test_railwaystation_bake_inputs.OMITTED_SIDECAR_KEYS)
         Assert.False(root.TryGetProperty("emission_cap", out _));
         Assert.False(root.TryGetProperty("puddle_extra_surfaces", out _));
-        // PROMOTION ROWS: has_native_grass (and HasNativeGrass) joins the sidecar and the row with NATIVE_GRASS_MAP_KEYS in the promotion commit (validate_map_descriptors ties the
-        // flag to its release list); this test flips there. The map has no native water and never gets the flag.
+        // the promotion row: native grass (2,365 clumps; validate_map_descriptors ties the flag to NATIVE_GRASS_MAP_KEYS). The map has no native water and never gets the flag.
         Assert.False(Railway.HasNativeWater);
-        Assert.False(Railway.HasNativeGrass);
+        Assert.True(Railway.HasNativeGrass);
         Assert.False(root.TryGetProperty("has_native_water", out _));
-        Assert.False(root.TryGetProperty("has_native_grass", out _));
+        Assert.True(root.GetProperty("has_native_grass").GetBoolean());
     }
 
     [Fact]
@@ -175,29 +215,63 @@ public sealed class RailwayStationMapTests
     }
 
     [Fact]
-    public void SpawnPointsWavesAndSquadsMatchTheBotsSidecarShape()
+    public void SpawnPointsWavesAndSquadsMatchTheBotsSidecar()
     {
-        // No db/arena_railwaystation/base.json half until the promotion regenerates it (make_base_json.py); the sidecar's own shape is pinned here, its numbers in test_railwaystation_spawns.
         using var sidecar = Load("railwaystation.bots.json");
+        using var server = JsonDocument.Parse(File.ReadAllText(BaseJsonPath));
         var bots = sidecar.RootElement;
+        var zone = bots.GetProperty("zone").GetString();
+        var shipped = server.RootElement.GetProperty("SpawnPointParams").EnumerateArray().ToArray();
         var players = bots.GetProperty("player_spawns").EnumerateArray().ToArray();
         var botSpawns = bots.GetProperty("bot_spawns").EnumerateArray().ToArray();
+
+        // Four player rows and 18 bot rows; no ArenaMode donor row exists for Railway Station yet (spawn_coverage.PENDING_DONOR_MAPS), so no id is pinned by exact floats here (rule R6: the mirror below is the pin)
         Assert.Equal(4, players.Length);
-        Assert.Equal(18, botSpawns.Length);                                          // no ArenaMode donor row exists for Railway Station yet (spawn_coverage.PENDING_DONOR_MAPS)
-        Assert.Equal(22, players.Length + botSpawns.Length);
-        Assert.Equal(22, players.Concat(botSpawns).Select(p => p.GetProperty("id").GetString()).Distinct().Count());
-        Assert.All(players, p => Assert.StartsWith("arena_railwaystation-player-", p.GetProperty("id").GetString()));
+        Assert.Equal(18, botSpawns.Length);
+        Assert.Equal(22, shipped.Length);
+        Assert.Equal(players.Length + botSpawns.Length, shipped.Length);
+        Assert.Equal(shipped.Length, shipped.Select(p => p.GetProperty("Id").GetString()).Distinct().Count());
         Assert.DoesNotContain(botSpawns, b => b.GetProperty("id").GetString()!.Contains("tdm-v1"));
         Assert.All(botSpawns, b => Assert.StartsWith("arena_railwaystation-bot-", b.GetProperty("id").GetString()));
         Assert.All(botSpawns, b => Assert.Equal(25, b.GetProperty("radius").GetInt32()));
-        Assert.All(botSpawns, b => Assert.Contains("BotPmc", b.GetProperty("categories").EnumerateArray().Select(c => c.GetString())));
-        Assert.Equal("BotZone_Main", bots.GetProperty("zone").GetString());
-        Assert.Equal(8, bots.GetProperty("max_bots").GetInt32());
+
+        foreach (var expected in players)
+        {
+            var point = shipped.Single(p => p.GetProperty("Id").GetString() == expected.GetProperty("id").GetString());
+            Assert.Equal(Floats(expected.GetProperty("position")), PositionOf(point));
+            Assert.Equal(expected.GetProperty("rotation").GetDouble(), point.GetProperty("Rotation").GetDouble());
+            Assert.Equal(expected.GetProperty("sides").EnumerateArray().Select(s => s.GetString()),
+                         point.GetProperty("Sides").EnumerateArray().Select(s => s.GetString()));
+            Assert.Equal(new[] { "Player" }, point.GetProperty("Categories").EnumerateArray().Select(c => c.GetString()));
+            Assert.Equal(Railway.InfiltrationName, point.GetProperty("Infiltration").GetString());
+        }
+        foreach (var expected in botSpawns)
+        {
+            var point = shipped.Single(p => p.GetProperty("Id").GetString() == expected.GetProperty("id").GetString());
+            Assert.Equal(Floats(expected.GetProperty("position")), PositionOf(point));
+            Assert.Equal(zone, point.GetProperty("BotZoneName").GetString());
+            Assert.Equal(expected.GetProperty("categories").EnumerateArray().Select(c => c.GetString()),
+                         point.GetProperty("Categories").EnumerateArray().Select(c => c.GetString()));
+            Assert.Contains("BotPmc", point.GetProperty("Categories").EnumerateArray().Select(c => c.GetString()));
+            Assert.Equal("", point.GetProperty("Infiltration").GetString());
+        }
+
+        var root = server.RootElement;
+        Assert.Equal(bots.GetProperty("max_bots").GetInt32(), root.GetProperty("BotMax").GetInt32());
+        Assert.Equal(8, root.GetProperty("BotMax").GetInt32());
+        Assert.Equal("BotZone_Main", zone);
+        Assert.Equal(zone, root.GetProperty("OpenZones").GetString());
         Assert.Equal(5, bots.GetProperty("waves").GetArrayLength());
-        var squads = bots.GetProperty("boss_waves").EnumerateArray().ToArray();
+        Assert.Equal(bots.GetProperty("waves").GetArrayLength(), root.GetProperty("waves").GetArrayLength());
+        Assert.All(root.GetProperty("waves").EnumerateArray(), w => Assert.Equal(zone, w.GetProperty("SpawnPoints").GetString()));
+
+        var squads = root.GetProperty("BossLocationSpawn").EnumerateArray().ToArray();
+        Assert.Equal(bots.GetProperty("boss_waves").GetArrayLength(), squads.Length);
         Assert.Equal(4, squads.Length);
-        Assert.Equal(2, squads.Count(b => b.GetProperty("boss_name").GetString() == "pmcUSEC"));
-        Assert.Equal(2, squads.Count(b => b.GetProperty("boss_name").GetString() == "pmcBEAR"));
+        Assert.All(squads, b => Assert.Contains(b.GetProperty("BossName").GetString(), new[] { "pmcUSEC", "pmcBEAR" }));
+        Assert.All(squads, b => Assert.Equal(zone, b.GetProperty("BossZone").GetString()));
+        Assert.Equal(2, squads.Count(b => b.GetProperty("BossName").GetString() == "pmcUSEC"));
+        Assert.Equal(2, squads.Count(b => b.GetProperty("BossName").GetString() == "pmcBEAR"));
     }
 
     [Fact]
