@@ -19,7 +19,7 @@ remain unchanged.
 - **1.3.0:** its native scan now removes definitions absent from that scan and validates
   images before returning a definition. After native file collection but **before its
   first preference registration**, ArenaMapPort
-  deserializes only its seven allowlisted definitions into the native `MapDef` type,
+  deserializes only its nine allowlisted definitions into the native `MapDef` type,
   validates/resolves their single ground layer, and adds them to the existing catalogue
   once. The native preference/dropdown refresh then sees the complete choices.
   Vanilla and other addon definitions keep their identities. Deleted, malformed or
@@ -202,11 +202,11 @@ Source, counts and limits: [Bowl overview](../../docs/progress/bowl-dynamicmaps.
 ## Release staging and migration (2026-10-11)
 
 Accepted packs are stored under ignored
-`work/dynamicmaps/release/ArenaMapPort_Equator/` and `ArenaMapPort_Bay5/`, plus `ArenaMapPort_AirPit/`, `ArenaMapPort_Bowl/`, `ArenaMapPort_Iceberg/`, `ArenaMapPort_AutoService/` and `ArenaMapPort_Yard/`.
+`work/dynamicmaps/release/ArenaMapPort_Equator/` and `ArenaMapPort_Bay5/`, plus `ArenaMapPort_AirPit/`, `ArenaMapPort_Bowl/`, `ArenaMapPort_Iceberg/`, `ArenaMapPort_AutoService/`, `ArenaMapPort_Yard/`, `ArenaMapPort_Prison/` and `ArenaMapPort_RailwayStation/`.
 Copy the approved files from each accepted `pack/` there after visual validation.
 The 2026-10-24 gate refresh supersedes the earlier compass-only Equator/Bay5 packs and the October AirPit/Bowl packs;
 see [the regeneration record](../../docs/progress/dynamicmaps-gate-refresh-20261024.md).
-Every client Release build stages these fourteen explicit files (seven packs, two files each) under
+Every client Release build stages these eighteen explicit files (nine packs, two files each) under
 `dist/BepInEx/plugins/maschine-ArenaMapPort/dynamicmaps/`, including DLL-only builds.
 Preview PNGs and generation receipts are not shipped.
 
@@ -402,3 +402,69 @@ use their released combat poses. Small areas overlap in projection; this is a
 combined route overview, not separate floor layers.
 
 See [generation and acceptance](../../docs/progress/yard-dynamicmaps.md).
+
+## Fort / Prison (2026-11-29)
+
+Arena calls this map **Fort**; its location ID is `arena_prison` and the
+canonical package/selector is `Prison`. Use the accepted `prison-native-v2`
+package and the plaintext `work/build/prison/arena_prison_navmesh.bundle`:
+
+```powershell
+& ./work/dynamicmaps/venv/Scripts/python.exe tools/dynamicmaps/export_equator.py `
+  --package work/extract/prison-native-v2 --descriptor tools/maps/prison.json `
+  --navmesh work/dynamicmaps/prison/navmesh.json --output work/dynamicmaps/prison
+pwsh -NoProfile -File tools/deploy-to-spt.ps1 -SptRoot D:/SPT41 `
+  -DynamicMapsPackage work/dynamicmaps/prison/pack -DynamicMapsMap Prison
+```
+
+`navmesh.json` was made from that exact bundle with the read-only decoder
+(`navmesh_diff.load_bundle_mesh(...).fan_triangles()`, the Unity Editor is not
+needed), after its triangle multiset matched Iceberg's native Unity export
+(8,599 of 8,599) and a displaced vertex was rejected; it has 8,031 triangles in
+4,624 polygons, as the build. Accepted files live in
+`work/dynamicmaps/release/ArenaMapPort_Prison`; the client allowlist and both
+release staging modes include them; deploy the matching client DLL and restart EFT.
+
+The single overview covers both start pockets and the multi-level routes (stairs,
+balcony, towers). A 3D component at original Arena AI core 3 (-7.88, 4.15, -54.29)
+holds all ten AI cores, every Player and Bot row, the 20 pocket markers and both
+exits (2,284 triangles, 4,162 m2, Y -1.70..8.35); the height band -1.8..8.5 keeps
+all of it and the detached roofs above are never selected. Drawing bounds are
+X -86..48 / Z -116..12, north up: the bake box plus margin, so that the south
+tower, the east tower rim and a physical wall/floor strip west of the bake
+(drawn as muted context, not as route) are not cropped. Both rising gates use
+their released (open) poses. About 68 m2 of the route overlap in projection;
+this is a combined route overview, not separate floors.
+
+See [generation and acceptance](../../docs/progress/prison-release.md) (the two sections "DynamicMaps overview" of 2026-11-29).
+
+## Skybridge / Railway Station (2026-11-29)
+
+Arena calls the map's family `Arena_Train`; its location ID is `arena_railwaystation`, the canonical
+package/selector is `RailwayStation`, the player-facing name `Skybridge`. Use the accepted
+`railwaystation-native-v2` package and the plaintext `work/build/railwaystation/arena_railwaystation_navmesh.bundle`:
+
+```powershell
+& ./work/dynamicmaps/venv/Scripts/python.exe tools/dynamicmaps/export_equator.py `
+  --package work/extract/railwaystation-native-v2 --descriptor tools/maps/railwaystation.json `
+  --navmesh work/dynamicmaps/railwaystation/navmesh.json --output work/dynamicmaps/railwaystation
+pwsh -NoProfile -File tools/deploy-to-spt.ps1 -SptRoot D:/SPT41 `
+  -DynamicMapsPackage work/dynamicmaps/railwaystation/pack -DynamicMapsMap RailwayStation
+```
+
+`navmesh.json` came from the read-only bundle decoder (no Editor): its triangle multiset was first matched
+exactly to Iceberg's native Unity export, then the decoded counts (3,689 triangles, 2,153 polygons, 179
+components) were matched to the build. Accepted files live in `work/dynamicmaps/release/ArenaMapPort_RailwayStation`.
+
+One NavMesh component (4,294.4 m2, y -0.58..6.72) holds both start pockets, the halls and the bridge level at
+y 6; levels lie side by side, 39.5 m2 overlap in projection, so one Ground layer is enough. Detour joins four of
+its pieces through portal links without shared edges, so the 3D selection names four anchors (`connected_anchor`
+as a list: Arena AI core 1, core 3, the East Gate exit position, a bridge-tip triangle centre); with core 1 alone
+the hall, the east pocket and its exit would be dropped. Height band -0.8..6.8 drops the detached roofs and decks.
+`obstacle_reach` 3 keeps obstacle overlays within 3 m of the route (the raised east platform and the background
+building otherwise draw false slabs). Drawing bounds are the bake box X -70..86 / Z -38..38, north up; the
+route lies 2.4 m or more inside it, physical floor beyond the bake edge is not drawn. The four sliding gates
+(8 door rows) are drawn open. About 10,165 SVG path points (offline estimate of the Unity vertex count about
+26,700; the limit is 65,500).
+
+See [generation and acceptance](../../docs/progress/railwaystation-release.md) (the two sections "DynamicMaps overview" of 2026-11-29).

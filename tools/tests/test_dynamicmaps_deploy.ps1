@@ -23,7 +23,7 @@ function Move-FixtureItem([string]$Source, [string]$Destination) {
     Move-Item -LiteralPath $sourceFull -Destination $destinationFull
 }
 
-function New-Fixture([ValidateSet('Equator', 'Bay5', 'AirPit', 'Bowl', 'Iceberg', 'AutoService', 'Yard')][string]$MapName = 'Equator') {
+function New-Fixture([ValidateSet('Equator', 'Bay5', 'AirPit', 'Bowl', 'Iceberg', 'AutoService', 'Yard', 'Prison', 'RailwayStation')][string]$MapName = 'Equator') {
     $caseRoot = Join-Path $fixtureRoot ([guid]::NewGuid().ToString('N'))
     $package = Join-Path $caseRoot 'package'
     $spt = Join-Path $caseRoot 'spt'
@@ -102,7 +102,7 @@ function Pass-Case([string]$Name) {
 }
 
 function Test-Rejected([string]$Name, [scriptblock]$Mutate, [string]$Expected, [switch]$DryRunOnly,
-    [ValidateSet('Equator', 'Bay5', 'AirPit', 'Bowl', 'Iceberg', 'AutoService', 'Yard')][string]$MapName = 'Equator') {
+    [ValidateSet('Equator', 'Bay5', 'AirPit', 'Bowl', 'Iceberg', 'AutoService', 'Yard', 'Prison', 'RailwayStation')][string]$MapName = 'Equator') {
     $fixture = New-Fixture -MapName $MapName
     & $Mutate $fixture
     $before = Get-TreeState $fixture.Root
@@ -116,7 +116,7 @@ function Test-Rejected([string]$Name, [scriptblock]$Mutate, [string]$Expected, [
 function Save-Map($Fixture) { Write-FixtureFile $Fixture.Json ($Fixture.Map | ConvertTo-Json -Depth 20) }
 
 try {
-    foreach ($mapName in @('Equator', 'Bay5', 'AirPit', 'Bowl', 'Iceberg', 'AutoService', 'Yard')) {
+    foreach ($mapName in @('Equator', 'Bay5', 'AirPit', 'Bowl', 'Iceberg', 'AutoService', 'Yard', 'Prison', 'RailwayStation')) {
         $fixture = New-Fixture -MapName $mapName
         $before = Get-TreeState $fixture.Root
         $result = Invoke-Deploy $fixture
@@ -164,7 +164,7 @@ try {
 
     # Install both fixed profiles into the same fixture in each order. The second install must
     # preserve the entire first map, DLL/config sentinels and every other existing file/directory.
-    foreach ($order in @(@('Equator', 'Bay5'), @('Bay5', 'Equator'), @('AirPit', 'Bowl'), @('Bowl', 'AirPit'), @('Iceberg', 'Bowl'), @('Bowl', 'Iceberg'), @('AutoService', 'Iceberg'), @('Iceberg', 'AutoService'), @('Yard', 'AutoService'), @('AutoService', 'Yard'))) {
+    foreach ($order in @(@('Equator', 'Bay5'), @('Bay5', 'Equator'), @('AirPit', 'Bowl'), @('Bowl', 'AirPit'), @('Iceberg', 'Bowl'), @('Bowl', 'Iceberg'), @('AutoService', 'Iceberg'), @('Iceberg', 'AutoService'), @('Yard', 'AutoService'), @('AutoService', 'Yard'), @('Prison', 'Yard'), @('Yard', 'Prison'), @('RailwayStation', 'Prison'), @('Prison', 'RailwayStation'))) {
         $firstName, $secondName = $order
         $first = New-Fixture -MapName $firstName
         $second = New-Fixture -MapName $secondName
@@ -240,9 +240,9 @@ try {
         Assert-That ((Get-TreeState $fixture.Root) -ceq $before) 'Wrong selected map changed fixture'
         Pass-Case "$($mismatch.PackageMap) package rejected for $($mismatch.Selected) selection"
     }
-    # Prison (a parked map) stands for any unsupported selection: the script's -DynamicMapsMap ValidateSet is
-    # exactly Equator, Bay5, AirPit and Bowl (Bowl since PLAN-BOWL item 17).
-    foreach ($selection in @('../Other', 'Prison')) {
+    # Factory (a parked map that ships no overview) stands for any unsupported selection: the script's -DynamicMapsMap ValidateSet is
+    # exactly the nine owned maps (Prison and RailwayStation since 1.0.0).
+    foreach ($selection in @('../Other', 'Factory')) {
         $fixture = New-Fixture
         $before = Get-TreeState $fixture.Root
         $result = Invoke-Deploy $fixture -Confirm -SelectedMap $selection
@@ -326,6 +326,34 @@ try {
     $names = @(Get-ChildItem -LiteralPath (Join-Path $fixture.Spt 'BepInEx/plugins/maschine-ArenaMapPort/dynamicmaps') -Directory | ForEach-Object Name)
     Assert-That ($names.Count -eq 1 -and $names[0] -ceq 'ArenaMapPort_Yard') "Lowercase Yard selection created a non-canonical directory: $($names -join ',')"
     Pass-Case 'Yard lowercase selection deploys to the canonical directory'
+
+    # Prison: fixed identity arena_prison; the other map's ID, a foreign file, a missing SVG and a linked target are refused.
+    Test-Rejected 'Prison multiple map IDs' { param($f) $f.Map.MapInternalNames += 'arena_yard'; Save-Map $f } 'MapInternalNames' -MapName 'Prison'
+    Test-Rejected 'Prison ID with another map image' { param($f) $f.Map.Layers['Ground Floor'].ImagePath = 'Maps/ArenaMapPort_Yard/Layers/Ground.svg'; Save-Map $f } 'ground ImagePath' -MapName 'Prison'
+    Test-Rejected 'Prison package rejects additional map file' { param($f) Write-FixtureFile (Join-Path $f.Package 'ArenaMapPort_Yard.jsonc') '{}' } 'Package must contain only' -MapName 'Prison'
+    Test-Rejected 'Prison missing SVG' { param($f) Remove-Item -LiteralPath $f.Svg } 'Layers must contain only' -MapName 'Prison'
+    Test-Rejected 'Prison target junction' { param($f) $p = Join-Path $f.Root 'outside-map'; [IO.Directory]::CreateDirectory($p) | Out-Null; New-Item -ItemType Junction -Path $f.Target -Target $p | Out-Null } 'Linked/reparse' -MapName 'Prison'
+    $fixture = New-Fixture 'Prison'
+    $result = Invoke-Deploy $fixture -Confirm -SelectedMap 'prison'
+    Assert-That ($result.Code -eq 0 -and $result.Output -match 'DynamicMaps Prison data only') "Lowercase Prison selection failed: $($result.Output)"
+    Assert-That (@(Get-ChildItem -LiteralPath $fixture.Target -File -Recurse).Count -eq 2) 'Lowercase Prison selection did not deploy exactly two files to the canonical directory'
+    $names = @(Get-ChildItem -LiteralPath (Join-Path $fixture.Spt 'BepInEx/plugins/maschine-ArenaMapPort/dynamicmaps') -Directory | ForEach-Object Name)
+    Assert-That ($names.Count -eq 1 -and $names[0] -ceq 'ArenaMapPort_Prison') "Lowercase Prison selection created a non-canonical directory: $($names -join ',')"
+    Pass-Case 'Prison lowercase selection deploys to the canonical directory'
+
+    # RailwayStation: fixed identity arena_railwaystation; the other map's ID, a foreign file, a missing SVG and a linked target are refused.
+    Test-Rejected 'RailwayStation multiple map IDs' { param($f) $f.Map.MapInternalNames += 'arena_yard'; Save-Map $f } 'MapInternalNames' -MapName 'RailwayStation'
+    Test-Rejected 'RailwayStation ID with another map image' { param($f) $f.Map.Layers['Ground Floor'].ImagePath = 'Maps/ArenaMapPort_Yard/Layers/Ground.svg'; Save-Map $f } 'ground ImagePath' -MapName 'RailwayStation'
+    Test-Rejected 'RailwayStation package rejects additional map file' { param($f) Write-FixtureFile (Join-Path $f.Package 'ArenaMapPort_Yard.jsonc') '{}' } 'Package must contain only' -MapName 'RailwayStation'
+    Test-Rejected 'RailwayStation missing SVG' { param($f) Remove-Item -LiteralPath $f.Svg } 'Layers must contain only' -MapName 'RailwayStation'
+    Test-Rejected 'RailwayStation target junction' { param($f) $p = Join-Path $f.Root 'outside-map'; [IO.Directory]::CreateDirectory($p) | Out-Null; New-Item -ItemType Junction -Path $f.Target -Target $p | Out-Null } 'Linked/reparse' -MapName 'RailwayStation'
+    $fixture = New-Fixture 'RailwayStation'
+    $result = Invoke-Deploy $fixture -Confirm -SelectedMap 'railwaystation'
+    Assert-That ($result.Code -eq 0 -and $result.Output -match 'DynamicMaps RailwayStation data only') "Lowercase RailwayStation selection failed: $($result.Output)"
+    Assert-That (@(Get-ChildItem -LiteralPath $fixture.Target -File -Recurse).Count -eq 2) 'Lowercase RailwayStation selection did not deploy exactly two files to the canonical directory'
+    $names = @(Get-ChildItem -LiteralPath (Join-Path $fixture.Spt 'BepInEx/plugins/maschine-ArenaMapPort/dynamicmaps') -Directory | ForEach-Object Name)
+    Assert-That ($names.Count -eq 1 -and $names[0] -ceq 'ArenaMapPort_RailwayStation') "Lowercase RailwayStation selection created a non-canonical directory: $($names -join ',')"
+    Pass-Case 'RailwayStation lowercase selection deploys to the canonical directory'
 
     Test-Rejected 'malformed JSON' { param($f) Write-FixtureFile $f.Json '{ broken' } 'FATAL'
     Test-Rejected 'duplicate JSON key' { param($f) $j = Get-Content -LiteralPath $f.Json -Raw; Write-FixtureFile $f.Json ($j -replace '^\{', '{ "CoordinateRotation": 0,') } 'Duplicate JSON property'

@@ -4,8 +4,7 @@
 [progress/prison-release.md](progress/prison-release.md) and [progress/railwaystation-release.md](progress/railwaystation-release.md)): `ArenaMapRegistry.All`, `RELEASE_MAP_KEYS`, the csproj rows and the packer now expect an
 **eighth and a ninth** map, `arena_prison` (Arena's `Arena_Prison`, the port's name "Arena: Fort", the packer's prose name "Fort") and `arena_railwaystation` (Arena's `Arena_Train` family, "Arena: Skybridge", prose name "Skybridge").
 The published 0.7.0 contract below stays the published one; the release texts of 1.0.0 are written by the release preparation (umbrella S10), not here. Both maps are **crowdless** (`CROWDLESS_MAP_KEYS` now lists Iceberg,
-Prison and Railway Station: no `spectators/<key>/` package, no crowd, the shared texture set stays at 135) and have **no DynamicMaps overview yet** (umbrella S7; they are in no `OVERVIEW_MAP_NAMES` list and
-the deploy script has no `-DynamicMapsMap` value for them). Both have a flare package and Arena grass (`NATIVE_GRASS_MAP_KEYS` = Bowl, Iceberg, Yard, Prison, Railway Station; placement counts Prison 27,081 clumps =
+Prison and Railway Station: no `spectators/<key>/` package, no crowd, the shared texture set stays at 135) and had **no DynamicMaps overview** on 2026-11-28 (superseded on 2026-11-29: see "Prison and Railway Station overviews" below; the file lists of this paragraph do not count them). Both have a flare package and Arena grass (`NATIVE_GRASS_MAP_KEYS` = Bowl, Iceberg, Yard, Prison, Railway Station; placement counts Prison 27,081 clumps =
 1,841,508 B, Railway Station 2,365 = 160,820 B, pinned in `validate_distribution.GRASS_PLACEMENT_RECORDS` and checked with `extract_grass.py verify --map all`: `GRASS_PACK_VERIFY_OK 5 maps`); Prison also has a native sea
 (`NATIVE_WATER_MAP_KEYS` = Bay5, Iceberg, Prison). Once their bundles are staged with their content keys (the first staging, a two-pass: one map's key per build), the files of the two parts are:
 - Prison (29 files): `bundles/arena_prison_{scenes,navmesh,preset,grass}.bundle` (4, AMPB), `keys/arena_prison.json` (1), `material-shaders.arena_prison.json` (1), `acoustics/arena_prison/` (4: `spatial-audio.json`,
@@ -14,6 +13,14 @@ the deploy script has no `-DynamicMapsMap` value for them). Both have a flare pa
 - Railway Station (22 files): the same without water, with ONE room tone and one gate-sound WAV: 4 bundles, key, shader sidecar, `acoustics/arena_railwaystation/` (3), `gate-sounds/arena_railwaystation/` (2), `flares/` (3),
   `ai/railwaystation.ai.json`, 5 loading screens, `db/` and the banner.
 The core part does not change.
+
+Prison and Railway Station overviews (2026-11-29, umbrella S7 of [PLAN-1.0.0.md](PLAN-1.0.0.md); generation record: `tools/dynamicmaps/README.md`, sections "Fort / Prison" and "Skybridge / Railway Station"): each map now has the two overview
+files `dynamicmaps/ArenaMapPort_Prison/ArenaMapPort_Prison.jsonc` (1,686 B) and `Layers/Ground.svg` (195,123 B), and `dynamicmaps/ArenaMapPort_RailwayStation/ArenaMapPort_RailwayStation.jsonc` (1,714 B) and
+`Layers/Ground.svg` (155,796 B), hash-identical to the accepted pairs under ignored `work/dynamicmaps/release/`. `DynamicMapAssets.Maps` lists nine names (Prison and RailwayStation after Yard), the client csproj has the two
+overview rows, `validate_distribution.OVERVIEW_MAP_NAMES` is all nine maps and `deploy-to-spt.ps1 -DynamicMapsMap` accepts `Prison` and `RailwayStation`. The overview files of the nine maps are eighteen. The counts of the
+two parts become **Prison 31 files** (29 + 2) and **Railway Station 24 files** (22 + 2); the other parts do not change; the dist reads **479 files** (475 + 4) and `make_release_zips.py --plan` prints `total: 479 dist files`
+(parts: core 242, equator 24, bay5 30, airpit 22, bowl 27, iceberg 28, autoservice 27, yard 24, prison 31, railwaystation 24; the four files total 354,319 B). The packer's per-map
+`dynamicmaps` rule is generic over `MapRelease.display`, so no rule changed.
 
 State on the day of the promotion (a DllOnly client build and a server build, `extract_banners.py` and `extract_loadscreens.py` with their default output, nothing staged by the BundleCrypt tool): dist holds **463 files** (424
 of 0.7.0 plus 39): Prison 23 and Railway Station 16 of the files above, namely everything that needs no bundle, key or Unity output (Prison: acoustics 4, gate sounds 3, flares 3, water 5, ai 1, loading screens 5, db 1, banner 1;

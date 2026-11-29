@@ -41,8 +41,8 @@
   validates the complete package and refuses links in either path. Default remains a dry run.
 
 .PARAMETER DynamicMapsMap
-  Selects Equator (default), Bay5, AirPit, Bowl, Iceberg, AutoService (Chop Shop) or Yard (Block) for DynamicMapsPackage. The selected map fixes the package
-  filename, internal map ID, image path and destination; no other map destinations are allowed. Prison (Fort) and Railway Station (Skybridge) have no overview pack yet (umbrella item S7 of PLAN-1.0.0), so they are not values here.
+  Selects Equator (default), Bay5, AirPit, Bowl, Iceberg, AutoService (Chop Shop), Yard (Block), Prison (Fort) or RailwayStation (Skybridge) for DynamicMapsPackage. The selected map fixes the package
+  filename, internal map ID, image path and destination; no other map destinations are allowed.
 
 .PARAMETER DllOnly
   Updates maschine-ArenaMapPort.Client.dll and, by default, maschine-ArenaMapPort.Server.dll
@@ -121,7 +121,7 @@ param(
     [switch]$RemoveDebugHelper,
     [switch]$RenameClientFolder,
     [string]$DynamicMapsPackage,
-    [ValidateSet('Equator', 'Bay5', 'AirPit', 'Bowl', 'Iceberg', 'AutoService', 'Yard')]
+    [ValidateSet('Equator', 'Bay5', 'AirPit', 'Bowl', 'Iceberg', 'AutoService', 'Yard', 'Prison', 'RailwayStation')]
     [string]$DynamicMapsMap = 'Equator'
 )
 
@@ -272,7 +272,7 @@ function Assert-DynamicMapsPackage([string]$Package, [string]$MapName) {
 
 function Invoke-DynamicMapsDeploy {
     # ValidateSet accepts case-insensitive input; keep filenames and destinations canonical.
-    $mapName = switch ($DynamicMapsMap) { 'Bay5' { 'Bay5' } 'AirPit' { 'AirPit' } 'Bowl' { 'Bowl' } 'Iceberg' { 'Iceberg' } 'AutoService' { 'AutoService' } 'Yard' { 'Yard' } default { 'Equator' } }
+    $mapName = switch ($DynamicMapsMap) { 'Bay5' { 'Bay5' } 'AirPit' { 'AirPit' } 'Bowl' { 'Bowl' } 'Iceberg' { 'Iceberg' } 'AutoService' { 'AutoService' } 'Yard' { 'Yard' } 'Prison' { 'Prison' } 'RailwayStation' { 'RailwayStation' } default { 'Equator' } }
     $mapFile = "ArenaMapPort_$mapName.jsonc"
     $package = Assert-DynamicMapsPackage $DynamicMapsPackage $mapName
     $pluginRoot = Assert-PlainPath (Join-Path $SptRoot 'BepInEx/plugins/maschine-ArenaMapPort') 'Directory'

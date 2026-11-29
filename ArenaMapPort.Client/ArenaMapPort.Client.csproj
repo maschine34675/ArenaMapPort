@@ -255,6 +255,8 @@
       <ArenaMapPortOverview Include="ArenaMapPort_Iceberg\ArenaMapPort_Iceberg.jsonc;ArenaMapPort_Iceberg\Layers\Ground.svg" />
       <ArenaMapPortOverview Include="ArenaMapPort_AutoService\ArenaMapPort_AutoService.jsonc;ArenaMapPort_AutoService\Layers\Ground.svg" />
       <ArenaMapPortOverview Include="ArenaMapPort_Yard\ArenaMapPort_Yard.jsonc;ArenaMapPort_Yard\Layers\Ground.svg" />
+      <ArenaMapPortOverview Include="ArenaMapPort_Prison\ArenaMapPort_Prison.jsonc;ArenaMapPort_Prison\Layers\Ground.svg" />
+      <ArenaMapPortOverview Include="ArenaMapPort_RailwayStation\ArenaMapPort_RailwayStation.jsonc;ArenaMapPort_RailwayStation\Layers\Ground.svg" />
     </ItemGroup>
     <Error Condition="!Exists('$(ArenaMapPortOverviewRoot)\%(ArenaMapPortOverview.Identity)')" Text="Missing accepted overview map %(ArenaMapPortOverview.Identity); see tools/dynamicmaps/README.md" />
     <Copy SourceFiles="@(ArenaMapPortOverview->'$(ArenaMapPortOverviewRoot)\%(Identity)')" DestinationFiles="@(ArenaMapPortOverview->'$(ArenaMapPortDistDir)\dynamicmaps\%(Identity)')" />
@@ -443,7 +445,7 @@
       <ArenaMapPortIcebergBuildDir>$(MSBuildThisFileDirectory)..\work\build\iceberg</ArenaMapPortIcebergBuildDir>
       <!-- Autoservice (docs/PLAN-AUTOSERVICE.md item 12/13): tools/build_all.ps1 -MapKey arena_autoservice -FullMap -OutputDir work/build/autoservice
            (the first Unity build, U1), from work/extract/autoservice-native-v2; its preset bundle lands in the same shared preset dir. The map has
-           no spectator crowd, no native water and no DynamicMaps overview; its flares, acoustics and gate sounds have their own staging targets. -->
+           a spectator crowd (30 fans) and a DynamicMaps overview, no native water; its flares, overview, acoustics and gate sounds have their own staging targets. -->
       <ArenaMapPortAutoServiceBuildDir>$(MSBuildThisFileDirectory)..\work\build\autoservice</ArenaMapPortAutoServiceBuildDir>
       <!-- Yard (docs/PLAN-YARD.md item 15/16): tools/build_all.ps1 -MapKey arena_yard -MapDescriptor D:/ArenaMapPort/tools/maps/yard.json
            -PackageDir D:/ArenaMapPort/work/extract/yard-native-v2 -FullMap -OutputDir D:/ArenaMapPort/work/build/yard (the first Unity build, U1);
@@ -452,13 +454,13 @@
       <ArenaMapPortYardBuildDir>$(MSBuildThisFileDirectory)..\work\build\yard</ArenaMapPortYardBuildDir>
       <!-- Prison (docs/PLAN-PRISON.md, release 1.0.0 umbrella S3): tools/build_all.ps1 -MapKey arena_prison -MapDescriptor D:/ArenaMapPort/tools/maps/prison.json
            -PackageDir D:/ArenaMapPort/work/extract/prison-native-v2 -FullMap -OutputDir D:/ArenaMapPort/work/build/prison (the first Unity build, built 2026-11-28);
-           its preset bundle lands in the same shared preset dir. The map has no spectator crowd and no DynamicMaps overview yet (umbrella S7); it has flares, native sea
-           water and grass, and its acoustics and gate sounds have their own staging targets. -->
+           its preset bundle lands in the same shared preset dir. The map has no spectator crowd; it has a DynamicMaps overview (umbrella S7), flares, native sea
+           water and grass, and its overview, acoustics and gate sounds have their own staging targets. -->
       <ArenaMapPortPrisonBuildDir>$(MSBuildThisFileDirectory)..\work\build\prison</ArenaMapPortPrisonBuildDir>
       <!-- Railway Station (docs/PLAN-RAILWAYSTATION.md, release 1.0.0 umbrella S3): tools/build_all.ps1 -MapKey arena_railwaystation -MapDescriptor
            D:/ArenaMapPort/tools/maps/railwaystation.json -PackageDir D:/ArenaMapPort/work/extract/railwaystation-native-v2 -FullMap -OutputDir
            D:/ArenaMapPort/work/build/railwaystation (the first Unity build, built 2026-11-28); its preset bundle lands in the same shared preset dir. The map has no spectator
-           crowd, no native water and no DynamicMaps overview yet (umbrella S7); it has flares and grass, and its acoustics and gate sounds have their own staging targets. -->
+           crowd and no native water; it has a DynamicMaps overview (umbrella S7), flares and grass, and its overview, acoustics and gate sounds have their own staging targets. -->
       <ArenaMapPortRailwayStationBuildDir>$(MSBuildThisFileDirectory)..\work\build\railwaystation</ArenaMapPortRailwayStationBuildDir>
       <!-- The grass packs (the plaintext of the staged <map key>_grass.bundle files), written by python tools/extract/extract_grass.py pack (all maps); ignored work/ output, never in git. -->
       <ArenaMapPortGrassBuildDir>$(MSBuildThisFileDirectory)..\work\build\grass</ArenaMapPortGrassBuildDir>

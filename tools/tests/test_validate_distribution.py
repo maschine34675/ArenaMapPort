@@ -175,7 +175,7 @@ class DistributionSidecarTests(unittest.TestCase):
                                                        if key in self.RELEASED})
             art_pin.start()
             self.addCleanup(art_pin.stop)
-        for name in ('Equator', 'Bay5', 'AirPit', 'Bowl', 'Iceberg', 'AutoService', 'Yard'):
+        for name in ('Equator', 'Bay5', 'AirPit', 'Bowl', 'Iceberg', 'AutoService', 'Yard', 'Prison', 'RailwayStation'):
             for file in (f'ArenaMapPort_{name}.jsonc', 'Layers/Ground.svg'):
                 relative = f'ArenaMapPort_{name}/{file}'
                 for root in (self.plugin/'dynamicmaps', self.repo/'work/dynamicmaps/release'):
@@ -1226,7 +1226,7 @@ class DistributionSidecarTests(unittest.TestCase):
                 self.assertTrue((self.plugin / "bundles" / f"{key}_grass.bundle").is_file())
                 self.assertEqual((self.plugin / "water" / key / "water.json").is_file(), sea)
         self.assertEqual(sorted(p.name for p in (self.plugin / "dynamicmaps").iterdir()),
-                         sorted(f"ArenaMapPort_{n}" for n in ("Equator", "Bay5", "AirPit", "Bowl", "Iceberg", "AutoService", "Yard")))
+                         sorted(f"ArenaMapPort_{n}" for n in ("Equator", "Bay5", "AirPit", "Bowl", "Iceberg", "AutoService", "Yard", "Prison", "RailwayStation")))
         self.validate()
         # a crowd package of a crowdless map is refused, a missing flare package of a flare map is refused, a sea of the sealess map is refused
         (self.plugin / "spectators/arena_prison").mkdir()

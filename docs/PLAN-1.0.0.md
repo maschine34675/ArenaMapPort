@@ -198,6 +198,7 @@ pair in the client csproj `ArenaMapPortStageDynamicMaps`, the `deploy-to-spt.ps1
 `tools/tests/test_dynamicmaps_<stem>.py`, the C# test hand lists, the sentence "fourteen explicit files (seven packs ...)" of `tools/dynamicmaps/README.md:209`, `test_new_map_checklist.py` `NO_OVERVIEW` (gains both stems at S3, loses them here). Inputs: the accepted package, the descriptor and a `navmesh.json` from the exact
 plaintext NavMesh bundle (the read-only decoder after a control, as Chop Shop and Block; a Unity probe is Unity again and serial with the builds). Plan about a day per map (inferred); a human review of the preview
 (Block's first preview cropped its west alley). After any adapter change `tools/verify-dynamicmaps.ps1` with both DLLs; the retained data goes under ignored `work/dynamicmaps/release/ArenaMapPort_<Name>`.
+*Status 2026-11-29:* done offline in one uncommitted change (nine owned packs, both map records [prison-release.md](progress/prison-release.md) and [railwaystation-release.md](progress/railwaystation-release.md), section "DynamicMaps overview (umbrella S7)"). Both overviews were then opened in the game on DynamicMaps 1.3.0 by the lead (GPU-2, 2026-11-29, nine positions in all, catalogue 20 definitions; the following record sections).
 
 **S8. Selection markers.** Depends on: S6, P27, R27.
 Toggle rectangles measured on GPU-2 from `uibridge_snapshot` (Prison "ARENA: FORT" about 233 px wide at about [447, 200]; Railway Station "ARENA: SKYBRIDGE" against INTERCHANGE, CHOP SHOP, EQUATOR and AIR PIT);

@@ -39,8 +39,8 @@ KEY_FILE_MAX_BYTES = 64 * 1024
 
 # Not every released map carries every optional payload. The key set of the release itself comes from
 # validate_map_descriptors.RELEASE_MAP_KEYS (nine maps since Prison and Railway Station, umbrella S3 of PLAN-1.0.0, 2026-11-28; seven since Yard, PLAN-YARD item 15,
-# 2026-11-21; six since Autoservice, PLAN-AUTOSERVICE item 12, 2026-11-11; five since Iceberg, PLAN-ICEBERG item 12, 2026-10-30). Seven have overview packs (Chop Shop joined
-# on 2026-11-14; Yard/Block on 2026-11-21); Prison and Railway Station have none yet (a DynamicMaps overview is umbrella item S7), so they are in no OVERVIEW_MAP_NAMES list.
+# 2026-11-21; six since Autoservice, PLAN-AUTOSERVICE item 12, 2026-11-11; five since Iceberg, PLAN-ICEBERG item 12, 2026-10-30). Nine have overview packs (Prison and Railway Station joined on 2026-11-29, umbrella S7; Chop Shop joined
+# on 2026-11-14; Yard/Block on 2026-11-21).
 # Prison (Fort) and Railway Station (Skybridge) are crowdless (CROWDLESS_MAP_KEYS) and both have a MultiFlare package (FLARE_MAP_KEYS); Prison also has a native sea
 # (WATER_MAP_KEYS), and its acoustics folder holds two room-tone WAVs (Railway Station's one), which validate_acoustics handles by the graph's clip list.
 # Yard has no MultiFlare package (0 of its 14 flare lights are active), no native water, and a
@@ -51,7 +51,7 @@ KEY_FILE_MAX_BYTES = 64 * 1024
 # validate_map_descriptors.CROWDLESS_MAP_KEYS, checked against the crowd maps (extract_spectator.MAP_SCENES) in validate().
 # Autoservice (PLAN-AUTOSERVICE item 11/12) HAS a MultiFlare package (8 active gas-lamp flares, work/extract/multiflare/arena_autoservice), so it is in
 # FLARE_MAP_KEYS; it has an overview but no water; since 2026-11-11 it has a crowd (extract_spectator.MAP_SCENES), so it is not in CROWDLESS_MAP_KEYS.
-OVERVIEW_MAP_NAMES = ('Equator', 'Bay5', 'AirPit', 'Bowl', 'Iceberg', 'AutoService', 'Yard')
+OVERVIEW_MAP_NAMES = ('Equator', 'Bay5', 'AirPit', 'Bowl', 'Iceberg', 'AutoService', 'Yard', 'Prison', 'RailwayStation')
 FLARE_MAP_KEYS = ('arena_equator', 'arena_bay5', 'arena_bowl', 'arena_autoservice', 'arena_prison', 'arena_railwaystation')
 # The maps with a native sea-water surface (the Sea/Plane mesh of Bay5's harbor, of Iceberg's sea and of Prison's sea, NativeWaterRepairs.cs): the one list
 # validate_map_descriptors.NATIVE_WATER_MAP_KEYS, which that validator holds equal to every sidecar's has_native_water and every descriptor's

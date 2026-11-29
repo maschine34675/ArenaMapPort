@@ -375,20 +375,25 @@ def connected_triangles(triangles, anchor):
                 parents[root(index)] = root(edges[edge])
             else:
                 edges[edge] = index
-    x, y, z = anchor
-    candidates = set()
-    for index, triangle in enumerate(triangles):
-        shape = Polygon(triangle[:, (0, 2)])
-        if shape.area <= 1e-7 or not shape.covers(Point(x, z)):
-            continue
-        normal = np.cross(triangle[1] - triangle[0], triangle[2] - triangle[0])
-        height = triangle[0, 1] - (normal[0] * (x-triangle[0, 0]) + normal[2] * (z-triangle[0, 2])) / normal[1]
-        if abs(height-y) <= .35:
-            candidates.add(root(index))
-    if len(candidates) != 1:
-        raise ValueError("Expected one native 3D component at the reviewed ground anchor")
-    selected = candidates.pop()
-    return triangles[[root(index) == selected for index in range(len(triangles))]]
+    # One anchor (x, y, z), or a sequence of them: Detour joins tiles through portal links whose
+    # edges need not share vertices (RailwayStation's hall, east pocket and bridge tip), so a
+    # profile may name one anchor per welded piece of the SAME NavMesh component.
+    anchors = [anchor] if np.ndim(anchor) == 1 else list(anchor)
+    selected = set()
+    for x, y, z in anchors:
+        candidates = set()
+        for index, triangle in enumerate(triangles):
+            shape = Polygon(triangle[:, (0, 2)])
+            if shape.area <= 1e-7 or not shape.covers(Point(x, z)):
+                continue
+            normal = np.cross(triangle[1] - triangle[0], triangle[2] - triangle[0])
+            height = triangle[0, 1] - (normal[0] * (x-triangle[0, 0]) + normal[2] * (z-triangle[0, 2])) / normal[1]
+            if abs(height-y) <= .35:
+                candidates.add(root(index))
+        if len(candidates) != 1:
+            raise ValueError("Expected one native 3D component at the reviewed ground anchor")
+        selected |= candidates
+    return triangles[[root(index) in selected for index in range(len(triangles))]]
 
 
 def read_triangulation(path, height_range=(-.5, 1.2), connected_anchor=None):
@@ -474,6 +479,26 @@ MAP_PROFILES = {
                    "heights": (5.8, 11), "anchor": (-5.08, 57.92), "relative": True,
                    "connected_anchor": (-5.08, 6.15, 57.92), "seam_grid": .01,
                    "bounds": [-77, -1, 21, 162], "obstacle_tolerance": .25},
+    # Fort (Arena_Prison): multi-level yard, balcony and stairs. All ten Arena AI cores lie on ONE
+    # 3D edge-connected component (4,162 m2, y -1.70..8.35), selected at core 3 before projecting;
+    # the band keeps all of it and drops the detached roofs above. Bounds = bake x -75..45, z -113..10
+    # plus margin: the component touches the bake's south edge (z -113), the east tower rim ends at x 45
+    # and a muted physical wall/floor strip west of the bake reaches x -83; it is drawn as context only.
+    "arena_prison": {"name": "Fort", "folder": "ArenaMapPort_Prison", "title": "FORT",
+                     "heights": (-1.8, 8.5), "anchor": (-7.88, -54.29), "relative": True,
+                     "connected_anchor": (-7.88, 4.15, -54.29), "seam_grid": .01,
+                     "bounds": [-86, -116, 48, 12], "obstacle_tolerance": .25},
+    # Skybridge (Arena_Train): platforms, halls and a bridge level at y 6 over the lower floor. ONE NavMesh
+    # component (4,294.4 m2, y -0.58..6.72) holds every Player row, Bot row, pocket marker and both exits, but
+    # Detour joins four of its tiles by portal links without shared edges, so the 1 cm weld sees four pieces:
+    # one anchor each (core 1 west pocket; core 3 hall; the East Gate box in the east pocket; a bridge-tip
+    # triangle centre). The band drops the detached roofs and upper decks (y 6.4 to 10.8, y 7.3 and up).
+    "arena_railwaystation": {"name": "Skybridge", "folder": "ArenaMapPort_RailwayStation", "title": "SKYBRIDGE",
+                             "heights": (-.8, 6.8), "anchor": (-44.53, .7), "relative": True,
+                             "connected_anchor": ((-44.53, .553, .7), (-18.649, 1.455, 21.924),
+                                                  (78.5, -.53, -10.5), (-.0667, 6.024, -30.4333)),
+                             "seam_grid": .01, "bounds": [-70, -38, 86, 38], "obstacle_tolerance": .20,
+                             "obstacle_reach": 3},
 }
 
 
@@ -607,6 +632,12 @@ def generate(package, descriptor, output, navmesh=None):
         # priority over projected obstacles; genuine obstacle holes stay unfilled.
         # Overhangs above otherwise walkable ground are intentionally omitted.
         low, high = low.difference(walkable), high.difference(walkable)
+        if profile.get("obstacle_reach"):
+            # Optional: obstacle overlays only within this many metres of the selected route. Their
+            # heights are relative to the nearest route triangle, which is meaningless for a raised
+            # platform or background building far from it (Skybridge's disconnected east platform).
+            reach = walkable.buffer(profile["obstacle_reach"])
+            low, high = low.intersection(reach), high.intersection(reach)
     # The static bake removes moving subtrees. Runtime park carvers are added only
     # after opening, so their physical geometry must survive over the static floor.
     # Use actual moved collider projections, never the whole gate/frame bounds.

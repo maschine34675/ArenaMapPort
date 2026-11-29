@@ -132,7 +132,7 @@ class NotYetRulesTests(unittest.TestCase):
     def test_iceberg_has_an_overview_but_no_flares_yet(self):
         self.assertIn("Iceberg", VDIST.OVERVIEW_MAP_NAMES)
         self.assertNotIn("arena_iceberg", VDIST.FLARE_MAP_KEYS)
-        self.assertEqual(VDIST.OVERVIEW_MAP_NAMES, ("Equator", "Bay5", "AirPit", "Bowl", "Iceberg", "AutoService", "Yard"))
+        self.assertEqual(VDIST.OVERVIEW_MAP_NAMES, ("Equator", "Bay5", "AirPit", "Bowl", "Iceberg", "AutoService", "Yard", "Prison", "RailwayStation"))
         # Autoservice (PLAN-AUTOSERVICE item 11/12) has a flare package: the eight gas-lamp flares of work/extract/multiflare/arena_autoservice
         self.assertEqual(VDIST.FLARE_MAP_KEYS, ("arena_equator", "arena_bay5", "arena_bowl", "arena_autoservice", "arena_prison", "arena_railwaystation"))   # Prison and Railway Station have flare packages since the 1.0.0 promotion
 
@@ -166,6 +166,20 @@ class NotYetRulesTests(unittest.TestCase):
             rule = release.classify(f"{PLUGIN}/dynamicmaps/ArenaMapPort_Yard/{leaf}", rules)
             self.assertEqual((rule.part, rule.label), ("yard", "dynamicmaps"))
         self.assertEqual(release.prose_name("Yard"), "Block")
+
+    def test_prison_and_railwaystation_overviews_are_classified_without_water_or_flare_rows_in_the_overview_target(self):
+        for name, key, part, prose in (("Prison", "arena_prison", "prison", "Fort"), ("RailwayStation", "arena_railwaystation", "railwaystation", "Skybridge")):
+            self.assertIn(name, VDIST.OVERVIEW_MAP_NAMES)
+            text = (REPO / "ArenaMapPort.Client" / "ArenaMapPort.Client.csproj").read_text(encoding="utf-8")
+            start = text.index('<Target Name="ArenaMapPortStageDynamicMaps"')
+            body = text[start:text.index("</Target>", start)]
+            self.assertIn(f"ArenaMapPort_{name}\ArenaMapPort_{name}.jsonc", body)
+            self.assertIn(f"ArenaMapPort_{name}\Layers\Ground.svg", body)
+            rules = release.build_rules(release.load_spec(REPO, "9.9.9", maps=PROD_MAPS))
+            for leaf in (f"ArenaMapPort_{name}.jsonc", "Layers/Ground.svg"):
+                rule = release.classify(f"{PLUGIN}/dynamicmaps/ArenaMapPort_{name}/{leaf}", rules)
+                self.assertEqual((rule.part, rule.label), (part, "dynamicmaps"))
+            self.assertEqual(release.prose_name(name), prose)
 
     def test_iceberg_has_native_water_since_2026_10_31(self):
         self.assertIn("arena_iceberg", VDIST.WATER_MAP_KEYS)
