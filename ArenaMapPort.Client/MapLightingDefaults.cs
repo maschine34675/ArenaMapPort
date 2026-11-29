@@ -121,11 +121,12 @@ namespace ArenaMapPort.Client
 
         /// <summary>
         /// Default of <c>Lighting (&lt;key&gt;)/GlobalLightIntensityMultiplier</c> (point/spot lamps): 0.5 for every map, 1.0 for Railway Station.
-        /// Railway Station: Arena lights its halls with lamps AND 162 active area lights the port does not carry (45 percent of the map's lights;
-        /// work/tmp/v1-look/memo.md), so at 0.5 the ticket hall, the upper level and the platform read near black at night. 1.5 was the lead's start value
+        /// Railway Station: Arena lights its halls with lamps AND 162 active area lights (45 percent of the map's lights; work/tmp/v1-look/memo.md). At the time of the
+        /// default below the port carried none of them, so at 0.5 the ticket hall, the upper level and the platform read near black at night; the area lights are built
+        /// through EFT's AreaLight class since release 1.0.0 (<c>NativeAreaLights</c>, key AreaLights, on by default) and this default did not change with them. 1.5 was the lead's start value
         /// (2026-11-29, GPU-2 at 23:30 game time, build d451188; never released); the live A/B at the same three places was 1.0 dim but readable, 1.5 well lit,
         /// 2.0 bright like a lit station (the lead's observation). 1.0 is the author's value (user, 2026-11-29, after looking at the map at night):
-        /// "Skybridge ist nachts etwas hell, habe den Wert auf 1,0 gesenkt und würde sagen der passt." No area-light path exists.
+        /// "Skybridge ist nachts etwas hell, habe den Wert auf 1,0 gesenkt und würde sagen der passt." The area lights are a separate path (NativeAreaLights) and this default stayed 1.0 with it (user, 2026-11-29: "Lampenwert 1,0 auf Skybridge kann bleiben").
         /// Existing developer configs hold 0.5 (revision 0) or 1.5 (revision 1): see <see cref="LampDefaultsModel"/>.
         /// </summary>
         internal static float LampMultiplier(string mapKey) => mapKey == ArenaMapRegistry.RailwayStation.Key ? 1.0f : 0.5f;

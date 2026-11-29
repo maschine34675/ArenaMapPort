@@ -55,6 +55,8 @@
     <Compile Include="..\ArenaMapPort.Client\GateSoundModel.cs" Link="Client\GateSoundModel.cs" />
     <Compile Include="..\ArenaMapPort.Client\PcmWav.cs" Link="Client\PcmWav.cs" />
     <Compile Include="..\ArenaMapPort.Client\NativeMultiFlareSourceModel.cs" Link="Client\NativeMultiFlareSourceModel.cs" />
+    <!-- Area lights (docs/progress/native-arealights.md): the Unity-free rules of NativeAreaLights (arealights.json parsing and validation, the build plan, Arena's distance fade, the zero-crossing hysteresis, the readiness state machine, the log texts). NativeAreaLights.cs (EFT's AreaLight class, Unity objects) stays out; NativeAreaLightsSourcePinTests reads it as text. -->
+    <Compile Include="..\ArenaMapPort.Client\NativeAreaLightsModel.cs" Link="Client\NativeAreaLightsModel.cs" />
     <Compile Include="..\ArenaMapPort.Client\SpectatorAudioModel.cs" Link="Client\SpectatorAudioModel.cs" />
     <!-- The crowd murmur bed (docs/progress/spectator-audio.md "Crowd bed"): the Unity-free rules (stands by k-means, distance and volume laws, excitement smoothing, the manifest's bed)
          and the public SpectatorCrowd contract an ArenaMode binder finds by reflection. SpectatorCrowdBed.cs (AudioSource glue) stays out; SpectatorCrowdBedSourcePinTests reads it as text. -->

@@ -25,6 +25,7 @@
   ],
   "uses_server_time": true,
   "has_native_grass": true,
+  "has_area_lights": true,
   "opened_barriers": [
     "DOORS/Sliding_Doors (1)",
     "DOORS/Sliding_Doors (2)",

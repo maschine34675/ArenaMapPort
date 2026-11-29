@@ -13,6 +13,7 @@
     "Arena_Airpit_Light"
   ],
   "uses_server_time": true,
+  "has_area_lights": true,
   "infiltration_name": "ArenaAirPit",
   "locale_name": "Arena: Air Pit",
   "locale_description": "The Air Pit airport terminal from EFT Arena: a large hall with an airliner inside, passport lanes to the north and a bus apron to the south. Ground floor and mezzanine are the main play space.",

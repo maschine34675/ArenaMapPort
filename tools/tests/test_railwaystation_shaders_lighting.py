@@ -143,24 +143,57 @@ class SourcePinTests(unittest.TestCase):
         self.assertIn("if (prison || railwayStation) { defaultThreshold = DefaultThreshold; defaultIntensity = DefaultIntensity; }", self.bloom)
         self.assertNotIn("Migrate", self.bloom.split("if (prison || railwayStation)")[1].split("\n")[0])
 
-    def test_no_emission_cap_no_native_water_and_no_arealight_path(self):
+    def test_no_emission_cap_no_native_water_and_area_lights_only_through_the_one_path(self):
         data = sidecar()
         self.assertIn(data.get("emission_cap", 0), (0, 0.0))
         self.assertNotIn("emission_floor", data)
         self.assertFalse(data.get("has_native_water", False))
         import validate_map_descriptors as VMD
         self.assertNotIn("arena_railwaystation", VMD.NATIVE_WATER_MAP_KEYS)
-        # no code path reads Arena's AreaLight family: the client, the shared descriptor and the importer name neither class (a mention in a comment of an exporter is fine)
-        roots = [CLIENT, REPO / "ArenaMapPort.Shared", REPO / "UnityProject" / "Assets" / "ArenaMapPort" / "Editor"]
+        # Arena's area lights are built through EFT's AreaLight class by exactly one pair of files (release 1.0.0, user decision of 2026-11-29: every map that has some).
+        # The class names AreaLight and AreaLightManager (and any other use of the word) may appear, after comment stripping, only in those two client files; the port's own
+        # identifiers (the descriptor flag, the class names and the three developer keys) are allowed where they are needed; the shared descriptor may hold only the flag;
+        # nothing under the Unity project's Editor folder names any of it; CullingAdvancedLightObject stays banned everywhere (the owned fade never adds it); and the
+        # developer probe of 2026-11-29 must not exist anywhere.
+        allowed_files = {"NativeAreaLights.cs", "NativeAreaLightsModel.cs"}
+        port_identifiers = re.compile(r"\b(?:HasAreaLights|NativeAreaLights|AreaLights|AreaLightIntensity|AreaLightFade)\b")
+        flag_only = re.compile(r"\bHasAreaLights\b")
+        probe = "AreaLight" + "Probe"
+        roots = {
+            "client": CLIENT,
+            "shared": REPO / "ArenaMapPort.Shared",
+            "editor": REPO / "UnityProject" / "Assets" / "ArenaMapPort" / "Editor",
+            "server": REPO / "ArenaMapPort.Server",
+        }
         offenders = []
-        for root in roots:
-            for path in root.rglob("*.cs"):
-                if any(part in ("bin", "obj") for part in path.parts):
+        for kind, root in roots.items():
+            for path in root.rglob("*"):
+                if any(part in ("bin", "obj") for part in path.parts) or not path.is_file():
+                    continue
+                if probe in path.name:
+                    offenders.append("file " + str(path.relative_to(REPO)))
+                if path.suffix != ".cs":
                     continue
                 code = strip_comments(read(path))
-                if "AreaLight" in code or "CullingAdvancedLightObject" in code:
-                    offenders.append(str(path.relative_to(REPO)))
+                rel = str(path.relative_to(REPO))
+                if "CullingAdvancedLightObject" in code:
+                    offenders.append("CullingAdvancedLightObject in " + rel)
+                if probe in code:
+                    offenders.append(probe + " in " + rel)
+                if kind == "client" and path.name in allowed_files:
+                    continue
+                remaining = flag_only.sub("", code) if kind == "shared" else port_identifiers.sub("", code) if kind == "client" else code
+                if "AreaLight" in remaining:
+                    offenders.append("AreaLight in " + rel)
         self.assertEqual(offenders, [])
+
+    def test_the_two_area_light_files_exist_and_are_the_only_ones_that_name_the_class(self):
+        for name in ("NativeAreaLights.cs", "NativeAreaLightsModel.cs"):
+            self.assertTrue((CLIENT / name).is_file(), name)
+        glue = strip_comments(read(CLIENT / "NativeAreaLights.cs"))
+        self.assertRegex(glue, r"\bAreaLight\b")
+        self.assertRegex(glue, r"\bAreaLightManager\b")
+        self.assertNotRegex(strip_comments(read(CLIENT / "NativeAreaLightsModel.cs")), r"\bAreaLight(Manager)?\b")   # the model is Unity-free
 
     def test_the_crowdless_case_is_an_explicit_null_since_the_promotion(self):
         body = re.search(r"static string DesignScene\(string key\)\s*\{(?P<body>.*?)\n        \}\n", self.spectators, re.S).group("body")

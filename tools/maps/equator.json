@@ -20,6 +20,7 @@
   "fixed_day_hour": 12,
   "inherit_indoor_floor_details": true,
   "fixed_night_hour": 0,
+  "has_area_lights": true,
   "sun_scene": "Arena_Equator_Lighting",
   "sun_paths": ["FAKE_SUN", "FAKE_SUN_VOLUME"],
   "puddle_water_material_names": [

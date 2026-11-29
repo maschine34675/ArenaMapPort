@@ -397,6 +397,32 @@
     <Copy SourceFiles="@(ArenaMapPortWaterFile)" DestinationFiles="@(ArenaMapPortWaterFile->'$(ArenaMapPortDistDir)\water\%(MapKey)\%(Dest)')" />
   </Target>
 
+  <!-- Arena's area lights (release 1.0.0, NativeAreaLights; user decision 2026-11-29): one plain JSON per map of the descriptor's HasAreaLights (the seven maps of
+       validate_map_descriptors.AREALIGHT_MAP_KEYS; Bay5 and Prison have none), written by tools/extract/extract_arealights.py into the ignored work/extract/arealights/<key>.
+       The rows are Arena's data and stay out of Git; they stage next to the flares, DllOnly builds included. A missing file is an Error here (a release never ships without it),
+       although the client plays a map without area lights when the file is absent. The copy never removes a file, so a staged file that is not one of the seven is deleted. -->
+  <Target Name="ArenaMapPortStageAreaLights" AfterTargets="ArenaMapPortDistCopy" Condition="'$(Configuration)'=='Release'">
+    <PropertyGroup>
+      <ArenaMapPortAreaLightRoot>$(MSBuildThisFileDirectory)..\work\extract\arealights</ArenaMapPortAreaLightRoot>
+    </PropertyGroup>
+    <ItemGroup>
+      <ArenaMapPortAreaLightFile Include="$(ArenaMapPortAreaLightRoot)\arena_equator\arealights.json"><MapKey>arena_equator</MapKey></ArenaMapPortAreaLightFile>
+      <ArenaMapPortAreaLightFile Include="$(ArenaMapPortAreaLightRoot)\arena_airpit\arealights.json"><MapKey>arena_airpit</MapKey></ArenaMapPortAreaLightFile>
+      <ArenaMapPortAreaLightFile Include="$(ArenaMapPortAreaLightRoot)\arena_bowl\arealights.json"><MapKey>arena_bowl</MapKey></ArenaMapPortAreaLightFile>
+      <ArenaMapPortAreaLightFile Include="$(ArenaMapPortAreaLightRoot)\arena_iceberg\arealights.json"><MapKey>arena_iceberg</MapKey></ArenaMapPortAreaLightFile>
+      <ArenaMapPortAreaLightFile Include="$(ArenaMapPortAreaLightRoot)\arena_autoservice\arealights.json"><MapKey>arena_autoservice</MapKey></ArenaMapPortAreaLightFile>
+      <ArenaMapPortAreaLightFile Include="$(ArenaMapPortAreaLightRoot)\arena_yard\arealights.json"><MapKey>arena_yard</MapKey></ArenaMapPortAreaLightFile>
+      <ArenaMapPortAreaLightFile Include="$(ArenaMapPortAreaLightRoot)\arena_railwaystation\arealights.json"><MapKey>arena_railwaystation</MapKey></ArenaMapPortAreaLightFile>
+    </ItemGroup>
+    <Error Condition="!Exists('%(ArenaMapPortAreaLightFile.Identity)')" Text="Missing area light input %(ArenaMapPortAreaLightFile.Identity); run python tools/extract/extract_arealights.py --map %(ArenaMapPortAreaLightFile.MapKey) --output work/extract/arealights/%(ArenaMapPortAreaLightFile.MapKey)" />
+    <Copy SourceFiles="@(ArenaMapPortAreaLightFile)" DestinationFiles="@(ArenaMapPortAreaLightFile->'$(ArenaMapPortDistDir)\arealights\%(MapKey)\arealights.json')" />
+    <ItemGroup>
+      <ArenaMapPortAreaLightStale Include="$(ArenaMapPortDistDir)\arealights\**\*" />
+      <ArenaMapPortAreaLightStale Remove="@(ArenaMapPortAreaLightFile->'$(ArenaMapPortDistDir)\arealights\%(MapKey)\arealights.json')" />
+    </ItemGroup>
+    <Delete Files="@(ArenaMapPortAreaLightStale)" />
+  </Target>
+
   <!--
     §B.WP2.8's own words: "Output written to work/build/ ..., then copied into
     dist/BepInEx/plugins/maschine-ArenaMapPort/bundles/ by a deploy step WP4 owns." This is that step, run after

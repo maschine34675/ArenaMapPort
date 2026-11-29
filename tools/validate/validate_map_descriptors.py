@@ -591,6 +591,23 @@ def native_water_errors(map_json: dict, registry_args: dict) -> list[str]:
     return errors
 
 
+def arealight_errors(map_json: dict, registry_args: dict) -> list[str]:
+    """has_area_lights (NativeAreaLights, release 1.0.0): the map has Arena area lights in its imported scenes and a staged arealights/<key>/arealights.json.
+    The sidecar flag, the descriptor's HasAreaLights and AREALIGHT_MAP_KEYS (the list validate_distribution and the packer read) must agree."""
+    errors = []
+    flag = map_json.get("has_area_lights")
+    if flag is not None and type(flag) is not bool:
+        errors.append("has_area_lights must be a boolean (omit it for the default false)")
+        return errors
+    mirrored = cs_bool(registry_args, "HasAreaLights") or False
+    listed = map_json.get("key") in AREALIGHT_MAP_KEYS
+    if bool(flag) != mirrored:
+        errors.append(f"has_area_lights mismatch — sidecar {bool(flag)!r}, ArenaMapDescriptor HasAreaLights {mirrored!r}")
+    if bool(flag) != listed:
+        errors.append(f"has_area_lights is {bool(flag)!r} but AREALIGHT_MAP_KEYS {'lists' if listed else 'does not list'} {map_json.get('key')!r}")
+    return errors
+
+
 def native_grass_errors(map_json: dict, registry_args: dict) -> list[str]:
     """has_native_grass (NativeGrassRepairs, docs/progress/native-grass.md; shipped as the additional bundle bundles/<key>_grass.bundle since stage 2 of
     the grass work, 2026-11-21): the map has Arena grass and a staged grass bundle. The sidecar flag, the descriptor's HasNativeGrass and
@@ -1187,6 +1204,7 @@ def check_map_against_registry_entry(
     check_field(errors, where, "emission_floor", map_json.get("emission_floor", 0), resolve(registry_args.get("EmissionFloor", 0), ref_scope))
     errors.extend(f"{where}: {error}" for error in puddle_errors(map_json))
     errors.extend(f"{where}: {error}" for error in native_water_errors(map_json, registry_args))
+    errors.extend(f"{where}: {error}" for error in arealight_errors(map_json, registry_args))
     errors.extend(f"{where}: {error}" for error in native_grass_errors(map_json, registry_args))
     check_field(errors, where, "puddle_water_material_names", map_json.get("puddle_water_material_names", []),
                 resolve(registry_args.get("PuddleWaterMaterialNames", []), ref_scope))
@@ -1291,6 +1309,12 @@ NATIVE_WATER_MAP_KEYS = ("arena_bay5", "arena_iceberg", "arena_prison")
 # the packer (the file of the map's part) and the grass pack tool agree on; native_grass_errors makes every sidecar's has_native_grass and every
 # descriptor's HasNativeGrass equal to membership here. Equator, Bay5, AirPit and Chop Shop have no Arena grass. Registry order (Prison and Railway Station joined with release 1.0.0).
 NATIVE_GRASS_MAP_KEYS = ("arena_bowl", "arena_iceberg", "arena_yard", "arena_prison", "arena_railwaystation")
+# Maps whose imported scenes hold Arena AreaLight components that ship as the area-light package arealights/<key>/arealights.json (extract_arealights.py;
+# release 1.0.0, user decision 2026-11-29: every shipped map that has them, the released maps included, on by default). The ONE list validate_distribution
+# (the exact file set under arealights/), the packer (the file of the map's part) and the extractor's table (extract_arealights.SCENES, pinned by
+# tools/tests/test_arealights_flag.py) agree on; arealight_errors makes every sidecar's has_area_lights and every descriptor's HasAreaLights equal to
+# membership here. Registry order. Bay5 and Prison have none (no file, no flag, no keys).
+AREALIGHT_MAP_KEYS = ("arena_equator", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard", "arena_railwaystation")
 
 
 def registry_membership_errors(text: str, entries: dict) -> list[str]:

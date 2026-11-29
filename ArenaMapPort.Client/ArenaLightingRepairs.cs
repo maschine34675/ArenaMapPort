@@ -186,7 +186,7 @@ namespace ArenaMapPort.Client
                 new ConfigDescription(
                     "Multiplies every non-directional (point/spot) Light's own authored intensity in this " +
                     "map's scenes. 1.0 = authored value." +
-                    (MapLightingDefaults.MigratesLampDefault(map.Key) ? " Default 1.0 on this map (its area lights are not carried over)." : ""),
+                    (MapLightingDefaults.MigratesLampDefault(map.Key) ? " Default 1.0 on this map (the author's value; Arena's area lights are built separately, see AreaLights)." : ""),
                     new AcceptableValueRange<float>(0.2f, 6f)));
             // before the change handlers below: the re-seed must not fire ReapplyIfLoaded into a half-built bundle
             MigrateLampDefault(map, section, cfg.GlobalLightIntensityMultiplier);

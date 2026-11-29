@@ -203,6 +203,7 @@ namespace ArenaMapPort.Client
             AnamorphicFlareTuning.InstallRenderHooks(_harmony);
             HdrImageTuning.Install(_harmony);
             NativeMultiFlare.Install();
+            NativeAreaLights.Install(); // Arena's area lights through EFT's AreaLight class on the seven maps that have some (Lighting (<key>)/AreaLights, default ON, none public)
             EquatorNightNeon.Install(_harmony);
             CameraRepairHooks.Install(_harmony);
             DecalRepairs.Install();

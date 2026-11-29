@@ -11,7 +11,7 @@ arrays and csproj items that a regex reads the way the existing source-pin tests
 same way), and there is no C# registry that the xunit side could enumerate for the Python tables. The registry is read from
 ArenaMapDescriptor.cs (`ArenaMapRegistry.All`), the same array registry_membership_errors parses.
 
-What counts as a decision. Some features are optional per map (a crowd, flares, native water, an overview, an official description, stand-ins).
+What counts as a decision. Some features are optional per map (a crowd, flares, area lights, native water, an overview, an official description, stand-ins).
 For those the map must be in the has-list that the real readers use OR in the written does-not-have list below: a new map therefore
 cannot be forgotten, it can only be decided, and deciding is an edit of this file in the same commit as the promotion. The does-not-have
 lists are NOT an exemption mechanism for a missing row: a map in a has-list still needs every row of that feature.
@@ -48,6 +48,7 @@ import validate_map_descriptors as VD  # noqa: E402
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Optional features: the map is in the real has-list, or here.
 NO_FLARES = frozenset({"arena_airpit", "arena_iceberg", "arena_yard"})              # no active flare lamps in the play space (CROWDLESS-style decision list)
+NO_AREALIGHTS = frozenset({"arena_bay5", "arena_prison"})   # no AreaLight component in any imported scene (AREALIGHT_MAP_KEYS is the has-list; release 1.0.0, 2026-11-29)
 NO_WATER = frozenset({"arena_equator", "arena_airpit", "arena_bowl", "arena_autoservice", "arena_yard", "arena_railwaystation"})   # no sea mesh (NATIVE_WATER_MAP_KEYS is the has-list)
 NO_GRASS = frozenset({"arena_equator", "arena_bay5", "arena_airpit", "arena_autoservice"})   # no Arena grass (NATIVE_GRASS_MAP_KEYS is the has-list; Bowl, Iceberg and Yard ship the additional grass bundle since 2026-11-21)
 NO_OVERVIEW = frozenset()   # all nine maps that ship have a DynamicMaps overview (Prison and Railway Station since umbrella item S7); the seam stays for a later map
@@ -103,7 +104,7 @@ class Inputs:
 
     def __init__(self):
         import extract_spectator, native_features, extract_door_poses, extract_gate_sounds, extract_multiflare
-        import extract_score_monitors, extract_loadscreens, extract_banners, extract_map_descriptions, navmesh_diff
+        import extract_arealights, extract_score_monitors, extract_loadscreens, extract_banners, extract_map_descriptions, navmesh_diff
         import validate_distribution
         self.spectator_scenes = {f"arena_{n}" for n in extract_spectator.MAP_SCENES}
         self.audio_exporters = set(native_features.AUDIO_EXPORTERS)
@@ -119,6 +120,8 @@ class Inputs:
         self.navmesh_sources = {f"arena_{s}" for s in navmesh_diff.ARENA_SOURCES}
         self.overview_names = set(validate_distribution.OVERVIEW_MAP_NAMES)
         self.flare_keys = set(validate_distribution.FLARE_MAP_KEYS)
+        self.arealights = set(VD.AREALIGHT_MAP_KEYS)
+        self.arealight_extractor = set(extract_arealights.SCENES) | set(extract_arealights.EXPECTED_CENSUS)
         self.crowdless = set(VD.CROWDLESS_MAP_KEYS)
         self.water = set(VD.NATIVE_WATER_MAP_KEYS)
         self.grass = set(VD.NATIVE_GRASS_MAP_KEYS)
@@ -153,11 +156,11 @@ def foreach_line(text: str) -> str:
     return match.group(1) if match else ""
 
 
-def sidecar_stems_with_grass() -> set[str]:
-    """The stems whose tools/maps/<stem>.json says has_native_grass (the sidecar half of the grass decision; validate_map_descriptors holds it equal to the C# flag)."""
+def sidecar_stems_with_grass(flag: str = "has_native_grass") -> set[str]:
+    """The stems whose tools/maps/<stem>.json says <flag> (the sidecar half of the grass / area-light decision; validate_map_descriptors holds it equal to the C# flag)."""
     stems = set()
     for path in sorted((REPO / "tools" / "maps").glob("*.json")):
-        if "." not in path.stem and json.loads(path.read_text(encoding="utf-8")).get("has_native_grass") is True:
+        if "." not in path.stem and json.loads(path.read_text(encoding="utf-8")).get(flag) is True:
             stems.add(path.stem)
     return stems
 
@@ -243,6 +246,13 @@ def checklist(spec: Spec, t: Inputs) -> list[str]:
     need((name in foreach_line(t.arrays["NativeMultiFlare"]) .replace("ArenaMapRegistry.", "").replace(" ", "").split(",")) == flares,
          f"flares: NativeMultiFlare foreach array {'lacks' if flares else 'wrongly lists'} ArenaMapRegistry.{name}")
 
+    arealights = decide(spec, "area lights", key in t.arealights, key in NO_AREALIGHTS, "validate_map_descriptors.AREALIGHT_MAP_KEYS", out)
+    need((key in t.arealight_extractor) == arealights, f"area lights: extract_arealights.SCENES/EXPECTED_CENSUS membership of {key!r} is {key in t.arealight_extractor}, the area-light decision is {arealights}")
+    arealight_target = re.search(r'Name="ArenaMapPortStageAreaLights".*?</Target>', t.client_csproj, re.S)
+    in_arealight_block = bool(arealight_target and f"<MapKey>{key}</MapKey>" in arealight_target.group(0))
+    need(in_arealight_block == arealights, f"area lights: client csproj ArenaMapPortStageAreaLights has {'no' if arealights else 'a'} <MapKey>{key}</MapKey> row but the area-light decision is {arealights}")
+    need(arealights == (stem in sidecar_stems_with_grass("has_area_lights")), f"area lights: tools/maps/{stem}.json has_area_lights does not match the area-light decision ({arealights})")
+
     water = decide(spec, "native water", key in t.water, key in NO_WATER, "validate_map_descriptors.NATIVE_WATER_MAP_KEYS", out)
     need((f"{stem}-water\\water.json" in t.client_csproj) == water, f"native water: client csproj water rows for {stem!r} do not match the water decision ({water})")
 
@@ -326,7 +336,7 @@ class ChecklistTests(unittest.TestCase):
 
     def test_the_written_decision_lists_hold_no_stale_entries(self):
         keys = {s.key for s in self.specs}
-        for label, entries in (("NO_FLARES", NO_FLARES), ("NO_WATER", NO_WATER), ("NO_GRASS", NO_GRASS), ("NO_OVERVIEW", NO_OVERVIEW),
+        for label, entries in (("NO_FLARES", NO_FLARES), ("NO_AREALIGHTS", NO_AREALIGHTS), ("NO_WATER", NO_WATER), ("NO_GRASS", NO_GRASS), ("NO_OVERVIEW", NO_OVERVIEW),
                                ("NO_OFFICIAL_DESCRIPTION", NO_OFFICIAL_DESCRIPTION), ("LEGACY_AMBIENT_EXPORT", LEGACY_AMBIENT_EXPORT),
                                ("LEGACY_NO_SOURCE_PLAN", LEGACY_NO_SOURCE_PLAN), ("LEGACY_NAVMESH_DIFF", LEGACY_NAVMESH_DIFF)):
             self.assertLessEqual(set(entries), keys, f"{label} names a map outside the registry: {sorted(set(entries) - keys)}")
@@ -339,7 +349,7 @@ class ChecklistTests(unittest.TestCase):
         self.assertGreaterEqual(len(problems), 30, text)
         for needle in ("sidecar: tools/maps/scratchmap.json", "native contract", "source plan: tools/extract/plans/scratchmap.json is missing",
                        "key source", "RELEASE_MAP_KEYS", "AUDIO_EXPORTERS", "door poses", "gate sounds", "score monitors", "loading screens", "banners",
-                       "navmesh_diff.ARENA_SOURCES", "official description: in neither", "spectator crowd: in neither", "flares: in neither",
+                       "navmesh_diff.ARENA_SOURCES", "official description: in neither", "spectator crowd: in neither", "flares: in neither", "area lights: in neither",
                        "native water: in neither", "native grass: in neither", "overview: in neither", "AmbientAudioProfiles.Table", "AmbientAudioDefaults.Values",
                        "MapLightingDefaults.Rig has no", "NativeDecalRepairs.cs foreach", "RoomReverb.cs foreach", "Bay5AudioImporter.RootNameFor",
                        "ArenaMapBanners.ByMapKey", "server csproj: Content include", "client csproj: no scenes bundle row", "create-key allow-list"):
@@ -379,6 +389,11 @@ class ChecklistTests(unittest.TestCase):
             ("Bowl", cut_set("multiflare", "arena_bowl"), "extract_multiflare"),
             ("Bowl", sub("client_csproj", "<MapKey>arena_bowl</MapKey>", "<MapKey>zz</MapKey>"), "ArenaMapPortStageMultiFlare"),
             ("Bowl", sub_array("NativeMultiFlare", "ArenaMapRegistry.Bowl", "ArenaMapRegistry.Zz"), "NativeMultiFlare foreach"),
+            ("Bowl", cut_set("arealights", "arena_bowl"), "area lights: in neither"),
+            ("Bowl", cut_set("arealight_extractor", "arena_bowl"), "extract_arealights"),
+            ("Bowl", sub("client_csproj", "<MapKey>arena_bowl</MapKey></ArenaMapPortAreaLightFile>", "<MapKey>zz</MapKey></ArenaMapPortAreaLightFile>"), "ArenaMapPortStageAreaLights"),
+            ("Bay5", lambda t: t.arealights.add("arena_bay5"), "area lights: in BOTH"),
+            ("Bay5", sub("client_csproj", "<MapKey>arena_bowl</MapKey></ArenaMapPortAreaLightFile>", "<MapKey>arena_bay5</MapKey></ArenaMapPortAreaLightFile>"), "ArenaMapPortStageAreaLights"),
             ("Bay5", cut_set("water", "arena_bay5"), "native water: in neither"),
             ("Bay5", sub("client_csproj", "bay5-water\\water.json", "zz.json"), "native water: client csproj water rows"),
             ("Bay5", cut_set("overview_names", "Bay5"), "overview: in neither"),

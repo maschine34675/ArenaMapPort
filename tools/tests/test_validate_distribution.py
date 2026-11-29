@@ -24,6 +24,7 @@ import fix_stored_blocks
 import validate_distribution as distribution
 from test_bundle_blocks import build_unityfs, equal_size_chunk, fixture_unityfs, packed, stored
 from test_multiflare_extraction import graph as flare_graph
+from test_arealights_extraction import graph as arealight_graph
 from test_native_grass import pack_for as grass_pack_for
 import extract_banners
 import extract_loadscreens
@@ -226,6 +227,7 @@ class DistributionSidecarTests(unittest.TestCase):
         self.put_spectator_audio()
         self.put_spectators()
         self.put_water()
+        self.put_arealights()
         self.put_key_files()
         for folder in (self.server / "db/arena_equator", self.repo / "ArenaMapPort.Server/db/arena_equator"):
             folder.mkdir(parents=True)
@@ -497,6 +499,23 @@ class DistributionSidecarTests(unittest.TestCase):
         finally:
             path.write_bytes(original)
 
+    def put_arealights(self, keys=None):
+        """The area-light package of every map in AREALIGHT_MAP_KEYS as extract_arealights.py leaves it: one synthetic row per file (never an Arena row)."""
+        import unittest.mock as mock
+        import extract_arealights
+        census = dict(arealight_graph(map_key="arena_yard")["census"])
+        patch_census = mock.patch.dict(extract_arealights.EXPECTED_CENSUS, {k: census for k in distribution.AREALIGHT_MAP_KEYS})
+        patch_census.start()
+        self.addCleanup(patch_census.stop)
+        # the real work/extract/arealights must not be compared with synthetic rows
+        patch_root = mock.patch.object(distribution, "AREALIGHT_SOURCE_ROOT", self.repo / "no-arealight-source")
+        patch_root.start()
+        self.addCleanup(patch_root.stop)
+        for key in (keys or distribution.AREALIGHT_MAP_KEYS):
+            folder = self.plugin / "arealights" / key
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "arealights.json").write_text(json.dumps(arealight_graph(map_key=key)), encoding="utf-8")
+
     def put_water(self, keys=None):
         """The native water packages of the maps in WATER_MAP_KEYS (Bay5's harbor, Iceberg's sea) as extract_water.py leaves them: water.json
         plus the four raw mip chains it lists, each sized by the extractor's own mip-chain arithmetic (8 x 8 px, four mips) and hashed as recorded."""
@@ -625,6 +644,73 @@ class DistributionSidecarTests(unittest.TestCase):
         package_path.write_text(json.dumps(package), encoding="utf-8")
         with self.assertRaisesRegex(KeyError, "sha256"):
             self.validate()
+
+    def test_distribution_requires_the_arealight_file_of_exactly_the_seven_maps(self):
+        self.assertEqual(distribution.AREALIGHT_MAP_KEYS, ("arena_equator", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice",
+                                                           "arena_yard", "arena_railwaystation"))
+        self.validate()
+        for key in distribution.AREALIGHT_MAP_KEYS:
+            path = self.plugin / "arealights" / key / "arealights.json"
+            with self.subTest(missing=key):
+                original = path.read_bytes()
+                path.unlink()
+                try:
+                    with self.assertRaises(FileNotFoundError):
+                        self.validate()
+                finally:
+                    path.write_bytes(original)
+
+    def test_distribution_rejects_an_arealight_file_of_another_map_or_a_stray_file(self):
+        path = self.plugin / "arealights/arena_yard/arealights.json"
+        package = json.loads(path.read_text(encoding="utf-8"))
+        package["map_key"] = "arena_bowl"
+        path.write_text(json.dumps(package), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Arealight package map mismatch"):
+            self.validate()
+        path.write_text(json.dumps(arealight_graph(map_key="arena_yard")), encoding="utf-8")
+        for stray, message in (("arealights/arena_yard/Unexpected.json", "Unexpected or missing arealight package files"),
+                               ("arealights/arena_bay5/arealights.json", "Unexpected or missing arealight package files"),
+                               ("arealights/arena_prison/arealights.json", "Unexpected or missing arealight package files"),
+                               ("arealights/stray.json", "Unexpected or missing arealight package files")):
+            with self.subTest(stray=stray):
+                target = self.plugin / stray
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(json.dumps(arealight_graph(map_key="arena_yard")), encoding="utf-8")
+                try:
+                    with self.assertRaisesRegex(ValueError, message):
+                        self.validate()
+                finally:
+                    target.unlink()
+
+    def test_distribution_rejects_an_invalid_arealight_package(self):
+        path = self.plugin / "arealights/arena_airpit/arealights.json"
+        for label, mutate in (("schema", lambda d: d.update(schema_version=2)),
+                              ("empty", lambda d: d.update(lights=[])),
+                              ("census", lambda d: d["census"].update(package_rows=5)),
+                              ("quaternion", lambda d: d["lights"][0].update(rotation=[0, 0, 0, 2.0]))):
+            with self.subTest(label), self.changed(path, path.read_bytes()):
+                package = json.loads(path.read_text(encoding="utf-8"))
+                mutate(package)
+                path.write_text(json.dumps(package), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Arealight package invalid: AreaLights: "):
+                    self.validate()
+
+    def test_distribution_pins_the_arealight_census_size_and_the_extractor_output(self):
+        import unittest.mock as mock
+        import extract_arealights
+        with mock.patch.dict(extract_arealights.EXPECTED_CENSUS, {"arena_bowl": dict(extract_arealights.EXPECTED_CENSUS["arena_bowl"], package_rows=999)}):
+            with self.assertRaisesRegex(ValueError, "census differs from the pinned export: arena_bowl"):
+                self.validate()
+        with mock.patch.object(extract_arealights, "MAX_FILE_BYTES", 10):
+            with self.assertRaisesRegex(ValueError, "too large for the client"):
+                self.validate()
+        source = self.repo / "no-arealight-source" / "arena_yard" / "arealights.json"
+        source.parent.mkdir(parents=True)
+        source.write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "differs from work/extract/arealights: arena_yard"):
+            self.validate()
+        source.write_bytes((self.plugin / "arealights/arena_yard/arealights.json").read_bytes())
+        self.validate()
 
     def test_distribution_rejects_same_length_modified_flare_texture(self):
         texture_path = self.plugin / "flares/arena_bay5/textures/test.bin"

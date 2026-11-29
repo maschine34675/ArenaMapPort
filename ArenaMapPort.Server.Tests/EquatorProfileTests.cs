@@ -102,6 +102,9 @@ public sealed class EquatorProfileTests : IDisposable
         yield return new object[] { "Lighting (arena_equator)", "TonemapSecondaryCurve", new Vector3(-0.019999999552965164f,0.18000000715255737f,0.0f), new Vector3(-0.019999999552965164f,0.18000000715255737f,0.0f) };
         yield return new object[] { "Lighting (arena_equator)", "NativeMultiFlare", true, true };
         yield return new object[] { "Lighting (arena_equator)", "NativeMultiFlareIntensity", 0.5f, 0.6f };
+        yield return new object[] { "Lighting (arena_equator)", "AreaLights", true, true };
+        yield return new object[] { "Lighting (arena_equator)", "AreaLightIntensity", 1f, 1f };
+        yield return new object[] { "Lighting (arena_equator)", "AreaLightFade", true, true };
         yield return new object[] { "Lighting (arena_equator)", "HandsAmbientHighlightMultiplier", 1f, 1f };
         yield return new object[] { "LightingLab (arena_equator)", "AmbientOverride", Ambient.Off, Ambient.Custom };
         yield return new object[] { "LightingLab (arena_equator)", "AmbientCustomColor", new Color(128/255f,128/255f,128/255f,255/255f), new Color(2/255f,19/255f,26/255f,255/255f) };

@@ -26,7 +26,7 @@ Two layouts, one classification, one verifier:
       part1ofN-core         client DLL, server DLL, original map descriptions, selection artwork, score monitor sprites,
                             README, notices
       part2ofN-<map stem>   one part per released map: bundles, db/<key>/base.json, acoustics, gate sounds, AI sidecar,
-                            spectators, flares, water, loading screens, overview map, shader sidecar, banner
+                            spectators, flares, area lights, water, loading screens, overview map, shader sidecar, banner
 
       maschine-ArenaMapPort-<version>-part<i>of<N>-<id>.zip     one per part
       maschine-ArenaMapPort-<version>.sha256                    '<sha256>  <zip name>' per part, in part order
@@ -47,9 +47,10 @@ ai/airpit2.ai.json, a stray .pdb or backup, a Thumbs.db or .bak inside an acoust
 dynamicmaps folder) or more than one is a hard error, never a silent skip; so is a directory that cannot be
 listed. The rules pin the leaf names the build stages, and required_files() demands everything every released
 map must carry (bundles, key file, database entry, shader sidecar, AI sidecar, banner, acoustic graph, gate sound
-manifest, spectator package, first loading screen); only flares and the overview map are optional per map, and a map listed in
+manifest, spectator package, first loading screen, and for a map of AREALIGHT_MAP_KEYS its arealights/<key>/arealights.json); only flares and the overview map are optional per map, and a map listed in
 CROWDLESS_MAP_KEYS (Iceberg, Prison and Railway Station since release 1.0.0) has no spectator package at all (the rule and the required file are dropped for it, and a stray one is
-an unclassified file). Water is the mirror image: a map listed in NATIVE_WATER_MAP_KEYS (Bay5, Iceberg, Prison) must carry its package (water.json and the four
+an unclassified file). Area lights are the same shape as water: a map listed in AREALIGHT_MAP_KEYS (seven maps; Bay5 and Prison have none) must carry
+arealights/<key>/arealights.json in its own part and any other map has no such rule. Water is the mirror image: a map listed in NATIVE_WATER_MAP_KEYS (Bay5, Iceberg, Prison) must carry its package (water.json and the four
 texture mip chains) and any other map has no water rule at all, so a stray one is an unclassified file. The grass is the same shape: a map listed in
 NATIVE_GRASS_MAP_KEYS (Bowl, Iceberg, Yard, Prison, Railway Station) must carry bundles/<key>_grass.bundle (an AMPB container like its three other bundles, in the map's own part)
 and a grass bundle of any other map is an unclassified file. Every ZIP carries
@@ -115,7 +116,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tools" / "validate"))
-from validate_map_descriptors import CROWDLESS_MAP_KEYS, NATIVE_GRASS_MAP_KEYS, NATIVE_WATER_MAP_KEYS, RELEASE_MAP_KEYS, RELEASE_MAP_NAMES  # noqa: E402
+from validate_map_descriptors import AREALIGHT_MAP_KEYS, CROWDLESS_MAP_KEYS, NATIVE_GRASS_MAP_KEYS, NATIVE_WATER_MAP_KEYS, RELEASE_MAP_KEYS, RELEASE_MAP_NAMES  # noqa: E402
 
 # The four raw texture mip chains of a native water package (water/<key>/textures/<name>.bin), the names tools/extract/extract_water.py writes
 # (extract_water.TEXTURE_FIELDS without the underscore; test_native_water.py pins the equality). Not imported from there: the extractor drags in UnityPy.
@@ -388,6 +389,8 @@ def build_rules(spec: ReleaseSpec) -> list:
             add(m.stem, "spectators", re.escape(f"{PLUGIN_ROOT}/spectators/{m.key}/spectator.json.gz"))
         add(m.stem, "ai sidecar", re.escape(f"{PLUGIN_ROOT}/ai/{m.stem}.ai.json"))
         add(m.stem, "flares", re.escape(f"{PLUGIN_ROOT}/flares/{m.key}/") + rf"(?:flares\.json|textures/{LEAF}\.bin)")
+        if m.key in AREALIGHT_MAP_KEYS:          # only the maps with Arena area lights stage arealights/<key>/arealights.json (release 1.0.0): one of any other map (Bay5, Prison) is unclassified
+            add(m.stem, "area lights", re.escape(f"{PLUGIN_ROOT}/arealights/{m.key}/arealights.json"))
         if m.key in NATIVE_WATER_MAP_KEYS:       # only the maps with a native sea (Bay5, Iceberg, Prison) stage a water package: one of any other map is unclassified
             add(m.stem, "water", re.escape(f"{PLUGIN_ROOT}/water/{m.key}/") + rf"(?:water\.json|textures/{LEAF}\.bin)")
         add(m.stem, "loading screen", re.escape(f"{PLUGIN_ROOT}/loadscreens/") + key + r"_[0-9]+\.jpg")
@@ -419,7 +422,8 @@ def required_files(spec: ReleaseSpec) -> dict:
     manifest the client reads when a mode plugin claims the TV screens and the crowd murmur bed (the reaction clips beside the calls are not listed one
     by one: their names are the extractor's manifest, whose exact file set validate_distribution.py checks). A map with a native sea
     (NATIVE_WATER_MAP_KEYS: Bay5's harbor, Iceberg's and Prison's sea) needs its water package, since its water falls back to the unlit
-    placeholder without it. Only flares and the DynamicMaps overview are optional (AirPit has an overview but no flares)."""
+    placeholder without it. A map listed in AREALIGHT_MAP_KEYS (seven maps; Bay5 and Prison have none) needs arealights/<key>/arealights.json: the client plays a map without area lights when
+    the file is missing, but a release never ships without it. Only flares and the DynamicMaps overview are optional (AirPit has an overview but no flares)."""
     required = {CORE_ID: [spec.client_dll, spec.server_dll, DESCRIPTIONS_NAME, *SELECTION_MAP_NAMES, MONITORS_MANIFEST_NAME, SPECTATOR_AUDIO_MANIFEST_NAME, SPECTATOR_BED_NAME, SPECTATOR_TEXTURES_MANIFEST_NAME]}
     for m in spec.maps:
         names = [f"{PLUGIN_ROOT}/bundles/{m.key}_{kind}.bundle" for kind in ("scenes", "navmesh", "preset")]
@@ -435,6 +439,8 @@ def required_files(spec: ReleaseSpec) -> dict:
                   f"{PLUGIN_ROOT}/loadscreens/{m.key}_1.jpg"]
         if m.key not in CROWDLESS_MAP_KEYS:
             names.append(f"{PLUGIN_ROOT}/spectators/{m.key}/spectator.json.gz")
+        if m.key in AREALIGHT_MAP_KEYS:          # the area-light rows are a plain file of the map's own part, on by default: a part without it would ship a map lit without them
+            names.append(f"{PLUGIN_ROOT}/arealights/{m.key}/arealights.json")
         if m.key in NATIVE_WATER_MAP_KEYS:       # the sea falls back to the unlit placeholder without its package: water.json and the four mip chains
             names.append(f"{PLUGIN_ROOT}/water/{m.key}/water.json")
             names.extend(f"{PLUGIN_ROOT}/water/{m.key}/textures/{name}.bin" for name in WATER_TEXTURES)

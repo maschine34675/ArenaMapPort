@@ -136,6 +136,13 @@ class NotYetRulesTests(unittest.TestCase):
         # Autoservice (PLAN-AUTOSERVICE item 11/12) has a flare package: the eight gas-lamp flares of work/extract/multiflare/arena_autoservice
         self.assertEqual(VDIST.FLARE_MAP_KEYS, ("arena_equator", "arena_bay5", "arena_bowl", "arena_autoservice", "arena_prison", "arena_railwaystation"))   # Prison and Railway Station have flare packages since the 1.0.0 promotion
 
+    def test_area_lights_are_pinned_to_the_seven_maps_that_have_them(self):
+        # release 1.0.0, user decision 2026-11-29: every shipped map with Arena AreaLight components; Bay5 and Prison have none (tools/tests/test_arealights_flag.py has the mirror)
+        self.assertEqual(VD.AREALIGHT_MAP_KEYS, ("arena_equator", "arena_airpit", "arena_bowl", "arena_iceberg", "arena_autoservice", "arena_yard", "arena_railwaystation"))
+        self.assertIs(VDIST.AREALIGHT_MAP_KEYS, VD.AREALIGHT_MAP_KEYS)
+        self.assertTrue(set(VD.AREALIGHT_MAP_KEYS) <= set(VD.RELEASE_MAP_KEYS))
+        self.assertFalse({"arena_bay5", "arena_prison"} & set(VD.AREALIGHT_MAP_KEYS))
+
     def test_autoservice_has_flares_and_overview_but_no_water(self):
         self.assertIn("arena_autoservice", VDIST.FLARE_MAP_KEYS)
         self.assertIn("AutoService", VDIST.OVERVIEW_MAP_NAMES)

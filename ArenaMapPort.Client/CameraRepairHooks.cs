@@ -37,6 +37,7 @@ namespace ArenaMapPort.Client
             BloomTuning.ApplyToCurrentCamera("camera set");
             AnamorphicFlareTuning.ApplyToCurrentCamera("camera set");
             HdrImageTuning.OnCameraChanged();
+            NativeAreaLights.OnCameraChanged(); // a no-op without a runner (no flagged map); never throws
         }
 
         static void Release()

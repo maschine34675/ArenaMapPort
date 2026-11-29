@@ -436,6 +436,10 @@ namespace ArenaMapPort.Shared
         // has_native_grass; the maps are the explicit NATIVE_GRASS_MAP_KEYS of validate_map_descriptors.py (Bowl, Iceberg, Yard, Prison, Railway Station). The map's Grass scene is the one
         // name ending in "_Grass" in AllSceneNames (validate_map_descriptors holds that there is exactly one).
         public bool HasNativeGrass { get; }
+        // Area lights (NativeAreaLights, docs/progress/native-arealights.md): the map has a staged arealights/<key>/arealights.json (Arena's active area lights, exported by
+        // tools/extract/extract_arealights.py) that the client builds through EFT's own AreaLight class at raid time. Mirrors tools/maps/<stem>.json has_area_lights; the maps are the explicit
+        // AREALIGHT_MAP_KEYS of validate_map_descriptors.py (every released map but Bay5 and Fort, which have none in their imported scenes).
+        public bool HasAreaLights { get; }
         /// <summary>The scene that holds the grass holder: the one entry of <see cref="AllSceneNames"/> ending in "_Grass"; null when the map has no native grass or lists none.</summary>
 #nullable disable // null is the documented answer; the client compiles this file with nullable off, the server with it on (CS8603 otherwise)
         public string GrassSceneName
@@ -518,7 +522,8 @@ namespace ArenaMapPort.Shared
             bool HasNativeWater = false,
             float EmissionFloor = 0f,
             ArenaBorderBox[]? LevelBorderBoxes = null,
-            bool HasNativeGrass = false)
+            bool HasNativeGrass = false,
+            bool HasAreaLights = false)
 #nullable restore
         {
             this.Key = Key;
@@ -560,6 +565,7 @@ namespace ArenaMapPort.Shared
             this.UsesServerTime = UsesServerTime;
             this.HasNativeWater = HasNativeWater;
             this.HasNativeGrass = HasNativeGrass;
+            this.HasAreaLights = HasAreaLights;
             this.SunScene = SunScene ?? string.Empty;
             this.SunPaths = SunPaths ?? new string[0];
             this.PuddleWaterMaterialNames = PuddleWaterMaterialNames ?? new string[0];
@@ -638,6 +644,7 @@ namespace ArenaMapPort.Shared
         /// </summary>
         public static readonly ArenaMapDescriptor Equator = new(
             Key: ArenaEquatorLocation.Key,
+            HasAreaLights: true, // exported area lights (tools/extract/extract_arealights.py); see NativeAreaLights
             IdField: ArenaEquatorLocation.IdField,
             PresetBundleKey: ArenaEquatorLocation.PresetBundleKey,
             PresetAssetName: ArenaEquatorLocation.PresetAssetName,
@@ -935,6 +942,7 @@ namespace ArenaMapPort.Shared
         // Source scene selection: tools/extract/plans/airpit.json. Identity is permanent.
         public static readonly ArenaMapDescriptor AirPit = new(
             Key: "arena_airpit",
+            HasAreaLights: true, // exported area lights (tools/extract/extract_arealights.py); see NativeAreaLights
             IdField: "b7ed175254b3c9dce8653ae5",
             PresetBundleKey: "maps/arena_airpit_preset.bundle",
             PresetAssetName: "arena_airpit.scenespreset.asset",
@@ -1310,6 +1318,7 @@ namespace ArenaMapPort.Shared
         // Source scene selection: tools/extract/plans/autoservice.json. Identity is permanent.
         public static readonly ArenaMapDescriptor AutoService = new(
             Key: "arena_autoservice",
+            HasAreaLights: true, // exported area lights (tools/extract/extract_arealights.py); see NativeAreaLights
             IdField: "e6aa4591d3e1a59835d625b3",
             PresetBundleKey: "maps/arena_autoservice_preset.bundle",
             PresetAssetName: "arena_autoservice.scenespreset.asset",
@@ -1473,6 +1482,7 @@ namespace ArenaMapPort.Shared
         // Source scene selection: tools/extract/plans/bowl.json. Identity is permanent.
         public static readonly ArenaMapDescriptor Bowl = new(
             Key: "arena_bowl",
+            HasAreaLights: true, // exported area lights (tools/extract/extract_arealights.py); see NativeAreaLights
             IdField: "3151df68a9deac47a2f83afe",
             PresetBundleKey: "maps/arena_bowl_preset.bundle",
             PresetAssetName: "arena_bowl.scenespreset.asset",
@@ -1712,6 +1722,7 @@ namespace ArenaMapPort.Shared
         // Source scene selection: tools/extract/plans/railwaystation.json. Identity is permanent.
         public static readonly ArenaMapDescriptor RailwayStation = new(
             Key: "arena_railwaystation",
+            HasAreaLights: true, // exported area lights (tools/extract/extract_arealights.py); see NativeAreaLights
             IdField: "94a181a24efce46d1e7eb359",
             PresetBundleKey: "maps/arena_railwaystation_preset.bundle",
             PresetAssetName: "arena_railwaystation.scenespreset.asset",
@@ -1833,6 +1844,7 @@ namespace ArenaMapPort.Shared
         // mirrored number for number (YardMapTests, validate_map_descriptors.py). Yard joined ArenaMapRegistry.All with PLAN-YARD item 15 (2026-11-21): registered, bundles and key still to come (items 16 and 17).
         public static readonly ArenaMapDescriptor Yard = new(
             Key: "arena_yard",
+            HasAreaLights: true, // exported area lights (tools/extract/extract_arealights.py); see NativeAreaLights
             IdField: "187d5cbc21744c97e8348e76",
             PresetBundleKey: "maps/arena_yard_preset.bundle",
             PresetAssetName: "arena_yard.scenespreset.asset",
@@ -2057,6 +2069,7 @@ namespace ArenaMapPort.Shared
         // Source scene selection: tools/extract/plans/iceberg.json. Identity is permanent.
         public static readonly ArenaMapDescriptor Iceberg = new(
             Key: "arena_iceberg",
+            HasAreaLights: true, // exported area lights (tools/extract/extract_arealights.py); see NativeAreaLights
             IdField: "2e2d6dadf4ebb29e53a69aae",
             PresetBundleKey: "maps/arena_iceberg_preset.bundle",
             PresetAssetName: "arena_iceberg.scenespreset.asset",

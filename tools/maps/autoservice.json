@@ -22,6 +22,7 @@
     0.015462025068700314
   ],
   "uses_server_time": true,
+  "has_area_lights": true,
   "opened_barriers": [
     "DOORS/big_gate_metal",
     "DOORS/equator_roller_shutters_01",

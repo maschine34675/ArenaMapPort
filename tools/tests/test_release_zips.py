@@ -116,6 +116,8 @@ def fake_dist_files(maps=MAPS):
         if key != "arena_airpit":
             files[f"{PLUGIN}/flares/{key}/flares.json"] = text(key + "flares")
             files[f"{PLUGIN}/flares/{key}/textures/atlas.bin"] = rng.randbytes(1000)
+        if key in release.AREALIGHT_MAP_KEYS:         # release 1.0.0: the area-light rows of the seven maps that have Arena area lights (Bay5 and Prison have none)
+            files[f"{PLUGIN}/arealights/{key}/arealights.json"] = text(key + "arealights")
         folder = f"{PLUGIN}/dynamicmaps/ArenaMapPort_{display}"
         files[f"{folder}/ArenaMapPort_{display}.jsonc"] = text(key + "overview")
         files[f"{folder}/Layers/Ground.svg"] = text(key + "ground")
@@ -2767,6 +2769,7 @@ class BowlPartTests(FakeRepoCase):
         self.assertEqual(names, {
             *(f"{PLUGIN}/bundles/arena_bowl_{kind}.bundle" for kind in ("scenes", "navmesh", "preset")),
             f"{PLUGIN}/bundles/arena_bowl_grass.bundle",
+            f"{PLUGIN}/arealights/arena_bowl/arealights.json",
             f"{PLUGIN}/keys/arena_bowl.json",
             f"{PLUGIN}/acoustics/arena_bowl/spatial-audio.json", f"{PLUGIN}/acoustics/arena_bowl/source.audiobakedata",
             f"{PLUGIN}/acoustics/arena_bowl/room.assets_9.wav", f"{PLUGIN}/ai/bowl.ai.json",
@@ -2877,6 +2880,27 @@ class GrassBundleTests(BowlPartTests):
         self.assertIn("arena_bowl_grass.bundle", str(caught.exception))
 
 
+class AreaLightRuleTests(unittest.TestCase):
+    """arealights/<key>/arealights.json belongs to the part of each map of AREALIGHT_MAP_KEYS (release 1.0.0); any other leaf or map is an unclassified file."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.spec = release.load_spec(REPO, "9.9.9")
+        cls.rules = release.build_rules(cls.spec)
+
+    def test_the_leaf_goes_into_the_map_s_own_part(self):
+        for key in release.AREALIGHT_MAP_KEYS:
+            rule = release.classify(f"{PLUGIN}/arealights/{key}/arealights.json", self.rules)
+            self.assertEqual((rule.part, rule.label), (key.removeprefix("arena_"), "area lights"))
+
+    def test_a_map_without_area_lights_or_another_leaf_is_unclassified(self):
+        for rel in (f"{PLUGIN}/arealights/arena_bay5/arealights.json", f"{PLUGIN}/arealights/arena_prison/arealights.json",
+                    f"{PLUGIN}/arealights/arena_bowl/arealights.json.bak", f"{PLUGIN}/arealights/arena_bowl/Thumbs.db",
+                    f"{PLUGIN}/arealights/arena_bowl/extra/arealights.json", f"{PLUGIN}/arealights/arealights.json"):
+            with self.assertRaises(release.ClassificationError, msg=rel):
+                release.classify(rel, self.rules)
+
+
 class RealDistSmokeTests(unittest.TestCase):
     def test_real_dist_classifies_completely(self):
         # The version does not matter for classification; the csproj agreement has its own test above. Only a
@@ -2936,6 +2960,15 @@ class NineMapPlanTests(unittest.TestCase):
             self.assertEqual([n for n in names if "/spectators/" in n or "/dynamicmaps/" in n], [], stem)
         self.assertTrue([n for n in self.required["prison"] if f"{PLUGIN}/water/arena_prison/" in n])
         self.assertEqual([n for n in self.required["railwaystation"] if "/water/" in n], [])
+
+    def test_area_lights_are_required_for_the_seven_maps_and_for_no_other(self):
+        from validate_map_descriptors import AREALIGHT_MAP_KEYS, RELEASE_MAP_KEYS
+        self.assertIs(release.AREALIGHT_MAP_KEYS, AREALIGHT_MAP_KEYS)
+        self.assertEqual(len(AREALIGHT_MAP_KEYS), 7)
+        for key in RELEASE_MAP_KEYS:
+            leaf = f"{PLUGIN}/arealights/{key}/arealights.json"
+            self.assertEqual(leaf in self.required[key.removeprefix("arena_")], key in AREALIGHT_MAP_KEYS, key)
+        self.assertEqual([k for k in RELEASE_MAP_KEYS if k not in AREALIGHT_MAP_KEYS], ["arena_bay5", "arena_prison"])
 
     def test_the_prose_names_are_fort_and_skybridge(self):
         self.assertEqual([release.prose_name(m.display) for m in self.spec.maps][-2:], ["Fort", "Skybridge"])

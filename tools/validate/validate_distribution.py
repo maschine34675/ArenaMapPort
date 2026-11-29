@@ -20,12 +20,13 @@ import re
 import subprocess
 import sys
 
-from validate_map_descriptors import (map_descriptor_paths, CROWDLESS_MAP_KEYS, NATIVE_GRASS_MAP_KEYS, NATIVE_WATER_MAP_KEYS, RELEASE_MAP_KEYS,
+from validate_map_descriptors import (map_descriptor_paths, AREALIGHT_MAP_KEYS, CROWDLESS_MAP_KEYS, NATIVE_GRASS_MAP_KEYS, NATIVE_WATER_MAP_KEYS, RELEASE_MAP_KEYS,
                                       gate_row_resolves)
 import struct
 import validate_bundle_blocks
 
 REPO = Path(__file__).resolve().parents[2]
+AREALIGHT_SOURCE_ROOT = REPO / 'work' / 'extract' / 'arealights'  # tests point this at an empty folder
 sys.path.insert(0, str(REPO/'tools/bundle'))
 import bundle_crypt  # noqa: E402 -- tests replace this module attribute with a stub
 
@@ -747,6 +748,33 @@ def validate():
             expected_flare_files.add(f'{key}/{texture["file"]}')
     if {p.relative_to(plugin/'flares').as_posix() for p in (plugin/'flares').rglob('*') if p.is_file()} != expected_flare_files:
         raise ValueError('Unexpected or missing flare package files')
+    # Area lights (release 1.0.0, NativeAreaLights): every map of AREALIGHT_MAP_KEYS carries arealights/<key>/arealights.json and no other map carries one. The
+    # file is REQUIRED here (a release never ships without it) although the client plays a map without lights when it is missing. Imported under its own
+    # name: extract_multiflare.validate_graph is the flare validator above.
+    from extract_arealights import validate_arealights, MAX_FILE_BYTES as AREALIGHT_MAX_BYTES, EXPECTED_CENSUS as AREALIGHT_EXPECTED_CENSUS
+    expected_arealight_files = set()
+    for key in AREALIGHT_MAP_KEYS:
+        arealight_bytes = (plugin/'arealights'/key/'arealights.json').read_bytes()
+        package = json.loads(arealight_bytes.decode('utf-8'))
+        if package.get('map_key') != key:
+            raise ValueError('Arealight package map mismatch')
+        try:
+            validate_arealights(package, key)
+        except ValueError as error:
+            raise ValueError(f'Arealight package invalid: {error}') from error
+        # The client refuses a file above the limit; a staged file must also carry the pinned census (row counts) of the accepted export.
+        if len(arealight_bytes) > AREALIGHT_MAX_BYTES:
+            raise ValueError(f'Arealight package too large for the client: {key}')
+        if package['census'] != AREALIGHT_EXPECTED_CENSUS[key]:
+            raise ValueError(f'Arealight package census differs from the pinned export: {key}')
+        # Equality with the extractor's output when it exists on this machine (a stale staged copy is caught here).
+        source = AREALIGHT_SOURCE_ROOT/key/'arealights.json'
+        if source.is_file() and source.read_bytes() != arealight_bytes:
+            raise ValueError(f'Arealight package differs from work/extract/arealights: {key}')
+        expected_arealight_files.add(f'{key}/arealights.json')
+    arealight_root = plugin/'arealights'
+    if {p.relative_to(arealight_root).as_posix() for p in arealight_root.rglob('*') if p.is_file()} != expected_arealight_files:
+        raise ValueError('Unexpected or missing arealight package files')
     validate_water(plugin)
     expected_map_bundles = {f'{key}_{kind}.bundle' for key in keys for kind in ('scenes','navmesh','preset')}
     expected_grass_bundles = {grass_bundle_name(key) for key in keys if key in GRASS_MAP_KEYS}
