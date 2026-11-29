@@ -16,6 +16,11 @@ namespace ArenaMapPort.Client
     /// Its camera callback ignores enabled, and ReInitialize duplicates decal subscriptions. Own one
     /// fresh manager per raid/comparison instead, destroying it to remove callbacks and GPU buffers.
     /// Existing native managers and other maps are never taken over. See docs/progress/native-decals.md.
+    /// Teardown (2026-11-29, host verification pending): a draw CommandBuffer that EFT's own
+    /// UpdateInstancesBuffers replaced after our capture is already disposed; it is skipped and counted
+    /// (NativeDecalRelease), and StopRenderer/OnDestroy never throw. Before, a raid whose renderer already existed
+    /// when EFT ran that call at the end of the map load (a race; seen on Block only) logged an ArgumentNullException
+    /// at raid end.
     /// </summary>
     internal static class NativeDecalRepairs
     {
@@ -26,6 +31,9 @@ namespace ArenaMapPort.Client
         // this manager's owned collections before destroying it; never touch source materials.
         static readonly FieldInfo GroupsField = typeof(StaticDeferredDecalRenderer).GetField("_decals", BindingFlags.Instance | BindingFlags.NonPublic);
         static readonly FieldInfo CamerasField = typeof(StaticDeferredDecalRenderer).GetField("_cameras", BindingFlags.Instance | BindingFlags.NonPublic);
+        // CommandBuffer.m_Ptr (internal IntPtr, UnityEngine.CoreModule 2022.3) is zero once the buffer was disposed. A missing field
+        // is tolerated: the release then relies on the per-buffer catch alone.
+        static readonly FieldInfo BufferPtrField = typeof(CommandBuffer).GetField("m_Ptr", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
 
         internal static void Install()
         {
@@ -192,28 +200,67 @@ namespace ArenaMapPort.Client
                 }
             }
 
+            /// <summary>
+            /// Removes the owned renderer and releases everything captured from it. Never throws: it runs from
+            /// Unity's object destruction at scene unload (an exception there reaches EFT's unload chain), and one
+            /// failing resource must not skip the others. The collections are cleared in every case.
+            /// </summary>
             void StopRenderer()
             {
-                CaptureResources();
-                if (_owned != null)
+                NativeDecalRelease.Result buffers = default;
+                int materialCount = 0;
+                try
                 {
-                    if (StaticDeferredDecalRenderer.Instance == _owned) StaticDeferredDecalRenderer.Instance = null;
-                    UnityEngine.Object.DestroyImmediate(_owned.gameObject);
+                    try { CaptureResources(); }
+                    catch (Exception ex) { Plugin.Log.LogDebug($"[NativeDecals] map={Map.Key} final capture failed: {ex.GetType().Name}: {ex.Message}"); }
+                    try
+                    {
+                        if (_owned != null)
+                        {
+                            if (StaticDeferredDecalRenderer.Instance == _owned) StaticDeferredDecalRenderer.Instance = null;
+                            UnityEngine.Object.DestroyImmediate(_owned.gameObject);
+                        }
+                    }
+                    catch (Exception ex) { Plugin.Log.LogWarning($"[NativeDecals] map={Map.Key} renderer destroy failed: {ex}"); }
+                    finally { _owned = null; }
+                    materialCount = _materials.Count;
+                    // A material that Unity already destroyed compares equal to null: nothing left to release.
+                    var materials = NativeDecalRelease.ReleaseAll(_materials, m => m == null,
+                        m => UnityEngine.Object.DestroyImmediate(m), null);
+                    // EFT's StaticDeferredDecalDrawInstance.UpdateBuffers disposes and replaces its draw
+                    // CommandBuffer on every UpdateInstancesBuffers call (EFT runs one at the end of the map load),
+                    // so a wrapper captured earlier can be released already; Dispose then throws
+                    // ArgumentNullException(_unity_self). Skip such a wrapper; the catch is the net.
+                    buffers = NativeDecalRelease.ReleaseAll(_buffers, IsBufferReleased, b => b.Dispose(),
+                        ex => ex is ArgumentNullException);
+                    if (materials.Failed > 0 || buffers.Failed > 0)
+                        Plugin.Log.LogWarning($"[NativeDecals] map={Map.Key} teardown: {materials.Failed} material(s) and {buffers.Failed} command buffer(s) could not be released: " +
+                            (buffers.FirstFailure ?? materials.FirstFailure));
                 }
-                _owned = null;
-                foreach (var material in _materials)
-                    if (material != null) UnityEngine.Object.DestroyImmediate(material);
-                foreach (var buffer in _buffers) buffer.Dispose();
-                Plugin.Log.LogDebug($"[NativeDecals] map={Map.Key} renderer removed; " +
-                    $"released {_materials.Count} material(s), {_buffers.Count} command buffer(s) and native callbacks");
-                _materials.Clear();
-                _buffers.Clear();
+                catch (Exception ex)
+                {
+                    Plugin.Log.LogWarning($"[NativeDecals] map={Map.Key} teardown failed: {ex}");
+                }
+                finally
+                {
+                    _owned = null;
+                    _materials.Clear();
+                    _buffers.Clear();
+                    Plugin.Log.LogDebug(NativeDecalRelease.ClosingLine(Map.Key, materialCount, buffers));
+                }
+            }
+
+            static bool IsBufferReleased(CommandBuffer buffer)
+            {
+                if (BufferPtrField == null) return false;
+                return BufferPtrField.GetValue(buffer) is IntPtr ptr && ptr == IntPtr.Zero;
             }
 
             void OnDestroy()
             {
-                StopRenderer();
-                if (_runner == this) _runner = null;
+                try { StopRenderer(); }
+                catch (Exception ex) { Plugin.Log.LogWarning($"[NativeDecals] map={Map?.Key} teardown failed: {ex}"); }
+                finally { if (_runner == this) _runner = null; }
             }
         }
 

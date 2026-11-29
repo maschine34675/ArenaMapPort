@@ -1284,3 +1284,7 @@ This supersedes the old positions (72.0, 1.95, -94.0) and (-30.5, 2.92, -85.0) a
 stay as history. GPU-2 on build `48b316d`: `spawn placement: ... all spawn points already free`; the patrol-way builder made 2 ways from 17 points
 (`BotZone.Init ... markers=17 onNavMesh=17 ... patrolWays=2`); both exits authored 0.2 and 0.0 m from the sidecar. ArenaMode Team Deathmatch: the first
 spawn (89.3, 1.9, -86.4) lay inside the east box, 1.6 m from the flare (view tinted green), and did not extract through the countdown; respawns went to (97.9, 0.7, -83.7).
+
+## 2026-11-29 - After the release: the mirrored acoustic trigger volumes (fixed for 1.0.0)
+
+Iceberg's ten mirrored trigger volumes (the reviewed `REVIEWED_MIRRORED_VOLUMES`) were built with their negative scale, which makes Unity log `BoxCollider does not support negative scale or size` when a player or bot stands in one (inferred moment; seen on Fort's two such volumes on 2026-11-29, not on Iceberg in its raids of that night). The world boxes were right all the time (centre 0, size 1: the forced-positive box is the same box, 0 m difference on all twelve records). Since 2026-11-29 the client builds them without the negative scale. Record: [spatial-audio.md](spatial-audio.md), section "Mirrored trigger volumes"; it belongs into the 1.0.0 changelog.

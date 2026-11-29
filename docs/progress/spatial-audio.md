@@ -248,3 +248,63 @@ Lead's check (2026-11-12): `Audio.SpatialSystem/PropagationJob.cs` lines 72-98 c
 `RoutePortalIndices` and write it to `LowestCosts[index]`; `PropagationEffectCalculationJob.Execute` (lines 24-37) starts from `float.MaxValue` and keeps the
 lower cost, with the 0.01 tie rule on distance. Read by the lead as well; it matches section 1. The review of this analysis raised no finding. Decision
 recorded: **no change to Iceberg's bake**; the Arena-faithful variant (original bytes plus a pinned portal-66 exception) stays an option on request.
+
+## 2026-11-29 - Mirrored trigger volumes: the BoxCollider negative-scale Warning (host verification pending)
+
+**Finding (GPU-2, 2026-11-29, one EFT process, log `LogOutput-SPT-GPU-2-2026-11-29_02-45-17.log`).** In both Fort raids with bots the Unity Log carried, twice
+in the same millisecond each time (03:10:30.411/.412, 03:26:32.927), about 30 s after the raid timer and during the bots' shooting: `BoxCollider does not support
+negative scale or size. The effective box size has been forced positive and is likely to give unexpected collision geometry. ... Scene hierarchy path
+"ArenaMapPort Native Acoustics arena_prison/SpatialAudioSystem/Outdoor/Outdoor_gates/AudioTriggerArea"`. It did not come in the four Fort raids without bots, nor
+on Iceberg's one raid with bots. The mod's own log source and DynamicMaps were clean, which is why a filter by source missed it.
+
+**Cause, as far as proven.** Proven from the staged graphs (`dist/.../acoustics/<key>/spatial-audio.json`, nodes with `scale`): exactly two Fort nodes (314 and 322,
+areas 1986 and 1994, colliders 1533 and 1539, room 11 Outdoor_gates; X scale -15.736 and -3.194) and ten Iceberg nodes (X -1.467 on three, Z -7.17 on seven) carry a
+negative scale; every other map has none. Each is an AudioTriggerArea own node with no child and no room, portal, group or system component, an active node, and a
+trigger BoxCollider with centre 0 and size 1 (the exporter's reviewed `REVIEWED_MIRRORED_VOLUMES` 10 and 2). `NativeSpatialAudio.BuildGraph` wrote that signed scale
+into `Transform.localScale` and added the BoxCollider, so a BoxCollider with a negative lossy scale existed from graph build on. Inferred, not proven: the moment.
+Graph build, activation and EFT's room-bounds read (`SpatialAudioRoom.GetRoomBounds` reads `Collider.bounds`) did not log it in any raid; what happens in the middle of
+a raid is `ServerRoomColliderArea.OnTriggerStay`, which only runs once a player or bot collider is inside the trigger and then calls `AIUtility.PointInOABB(point,
+areaCollider)`, i.e. reads `box.size` and `box.center` of a collider whose transform is mirrored. The first bot entering Outdoor_gates (two mirrored areas, same
+millisecond) fits, and so does the absence in raids where nobody stood in a mirrored area (Iceberg's one raid; the no-bots Fort raids). A host observation that would
+prove it: in a build WITHOUT the fix, put a bot or the player into area 1986's box (`Outdoor_gates`, node 314) and read the Unity Log in that second.
+
+**Is the forced-positive box the same box? (the question of Iceberg's released rooms).** For every real record: yes, so there is no defect of the released rooms. All 12
+mirrored colliders have centre (0, 0, 0) and size (1, 1, 1); a box is symmetric about its centre, so reflecting it about its own centre (the mirrored world box) and
+taking the absolute size (what Unity forces) give the same world box. The deviation on the real records is 0 m (test below: under 1e-4 m, the float floor, on every collider
+of the nine graphs). The warning's "unexpected collision geometry" does not apply with centre 0 on every axis. For a mirrored axis with a non-zero collider centre the two
+readings could differ, which is why the fix does not rely on Unity's forcing but removes the sign.
+
+**The equivalence used by the fix.** A node with world matrix W = P * T * R * S and a box (centre c, half sizes h): replace S by S' = |S| (so S = S' * F with F = diag(signs))
+and the centre by F*c. The node's matrix becomes W*F and the corner c + h' maps to W*F*(F*c + h') = W*(c + F*h'); F*h' ranges over the same sign set, so the corner set is
+identical, hence `Collider.bounds`, the physics trigger shape and `AIUtility.PointInOABB` (local point and centre are both multiplied by F, the test uses unsigned half sizes)
+agree. It needs a childless node without a component that reads the signed scale: `AcousticVolumeRules.MirroredVolumeNodes` guarantees that for every node that may be
+negative at all (a negative node anywhere else is refused as before, so there is no negative ancestor either; the real-data test checks this on all nine graphs). Portals
+keep the strict rule (they read the signed scale).
+
+**Fix (client, graph build only; nothing exported, staged or configured changes).** `AcousticVolumeNormalisation.cs` (Unity-free, linked into the tests) holds the flip;
+`NativeSpatialAudio.BuildGraph` validates the authored scale as before (`AcousticVolumeRules.ScaleProblem`), records the flip of a node with a negative component, builds the
+node with the absolute scale and builds every collider on it with the centre multiplied by the same signs. A node without a negative component takes the same floats as before.
+The one Debug line now reads `N mirrored trigger volume(s) are built without the negative scale (equivalent box)`. The graph holds BoxColliders only, so no collider type
+lacks an exact equivalent; a negative node that is not a mirrored volume still fails the Require as before.
+
+**What released installs see.** Iceberg (released since 0.5.0, ten nodes): the Debug line changes its wording; world boxes, room bounds, trigger events and room classification
+are the same by the proof above, and the Unity Warning, which would come when a player or bot first stands in one of the ten areas, no longer comes. Fort: the Warning is gone.
+Every other map: no negative node, same transforms, nothing changes.
+
+**Tests.** `AcousticVolumeNormalisationTests.cs`: synthetic corner equality for one, two and three negative axes, a rotated and non-uniformly scaled parent chain, a non-zero
+centre and non-unit size; a point-in-box agreement test (the `PointInOABB` form); a real-data test per graph (dist, else `work/extract/spatial-audio`; skipped when absent) that counts
+the negative nodes (Iceberg 10, Fort 2, others 0), checks they are childless area-only nodes by the production rule and proves every collider's world corners equal within 1e-4 m;
+source pins (one `localScale` write, of the normalised vector, after the validation and the recorded flip; the centre flip in the collider loop; the model Unity-free).
+Gates 2026-11-29: client DllOnly build 0 warnings 0 errors, .NET 4055 of 4055, `test_spatial_audio*.py` 181 OK.
+
+**Host verification pending:** a Fort raid with bots that runs past the first minute of fighting with no `BoxCollider does not support negative scale` line in the Unity Log;
+with the object inspector, `Transform.lossyScale` of the two `.../Outdoor_gates/AudioTriggerArea` nodes (314, 322) positive (X 15.736 and 3.194) and their collider bounds equal
+to the world box of the node chain with the absolute scale.
+
+**Host verification (the lead, GPU-2, 2026-11-29 04:25 to 04:47; the client DllOnly build of `73e0b23` plus this change, deployed at 04:21 (dry run `plan: 479 file(s), 9391.9 MB total -- 0 new, 2 to overwrite, 477 already identical`; `OK -- 479 file(s) copied`; `gpu-run deploy-wait --server`: `2642 file(s) identical on the host after 132.6 s · server was not running · server started (pid 6236), ready after 8 s`; `gpu-run start`: `ok 70 s · server ready → START GAME (direct) → MainMenu → session SPT-GPU-2 → 17/17 identical`), process log `LogOutput-SPT-GPU-2-2026-11-29_04-25-05.log`).**
+- `04:30:51.974 [Acoustics] arena_prison: 2 mirrored trigger volume(s) are built without the negative scale (equivalent box)`, `04:33:22.932 [Acoustics] arena_iceberg: 10 mirrored trigger volume(s) are built without the negative scale (equivalent box)`.
+- A Fort raid with bots (04:30:40 to 04:32:48, about two minutes of raid; before the fix the line came about 30 s into both raids with bots) and an Iceberg raid with bots (04:33:10 to 04:35:21): no `BoxCollider does not support negative scale` line that names the mod's objects.
+- A Fort raid without bots (from 04:39:55): the player stood 4 s inside area 1986 (node 314) at (21.3, 4.2, -23.9) and 4 s inside area 1994 (node 322) at (-1.3, 4.2, -13.0): 0 Warning lines of any source from 04:39:30 on. That is the moment the cause paragraph infers (a collider inside a mirrored trigger); without the fix it was not provoked the same way, so the moment itself stays inferred.
+- Object inspector on node 314's object (`.../Outdoor_gates/AudioTriggerArea`, the second of the three siblings): `position (20.338, 7.392, -18.231), euler (0, 30.338, 0), scale (15.747, 14.978, 16.154)`, `collider BoxCollider enabled trigger bounds center (20.338, 7.392, -18.231) size (21.75, 14.978, 21.896)`: every scale component positive. The lead's own composition of the staged graph's node chain gives the centre (20.34, 7.39, -18.23) and an axis-aligned box of 21.70 x 14.98 x 21.94 m.
+- **The whole process** (twelve raids and the hideout, to 04:47): `0 matching entries (source~"maschine-ArenaMapPort" level<=Warning)`, `0 matching entries (source~"DynamicMaps" level<=Warning)`, `0 matching entries (source~"Unity Log" level<=Warning contains "ArenaMapPort")`, `0 matching entries (... contains "_unity_self")`. What the Unity Log does hold is not the mod's: the "referenced script ... is missing" family (30 lines by 04:38, at the load of raids with bots), Equator's `Renderer 'shadow' is registered with more than one LODGroup ('refrigerator_drink (2)' ...)` (4), the `Coroutine couldn't be started because the the game object 'MenuScreen' is inactive!` error at a leave (1), the hideout's four `light_CellPlafonds_holder` LODGroup warnings and its `Can not play a disabled audio source`, and ONE `BoxCollider does not support negative scale or size` line at 04:37:26.165 with `Scene hierarchy path "TRANSITS/Road_to_woods"`: EFT's own Factory (the vanilla raid of this run; `load factory_day: location 14.2 s (diff 1.9), game started 36.1 s (diff 8.1)`, `warnings 0 from mods, 1 Unity Log; errors 0`). The hideout opened from the main menu at 04:46 (screen `Hideout` after 7.5 s).
+- NOT checked: which room the listener is in inside a mirrored area (`ListenerCurrentRoom`), anything by ear, Iceberg's ten areas by standing in them (its raid with bots ran clean; in the process before the fix its one raid with bots had not logged the line either).

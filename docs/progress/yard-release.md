@@ -656,3 +656,7 @@ Block (Arena's `Arena_Yard`, key `arena_yard`) is the seventh released map: it s
 What the author has said about Block, and only this: on 21 November Block's look, the night included, and its sound as a whole were approved ("sieht gut aus, auch nachts ... hört sich gut an", the ambient mix 5 dB / 0.1 / range 3 by the author's ear); on 22 November "Block passt, Regentropfen auch"; and about the grass "ja das Gras passt jetzt", a sentence that names no map. Not covered by these words: an ArenaMode match, a bot raid on the release build, Block's single sounds by ear.
 
 ArenaMode's Block entry (plan item 28) and its whitelist pin are the user's; nothing was done for them here.
+
+## 2026-11-29 - After the release: a teardown Error at the end of some Block raids (fixed for 1.0.0)
+
+Found on GPU-2 while the 1.0.0 maps were host-run: at the end of two Block raids of 2026-11-29 (01:11 and 03:25) the Unity Log carried `ArgumentNullException ... _unity_self` from `NativeDecalRepairs+Runner.StopRenderer`, and Block's `[NativeDecals] ... renderer removed` line was missing. The same code shipped with 0.7.0, so a released install can log that Error at the end of a Block raid, depending on load timing (a race with EFT's own decal buffer rebuild; no effect on what is drawn is known). Earlier host checks filtered the log by the mod's source and did not see it. Finding, cause, fix and host run: [native-decals.md](native-decals.md), section "Teardown error at the end of some Block raids"; it belongs into the 1.0.0 changelog.

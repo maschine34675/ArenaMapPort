@@ -200,3 +200,68 @@ Server SHA-256 is `405E4239B6E16E97EA8C7180A2D613E2F91B9F8FF42E0777481A4698B35B3
 (rebuilt during the 395-test run; no server source changes in this feature).
 The host is idle in MainMenu with control free. Vanilla needs a server/game restart
 before the user tests; no subjective user acceptance is implied by the GPU checks.
+
+### Teardown error at the end of some Block raids — 2026-11-29
+
+**Finding.** GPU-2 log `LogOutput-SPT-GPU-2-2026-11-29_02-45-17.log` (and the process before it, 01:11): at the end of a
+Block (`arena_yard`) raid the "Unity Log" source carries `ArgumentNullException: Value cannot be null. Parameter name: _unity_self`
+from `CommandBuffer.Dispose` <- `NativeDecalRepairs+Runner.StopRenderer` <- `Runner.OnDestroy` (03:25:05.643). The mod's own log
+source shows `[NativeDecals] map=arena_yard enabled: ... groups=35` but never the closing `renderer removed; released ...` line.
+Observed: the error in 2 of 3 Block raids of the 2026-11-29 development builds, none in the 2026-11-22 process
+(`LogOutput-SPT-GPU-2-2026-11-22_15-06-28.log`: Block enabled 15:09:14.545, removed 15:10:33.366 with 47 buffers, no
+`_unity_self`; its exact build is not recorded, and `git log v0.7.0..HEAD -- NativeDecalRepairs.cs` shows only the promotion
+commit with two map rows). On the other eight maps of the 2026-11-29 run the closing line came every time.
+
+**Cause (one link inferred).** `CommandBuffer.Dispose` throws that exception when the wrapper's native pointer is already zero,
+i.e. when the wrapper was disposed before. The only code in EFT 0.16.9.5's decal classes that disposes a draw `CommandBuffer`
+is `StaticDeferredDecalDrawInstance.UpdateBuffers` (decompile `StaticDeferredDecalDrawInstance.cs` lines 248-253:
+`CommandBuffer.Dispose(); CommandBuffer = new CommandBuffer();`), reached through `StaticDeferredDecalRenderer.UpdateInstancesBuffers`
+(`StaticDeferredDecalRenderer.cs` 461-494). EFT calls it at the end of `TarkovApplication.LoadMapAndData`
+(`EFT/TarkovApplication.cs` 2774-2777, after `InitializeAutoCulling`, a `Task.Yield` and the physics-world creation), at the return
+to the hideout and in `ReInitialize` paths. Our runner builds its renderer 4 s after the Scripts scene loads, so this is a RACE
+between EFT's call and our build, decided by load timing: when EFT's call finds our renderer (`Instance` set), it disposes and
+replaces the draw buffers we already captured; the runner re-captures every 0.5 s, which adds the new ones and never drops the
+old, and the first `Dispose` of a stale wrapper threw at teardown. The log lines do not give a clean rule: in the 03:23 process
+Block's `enabled` line (03:23:55.355) precedes the `[PerfectCulling] skipped` line (03:23:55.391), but in the 01:11 process the
+skip line (01:11:11.055) precedes `enabled` (01:11:11.254) and the error came anyway (01:11:47.609). Inferred, not logged: that
+EFT's call is the disposer (no line marks it; the evidence is the exclusive Dispose site, the exception text and that only Block
+showed it). Not the other candidates: no group ends empty (an emptied group's `DestroyResources` does not touch the buffer),
+`OnDestroy`/`ClearCamerasData` of the renderer dispose nothing.
+
+**Effect on 0.7.0 installs (Block only).** Depending on load timing, a Block raid can end with one Error line in the Unity log; no
+per-raid claim is made. The exception stopped the dispose loop at the first stale wrapper: the remaining wrappers were not
+disposed (a few small native command buffers, released only by the finalizer or at process exit), the closing Debug line was
+missing, the two collections were not cleared, and `_runner` was not reset in `OnDestroy` (the runner object is destroyed anyway,
+so the next raid starts normally; the materials were destroyed before the loop). During the raid nothing is known to be wrong:
+EFT's rebuild is its normal behaviour and the draws use the arrays and indirect-args buffers it creates; no decal group is known
+not to draw (not checked by eye; the census `registered=491` was taken before EFT's rebuild). The other eight maps are not
+affected.
+
+**Fix.** `NativeDecalRepairs.Runner.StopRenderer` no longer disposes in a bare loop. `NativeDecalRelease.ReleaseAll`
+(`NativeDecalReleaseModel.cs`, Unity-free, linked into the tests) releases each distinct wrapper once, over a snapshot: it skips
+a wrapper that `CommandBuffer.m_Ptr` (internal IntPtr of UnityEngine.CoreModule, verified by metadata; bound once as
+`BufferPtrField`) reports as zero, treats an `ArgumentNullException` from `Dispose` as "already released" (the net, also when the
+field is missing), counts any other failure, and never throws or stops. Materials go through the same helper. `StopRenderer`
+wraps capture, destroy and release separately and clears `_owned`, `_materials` and `_buffers` and writes the closing Debug line
+in a `finally`; `OnDestroy` resets `_runner` in a `finally`. The closing line now reads `renderer removed; released N
+material(s), M command buffer(s) and native callbacks (K command buffer(s) already released by EFT, F failed)`; F above 0 also
+gives one Warning. The live off/on path, the `BeforeUnload` capture and the one-renderer rule are unchanged; nothing drawn,
+staged or configured changes on any map. The only visible change on released maps: Block loses the Error line; every map's
+Debug closing line gains the suffix.
+
+**Tests.** `NativeDecalReleaseModelTests` (model: once each, skip and count, net without the pre-check, failing pre-check,
+other failure kept without skipping the rest, throwing classifier, duplicates, collection changed during release, null inputs,
+closing line; source pins: `finally` with both clears, no bare dispose loop, `OnDestroy` resets `_runner` in a `finally`, one
+bound field, one-renderer rule kept). Client Release build with DllOnly: 0 warnings, 0 errors; full .NET suite 4055 of 4055.
+
+**Host verification pending.** Expected: at the end of a Block raid no `_unity_self` Error and the closing line with
+`already released by EFT` greater than 0 (up to 35 if all draw buffers were replaced); at the end of a raid on another map the
+closing line with `0 command buffer(s) already released by EFT, 0 failed` and the same counts as before.
+
+**Host verification (the lead, GPU-2, 2026-11-29 04:25 to 04:47; the client DllOnly build of `73e0b23` plus this change, deployed at 04:21 (dry run `plan: 479 file(s), 9391.9 MB total -- 0 new, 2 to overwrite, 477 already identical`; `OK -- 479 file(s) copied`; `gpu-run deploy-wait --server`: `2642 file(s) identical on the host after 132.6 s · server was not running · server started (pid 6236), ready after 8 s`; `gpu-run start`: `ok 70 s · server ready → START GAME (direct) → MainMenu → session SPT-GPU-2 → 17/17 identical`), process log `LogOutput-SPT-GPU-2-2026-11-29_04-25-05.log`).**
+- Six Block raids (04:26 and 04:27 without bots, 04:29 with bots, 04:41 and 04:42 without, 04:45 right after a Chop Shop raid, the order of both failing raids): every one ends with `[NativeDecals] map=arena_yard renderer removed; released 35 material(s), 39 command buffer(s) and native callbacks (0 command buffer(s) already released by EFT, 0 failed)`, and the process has no `_unity_self` entry.
+- **The race did not occur in these six raids**, so a count above 0 for `already released by EFT` was never seen on the host: the skip of a stale wrapper is unit-tested, not host-run. In the three raids whose lines were read, `[PerfectCulling] skipped InitializeAutoCulling` came 3.9 s before `enabled` (04:41:07.172 / 04:41:11.047, 04:42:26.040 / 04:42:29.951, 04:45:24.631 / 04:45:28.523), against 36 ms in the failing raid of 03:23; what makes EFT's end of load fall 4 s after the Scripts scene (both failing raids were the last of a long series in an old process) is not established.
+- `NativeDecalRepairs.BufferPtrField` reads as a `System.Reflection.RuntimeFieldInfo` in the running game (object inspector): `CommandBuffer.m_Ptr` exists in EFT's own UnityEngine, the pre-check is live.
+- The other maps keep their counts with the new suffix: `arena_prison ... released 19 material(s), 21 command buffer(s) and native callbacks (0 command buffer(s) already released by EFT, 0 failed)`, `arena_iceberg` 16 / 20, `arena_equator` 23 / 27, `arena_autoservice` 35 / 39.
+- **The whole process** (twelve raids and the hideout, to 04:47): `0 matching entries (source~"maschine-ArenaMapPort" level<=Warning)`, `0 matching entries (source~"DynamicMaps" level<=Warning)`, `0 matching entries (source~"Unity Log" level<=Warning contains "ArenaMapPort")`, `0 matching entries (... contains "_unity_self")`. What the Unity Log does hold is not the mod's: the "referenced script ... is missing" family (30 lines by 04:38, at the load of raids with bots), Equator's `Renderer 'shadow' is registered with more than one LODGroup ('refrigerator_drink (2)' ...)` (4), the `Coroutine couldn't be started because the the game object 'MenuScreen' is inactive!` error at a leave (1), the hideout's four `light_CellPlafonds_holder` LODGroup warnings and its `Can not play a disabled audio source`, and ONE `BoxCollider does not support negative scale or size` line at 04:37:26.165 with `Scene hierarchy path "TRANSITS/Road_to_woods"`: EFT's own Factory (the vanilla raid of this run; `load factory_day: location 14.2 s (diff 1.9), game started 36.1 s (diff 8.1)`, `warnings 0 from mods, 1 Unity Log; errors 0`). The hideout opened from the main menu at 04:46 (screen `Hideout` after 7.5 s).
+- NOT checked: the live off/on toggle of the decal key in a raid; Block's decals by eye after EFT's buffer rebuild (the failing case); the remaining four maps' closing lines in this process (they were read in the process before the fix).

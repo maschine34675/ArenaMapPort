@@ -208,8 +208,11 @@ namespace ArenaMapPort.Client
             state.Root = new GameObject("ArenaMapPort Native Acoustics " + state.MapKey);
             state.Root.SetActive(false);
             SceneManager.MoveGameObjectToScene(state.Root, SceneManager.GetSceneByName(ArenaMapRaid.CurrentMap.ScriptsSceneName));
-            // Some trigger volumes are authored mirrored (Iceberg: ten, a scale of -1.467 on X or -7.17 on Z). They keep the sign; every
-            // other node keeps the strict rule. AcousticVolumeRules says why EFT reads such a volume correctly and where the rule is proven.
+            // Some trigger volumes are authored mirrored (Iceberg: ten, Fort: two; a scale of -1.467 on X or -7.17 on Z). The graph keeps the sign
+            // and every other node keeps the strict rule (AcousticVolumeRules). A mirrored node is BUILT with the equivalent non-mirrored transform
+            // (absolute scale, the collider centre flipped the same way; AcousticVolumeNormalisation proves the world box is the same), because
+            // Unity logs a Warning for a BoxCollider with a negative scale the first time a collider enters it in a raid.
+            var flips = new Dictionary<long, AcousticVolumeNormalisation.Flip>();
             var mirrored = AcousticVolumeRules.MirroredVolumeNodes(
                 data["areas"].Select(a => (long)a["node_id"]),
                 new[] { "rooms", "portals", "groups", "systems" }.SelectMany(kind => data[kind].Select(item => (long)item["node_id"])),
@@ -224,21 +227,33 @@ namespace ArenaMapPort.Client
                 var q = new Quaternion((float)r["x"], (float)r["y"], (float)r["z"], (float)r["w"]);
                 Require(Math.Abs(Quaternion.Dot(q, q) - 1) < 0.01f, "invalid node rotation");
                 go.transform.localRotation = q;
-                go.transform.localScale = Vector(node["scale"]);
-                var scale = go.transform.localScale;
+                var scale = Vector(node["scale"]);
                 var scaleProblem = AcousticVolumeRules.ScaleProblem(scale.x, scale.y, scale.z, mirrored.Contains((long)node["id"]));
                 Require(scaleProblem == null, scaleProblem);
-                if (scale.x < 0 || scale.y < 0 || scale.z < 0) mirroredVolumes++;
+                if (scale.x < 0 || scale.y < 0 || scale.z < 0)
+                {
+                    mirroredVolumes++;
+                    flips.Add((long)node["id"], AcousticVolumeNormalisation.FlipOf(scale.x, scale.y, scale.z));
+                    AcousticVolumeNormalisation.NormalisedScale(scale.x, scale.y, scale.z, out var ax, out var ay, out var az);
+                    scale = new Vector3(ax, ay, az);
+                }
+                go.transform.localScale = scale;
                 go.layer = (int)node["layer"];
                 go.SetActive((bool)node["active_self"]);
                 nodes.Add((long)node["id"], go);
             }
             if (mirroredVolumes > 0)
-                Plugin.Log.LogDebug($"{Tag} {state.MapKey}: {mirroredVolumes} mirrored trigger volume(s) keep their negative scale");
+                Plugin.Log.LogDebug($"{Tag} {state.MapKey}: {mirroredVolumes} mirrored trigger volume(s) are built without the negative scale (equivalent box)");
             foreach (var item in data["colliders"])
             {
                 var c = nodes[(long)item["node_id"]].AddComponent<BoxCollider>();
-                c.center = Vector(item["center"]); c.size = Vector(item["size"]);
+                var center = Vector(item["center"]);
+                if (flips.TryGetValue((long)item["node_id"], out var flip))
+                {
+                    AcousticVolumeNormalisation.FlippedCenter(flip, center.x, center.y, center.z, out var fx, out var fy, out var fz);
+                    center = new Vector3(fx, fy, fz);
+                }
+                c.center = center; c.size = Vector(item["size"]);
                 Require(c.size.x > 0 && c.size.y > 0 && c.size.z >= 0, "invalid acoustic volume");
                 c.isTrigger = (bool)item["is_trigger"]; c.enabled = (bool)item["enabled"];
                 Require(c.isTrigger, "acoustic collider must be a trigger");

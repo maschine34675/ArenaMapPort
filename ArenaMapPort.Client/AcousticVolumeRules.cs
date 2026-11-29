@@ -10,7 +10,8 @@ namespace ArenaMapPort.Client
     /// hierarchy.
     ///
     /// What vanilla and the source do: Arena authors some AudioTriggerArea volumes mirrored (Iceberg: ten, in the rooms
-    /// corridor_2_1 and coffe_hall; a scale of -1.467 on X or -7.17 on Z). A mirrored node is created with that scale and EFT
+    /// corridor_2_1 and coffe_hall; a scale of -1.467 on X or -7.17 on Z). The graph keeps that sign (since 2026-11-29 the node is BUILT with the
+    /// equivalent non-mirrored transform, see AcousticVolumeNormalisation) and EFT
     /// reads the volume only through the transform: <c>Collider.bounds</c> (the room bounds, <c>SpatialAudioRoom.GetRoomBounds</c>),
     /// the physics trigger shape that raises the enter and exit events, and <c>AIUtility.PointInOABB</c>, which maps the point
     /// into the box's local space with <c>InverseTransformPoint</c> and compares it with the unsigned half size around the

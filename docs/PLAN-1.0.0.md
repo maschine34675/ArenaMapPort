@@ -217,6 +217,7 @@ adjust the `display` blocks of `markers.json`; the label length depends on the f
 - Both maps' own "not checked" lists stay in the note as they stand (P section 2, R section 2, the open lists of the records): "complete" is a claim about scope, not about verification.
 
 **S10. Release texts for nine maps (the lead; after the author's pass, on the user's word to prepare).** Depends on: S9, P28, R28, R29.
+*Status 2026-11-29:* two fixes of that night touch RELEASED maps and belong into the changelog and the note: the teardown Error at the end of some Block raids (0.7.0; [native-decals.md](progress/native-decals.md)) and the Unity warning of Iceberg's ten mirrored acoustic trigger volumes (since 0.5.0; [spatial-audio.md](progress/spatial-audio.md)). Wording: what a player could see was a log line; no effect on picture or sound is known.
 Every site (S4b section 2), edited together with its pins: README.md (title line, map table with two new rows, "All seven maps", "is new in 0.7.0" rewritten as "since 0.7.0", the crowd sentence, Compatibility,
 upgrade paths, the example notice code, overview sentence, Scope, the per-map Known limitations), FORGE.md (list, per-map paragraphs, "All seven maps include bot navigation", "overview maps for all seven maps"),
 CHANGELOG `## 1.0.0 - unreleased`, `docs/releases/v1.0.0.md` (template v0.7.0.md, with "Upgrading from 0.7.0" and the chain; placeholders greppable as `<[a-z-]+>` and `TBD-AT-PUBLICATION`; crowd and crowdless
