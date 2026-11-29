@@ -186,7 +186,7 @@ namespace ArenaMapPort.Client
                 new ConfigDescription(
                     "Multiplies every non-directional (point/spot) Light's own authored intensity in this " +
                     "map's scenes. 1.0 = authored value." +
-                    (MapLightingDefaults.MigratesLampDefault(map.Key) ? " Default 1.5 on this map (its area lights are not carried over)." : ""),
+                    (MapLightingDefaults.MigratesLampDefault(map.Key) ? " Default 1.0 on this map (its area lights are not carried over)." : ""),
                     new AcceptableValueRange<float>(0.2f, 6f)));
             // before the change handlers below: the re-seed must not fire ReapplyIfLoaded into a half-built bundle
             MigrateLampDefault(map, section, cfg.GlobalLightIntensityMultiplier);
@@ -253,7 +253,8 @@ namespace ArenaMapPort.Client
             return cfg;
         }
 
-        // Once-only re-seed (LampDefaultsRevision 1, 2026-11-29): a saved 0.5 of a map whose lamp default moved (Railway Station -> 1.5) moves once; any other value stays.
+        // Once-only re-seed (LampDefaultsRevision, now 2, 2026-11-29): a saved value moves once, only when it equals the default of the file's SAVED revision
+        // (Railway Station: revision 0 with 0.5, revision 1 with 1.5, both -> 1.0); any other value stays. LampDefaultsModel holds the table.
         // Same shape as EmissionCapRepairs.MigrateDefaults: bound through Settings, written through the entries (never an explicit save). Only maps with a migration bind the key.
         static void MigrateLampDefault(ArenaMapDescriptor map, string section, ConfigEntry<float> multiplier)
         {
@@ -263,8 +264,8 @@ namespace ArenaMapPort.Client
             }
             var revision = Plugin.Instance.Settings.Bind(section, "LampDefaultsRevision", 0,
                 new ConfigDescription(
-                    "Internal - once-only lamp default migration for this map (revision 1: exactly a saved GlobalLightIntensityMultiplier of 0.5 " +
-                    "moves to the map's new default). Leave it alone.",
+                    "Internal - once-only lamp default migration for this map (a saved GlobalLightIntensityMultiplier moves to the map's new default " +
+                    "only when it equals the default of the revision it was saved under: 0.5 at revision 0, 1.5 at revision 1). Leave it alone.",
                     null, System.ComponentModel.BrowsableAttribute.No));
             if (revision.Value >= LampDefaultsModel.Revision)
             {

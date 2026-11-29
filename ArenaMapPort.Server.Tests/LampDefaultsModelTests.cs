@@ -9,7 +9,8 @@ namespace ArenaMapPort.Server.Tests;
 
 /// <summary>
 /// The lamp multiplier default (MapLightingDefaults.LampMultiplier) and its once-only re-seed (LampDefaultsModel, ArenaLightingRepairs.MigrateLampDefault).
-/// Railway Station 1.5 is the lead's start value of 2026-11-29 (GPU-2 night look); the other eight maps keep 0.5.
+/// Railway Station 1.0 is the author's value of 2026-11-29 (1.5 was the lead's start value, never released); the other eight maps keep 0.5.
+/// Revision 2 moves a saved value only when it equals the default of the file's saved revision (0.5 at 0, 1.5 at 1).
 /// </summary>
 [Collection("MapPort client lifecycle")]
 public sealed class LampDefaultsModelTests
@@ -20,7 +21,7 @@ public sealed class LampDefaultsModelTests
         Assert.Equal(9, ArenaMapRegistry.All.Count());
         foreach (var map in ArenaMapRegistry.All)
         {
-            float expected = map.Key == ArenaMapRegistry.RailwayStation.Key ? 1.5f : 0.5f;
+            float expected = map.Key == ArenaMapRegistry.RailwayStation.Key ? 1.0f : 0.5f;
             Assert.Equal(expected, MapLightingDefaults.LampMultiplier(map.Key));
             Assert.Equal(map.Key == ArenaMapRegistry.RailwayStation.Key, MapLightingDefaults.MigratesLampDefault(map.Key));
         }
@@ -31,30 +32,55 @@ public sealed class LampDefaultsModelTests
     }
 
     [Fact]
-    public void ExactlyASavedHalfAtRevisionZeroMoves()
+    public void TheTableListsEveryEarlierDefault()
     {
-        Assert.Equal(1, LampDefaultsModel.Revision);
-        Assert.True(LampDefaultsModel.ValueMoves(0, 0.5f));
+        Assert.Equal(2, LampDefaultsModel.Revision);
+        Assert.Equal(0.5f, LampDefaultsModel.DefaultAtRevision(0));
+        Assert.Equal(1.5f, LampDefaultsModel.DefaultAtRevision(1));
+        Assert.Equal(1.0f, LampDefaultsModel.DefaultAtRevision(2));
+        Assert.Equal(LampDefaultsModel.Revision0Multiplier, LampDefaultsModel.DefaultAtRevision(0));
+        Assert.True(float.IsNaN(LampDefaultsModel.DefaultAtRevision(3)));
+        Assert.True(float.IsNaN(LampDefaultsModel.DefaultAtRevision(-1)));
+        // the current row is the map's default
+        Assert.Equal(MapLightingDefaults.LampMultiplier(ArenaMapRegistry.RailwayStation.Key), LampDefaultsModel.DefaultAtRevision(LampDefaultsModel.Revision));
     }
 
+    // saved revision x saved value -> moves? (revisions 0, 1, 2 and above; values 0.5, 1.0, 1.5, 0.75, 2.0)
     [Theory]
-    [InlineData(0, 1.5f)]    // fresh configuration: bound at the new default, only stamped
-    [InlineData(0, 1.0f)]    // a developer's own value
-    [InlineData(0, 0.51f)]
-    [InlineData(0, 0.2f)]
-    [InlineData(0, 2.0f)]
-    [InlineData(1, 0.5f)]    // already migrated: a later 0.5 is the developer's choice
-    [InlineData(2, 0.5f)]
-    public void EveryOtherStateStays(int revision, float saved)
+    [InlineData(0, 0.5f, true)]     // the old default of revision 0
+    [InlineData(0, 1.0f, false)]    // already the value
+    [InlineData(0, 1.5f, false)]    // chosen by hand at revision 0
+    [InlineData(0, 0.75f, false)]
+    [InlineData(0, 2.0f, false)]
+    [InlineData(1, 0.5f, false)]    // chosen by a developer after the first move
+    [InlineData(1, 1.0f, false)]    // the author's file: stays
+    [InlineData(1, 1.5f, true)]     // the lead's start value of revision 1
+    [InlineData(1, 0.75f, false)]
+    [InlineData(1, 2.0f, false)]
+    [InlineData(2, 0.5f, false)]
+    [InlineData(2, 1.0f, false)]
+    [InlineData(2, 1.5f, false)]
+    [InlineData(2, 0.75f, false)]
+    [InlineData(2, 2.0f, false)]
+    [InlineData(-1, 0.5f, false)]   // a damaged revision never moves a value (and never indexes the table)
+    [InlineData(-1, 1.5f, false)]
+    [InlineData(3, 0.5f, false)]
+    [InlineData(3, 1.0f, false)]
+    [InlineData(3, 1.5f, false)]
+    [InlineData(3, 0.75f, false)]
+    [InlineData(3, 2.0f, false)]
+    public void TheMoveMatrix(int revision, float saved, bool moves)
     {
-        Assert.False(LampDefaultsModel.ValueMoves(revision, saved));
+        Assert.Equal(moves, LampDefaultsModel.ValueMoves(revision, saved));
     }
 
     [Fact]
-    public void TheNewDefaultIsNotTheOldOne()
+    public void AFreshConfigurationIsOnlyStamped()
     {
-        // otherwise a fresh configuration would count as a saved old value
-        Assert.NotEqual(LampDefaultsModel.Revision0Multiplier, MapLightingDefaults.LampMultiplier(ArenaMapRegistry.RailwayStation.Key));
+        // a fresh file binds the current default at saved revision 0: it is not 0.5, so it does not count as a saved old value
+        float fresh = MapLightingDefaults.LampMultiplier(ArenaMapRegistry.RailwayStation.Key);
+        Assert.False(LampDefaultsModel.ValueMoves(0, fresh));
+        Assert.NotEqual(LampDefaultsModel.Revision0Multiplier, fresh);
     }
 
     static string ClientFile(string name)

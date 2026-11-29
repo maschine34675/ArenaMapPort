@@ -112,6 +112,8 @@ One list for both maps and the release. Defaults are the lead's, none blocks Pha
     host look (decision 17); the key-source rows with all four existing streams of each map (decision 19; S0 offered "only the big stream" for Prison); Prison's fog colour taken from the summer scene
     (decision 3); the one-commit promotion (decision 21); the reviewed ballistic, normal-texture and acoustics exceptions (decision 18).
 
+*Status 2026-11-29 (the author's pass; quote and scope in [prison-release.md](progress/prison-release.md), section "The author's pass on both maps"):* settled by the user: the names "Arena: Fort" and "Arena: Skybridge" (items 1 of both per-map lists), the off-VM backup of the two new keys, Fort's look by day and at night, Skybridge's lamp default 1.0 (the author's value; revision 2 of its re-seed), the ambient sounds. Decision 22's open point is closed: what Sawmill, Factory, AirPit2, Labs Replica and Draft are was reported ([arena-locations-20261129.md](progress/arena-locations-20261129.md); Sawmill's scenes are not in the installed build). Still open: the gate sounds by ear; the user's decision on Arena's area lights for Skybridge (a developer probe showed them on GPU-2: [railwaystation-release.md](progress/railwaystation-release.md), section of that date); the word for S10 and S11; the publication word.
+
 ## 1. Shared work items
 
 S-items are the umbrella's; each names the per-map items it depends on. Nothing deploys between S3 (registered, unstaged) and S5 (staged): the deploy script refuses a whole-dist deploy of a map whose
