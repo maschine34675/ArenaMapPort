@@ -1,4 +1,5 @@
 #nullable disable
+using System.Linq;
 using System.Text.Json;
 using ArenaMapPort.Client;
 using ArenaMapPort.Shared;
@@ -73,17 +74,46 @@ public sealed class ShaderStandinPolicyTests
 
     // 2026-10-12 user report (hall glass near-black and opaque): the sidecar records the stand-in's Geometry queue
     // for every source material that used the shader default, and the rebind forced it onto the transparent shader.
-    // AirPit restores the shader default in that case; explicit queues and the other maps are untouched.
+    // AirPit restores the shader default in that case; since the host look of 2026-11-29 (Railway Station's skylights,
+    // the same picture) so do Railway Station and Prison. Explicit queues and the six other maps are untouched.
     [Theory]
     [InlineData("arena_airpit", 2000, 3000, -1)]   // transparent glass recorded at the stand-in default -> shader default
     [InlineData("arena_airpit", 2000, 2000, 2000)] // opaque shader: 2000 is also its default, keep
     [InlineData("arena_airpit", 3000, 3000, 3000)] // explicit transparent queue, keep
     [InlineData("arena_airpit", 2004, 2000, 2004)] // explicit decal offset, keep
-    [InlineData("arena_equator", 2000, 3000, 2000)] // other maps keep the accepted behaviour
+    [InlineData("arena_airpit", 2000, 2450, -1)]   // cutout foliage
+    [InlineData("arena_airpit", 2000, 2005, -1)]   // mesh decal shader (default 2005)
+    [InlineData("arena_railwaystation", 2000, 3000, -1)] // the platform skylights (Global Fog/Transparent Reflective Specular)
+    [InlineData("arena_railwaystation", 2000, 2000, 2000)]
+    [InlineData("arena_railwaystation", 3000, 3000, 3000)] // the nine explicit-3000 glass materials
+    [InlineData("arena_railwaystation", 2000, 2450, -1)]   // cutout plants and fences
+    [InlineData("arena_railwaystation", 2000, 2005, -1)]
+    [InlineData("arena_railwaystation", 2410, 2005, 2410)] // explicit decal queue, keep
+    [InlineData("arena_prison", 2000, 3000, -1)]
+    [InlineData("arena_prison", 2000, 2000, 2000)]
+    [InlineData("arena_prison", 3000, 3000, 3000)]
+    [InlineData("arena_prison", 2000, 2450, -1)]           // ivy
+    [InlineData("arena_prison", 2000, 2102, -1)]           // terrain LOD base pass
+    [InlineData("arena_prison", 2450, 2000, 2450)]
+    [InlineData("arena_equator", 2000, 3000, 2000)] // the released maps keep the accepted behaviour
     [InlineData("arena_bay5", 2000, 3000, 2000)]
-    public void AirPitRestoresTheShaderDefaultQueueWhereTheSidecarCarriesTheStandinDefault(string mapKey, int recorded, int shaderDefault, int expected)
+    [InlineData("arena_bowl", 2000, 3000, 2000)]
+    [InlineData("arena_iceberg", 2000, 3000, 2000)]
+    [InlineData("arena_autoservice", 2000, 3000, 2000)]
+    [InlineData("arena_yard", 2000, 3000, 2000)]
+    [InlineData("arena_yard", 2000, 2450, 2000)]
+    [InlineData("", 2000, 3000, 2000)]
+    [InlineData(null, 2000, 3000, 2000)]
+    public void AirPitRailwayStationAndPrisonRestoreTheShaderDefaultQueueWhereTheSidecarCarriesTheStandinDefault(string mapKey, int recorded, int shaderDefault, int expected)
     {
         Assert.Equal(expected, ShaderStandinPolicy.EffectiveRenderQueue(mapKey, recorded, shaderDefault));
+    }
+
+    [Fact]
+    public void TheQueueRuleAppliesToExactlyThreeMaps()
+    {
+        var applies = ArenaMapRegistry.All.Where(m => ShaderStandinPolicy.RestoresShaderDefaultQueue(m.Key)).Select(m => m.Key).OrderBy(k => k).ToArray();
+        Assert.Equal(new[] { "arena_airpit", "arena_prison", "arena_railwaystation" }, applies);
     }
 
     // The six rows exactly as they shipped for Bay5 (docs/progress/shader-compat-and-inspector.md section 3).

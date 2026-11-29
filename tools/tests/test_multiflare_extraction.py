@@ -440,5 +440,119 @@ class RailwayStationPinTests(unittest.TestCase):
         self.assertEqual(len(d["textures"]), 2)
 
 
+
+
+def _compose_chain(chain):
+    """World position of a transform chain (root first): position, rotation and scale composed like Unity's."""
+    def rot(q, v):
+        x, y, z, w = q
+        cx, cy, cz = y * v[2] - z * v[1], z * v[0] - x * v[2], x * v[1] - y * v[0]
+        dx, dy, dz = y * cz - z * cy, z * cx - x * cz, x * cy - y * cx
+        return (v[0] + 2 * (w * cx + dx), v[1] + 2 * (w * cy + dy), v[2] + 2 * (w * cz + dz))
+    pos, q, sc = None, None, None
+    for n in chain:
+        p, r, s = n["position"], n["rotation"], n["scale"]
+        if pos is None:
+            pos, q, sc = tuple(p), tuple(r), tuple(s)
+            continue
+        off = rot(q, (p[0] * sc[0], p[1] * sc[1], p[2] * sc[2]))
+        pos = (pos[0] + off[0], pos[1] + off[1], pos[2] + off[2])
+        x1, y1, z1, w1 = q
+        x2, y2, z2, w2 = r
+        q = (w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2, w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
+             w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2, w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2)
+        sc = (sc[0] * s[0], sc[1] * s[1], sc[2] * s[2])
+    return pos
+
+
+class RepeatedLightPathTests(unittest.TestCase):
+    """2026-11-29: Prison's light scene repeats sibling names, so the client binds a light to the scene object at its position
+    (NativeMultiFlareSourceModel), not to the first child of each name. Real-data pins; skipped without the ignored packages."""
+
+    @staticmethod
+    def _work():
+        import os
+        root = os.environ.get("ARENAMAPPORT_WORK_DIR") or str(Path(__file__).resolve().parents[2] / "work")
+        return Path(root)
+
+    def _active(self, key):
+        path = self._work() / "extract" / "multiflare" / key / "flares.json"
+        if not path.is_file():
+            self.skipTest("the exported " + key + " flare package is not available")
+        d = json.loads(path.read_text(encoding="utf-8"))
+        return [l for l in d["lights"] if M.light_is_active(l)]
+
+    def test_only_prison_repeats_a_light_path_and_it_repeats_three(self):
+        import collections
+        found = {}
+        for key in ("arena_equator", "arena_bay5", "arena_bowl", "arena_autoservice", "arena_prison", "arena_railwaystation"):
+            path = self._work() / "extract" / "multiflare" / key / "flares.json"
+            if not path.is_file():
+                self.skipTest("the exported " + key + " flare package is not available")
+            c = collections.Counter((l["scene"], l["hierarchy_path"]) for l in self._active(key))
+            found[key] = (len(c), sum(1 for v in c.values() if v > 1), sum(v for v in c.values() if v > 1))
+        self.assertEqual(found["arena_prison"], (50, 3, 47))
+        for key in found:
+            if key != "arena_prison":
+                self.assertEqual(found[key][1:], (0, 0), key)
+
+    def test_prison_every_light_of_a_repeated_path_has_exactly_one_candidate_in_range(self):
+        import collections, math
+        work = self._work() / "extract" / "prison-native-v2" / "scenes"
+        if not work.is_dir():
+            self.skipTest("the accepted Prison package is not available")
+        scenes = {}
+        for name in {l["scene"] for l in self._active("arena_prison")}:
+            d = json.loads((work / (name + ".json")).read_text(encoding="utf-8"))
+            objs = {o["id"]: o for o in d["objects"]}
+            kids, roots = collections.defaultdict(list), []
+            for o in d["objects"]:
+                (kids[o["parent_id"]] if o.get("parent_id") in objs else roots).append(o)
+            scenes[name] = (objs, kids, roots, {})
+
+        def world(scene, o):
+            objs, _, _, cache = scenes[scene]
+            if o["id"] not in cache:
+                chain, c = [], o
+                while c is not None:
+                    chain.append(dict(position=c["local_position"], rotation=c["local_rotation"], scale=c["local_scale"]))
+                    c = objs.get(c.get("parent_id"))
+                cache[o["id"]] = _compose_chain(chain[::-1])
+            return cache[o["id"]]
+
+        def candidates(scene, path):
+            _, kids, roots, _ = scenes[scene]
+            parts = path.split("/")
+            cur = [o for o in roots if o["name"] == parts[0]]
+            for p in parts[1:]:
+                cur = [k for o in cur for k in kids[o["id"]] if k["name"] == p]
+            return cur
+
+        active = self._active("arena_prison")
+        counts = collections.Counter((l["scene"], l["hierarchy_path"]) for l in active)
+        by_path = collections.defaultdict(list)
+        bound_ids = set()
+        stats = collections.Counter()
+        for l in active:
+            here = _compose_chain(l["transform_chain"])
+            cands = candidates(l["scene"], l["hierarchy_path"])
+            within = [o for o in cands if math.dist(here, world(l["scene"], o)) < .02]
+            self.assertEqual(len(within), 1, l["hierarchy_path"])  # one object per light, repeated path or not
+            self.assertNotIn((l["scene"], within[0]["id"]), bound_ids)  # and no object serves two lights
+            bound_ids.add((l["scene"], within[0]["id"]))
+            repeated = counts[(l["scene"], l["hierarchy_path"])] > 1
+            stats[(repeated, len(cands) > 1)] += 1
+            if repeated:
+                by_path[(l["scene"], l["hierarchy_path"])].append(here)
+        # 47 lights of the three repeated paths (the first child would have been wrong for all but at most one per path), 47 unique-path lights
+        self.assertEqual(stats[(True, True)], 47)
+        self.assertEqual(stats[(False, False)], 47)
+        self.assertEqual(sorted(len(v) for v in by_path.values()), [4, 16, 27])
+        # the lights of one path are far apart compared with the 0.02 m tolerance: the smallest distance is 2.3 m
+        closest = min(math.dist(a, b) for v in by_path.values() for i, a in enumerate(v) for b in v[i + 1:])
+        self.assertGreater(closest, 2.3)
+        self.assertLess(closest, 2.4)
+
+
 if __name__ == "__main__":
     unittest.main()

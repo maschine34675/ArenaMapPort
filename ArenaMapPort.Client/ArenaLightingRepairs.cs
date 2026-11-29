@@ -181,11 +181,15 @@ namespace ArenaMapPort.Client
                     "Fallback only: used when no donor weather rig is active. Live.",
                     new AcceptableValueRange<float>(0.2f, 6f)));
 
-            cfg.GlobalLightIntensityMultiplier = Plugin.Instance.Settings.Bind(section, "GlobalLightIntensityMultiplier", 0.5f,
+            cfg.GlobalLightIntensityMultiplier = Plugin.Instance.Settings.Bind(section, "GlobalLightIntensityMultiplier",
+                MapLightingDefaults.LampMultiplier(map.Key),
                 new ConfigDescription(
                     "Multiplies every non-directional (point/spot) Light's own authored intensity in this " +
-                    "map's scenes. 1.0 = authored value.",
+                    "map's scenes. 1.0 = authored value." +
+                    (MapLightingDefaults.MigratesLampDefault(map.Key) ? " Default 1.5 on this map (its area lights are not carried over)." : ""),
                     new AcceptableValueRange<float>(0.2f, 6f)));
+            // before the change handlers below: the re-seed must not fire ReapplyIfLoaded into a half-built bundle
+            MigrateLampDefault(map, section, cfg.GlobalLightIntensityMultiplier);
 
             // Only a map with an authored sun (descriptor SunPaths: Equator's FAKE_SUN) has a Directional light to
             // scale. Bay5 has none (the donor sun is controlled in LightingLab) and neither has AirPit (0
@@ -247,6 +251,35 @@ namespace ArenaMapPort.Client
             }
 
             return cfg;
+        }
+
+        // Once-only re-seed (LampDefaultsRevision 1, 2026-11-29): a saved 0.5 of a map whose lamp default moved (Railway Station -> 1.5) moves once; any other value stays.
+        // Same shape as EmissionCapRepairs.MigrateDefaults: bound through Settings, written through the entries (never an explicit save). Only maps with a migration bind the key.
+        static void MigrateLampDefault(ArenaMapDescriptor map, string section, ConfigEntry<float> multiplier)
+        {
+            if (!MapLightingDefaults.MigratesLampDefault(map.Key))
+            {
+                return;
+            }
+            var revision = Plugin.Instance.Settings.Bind(section, "LampDefaultsRevision", 0,
+                new ConfigDescription(
+                    "Internal - once-only lamp default migration for this map (revision 1: exactly a saved GlobalLightIntensityMultiplier of 0.5 " +
+                    "moves to the map's new default). Leave it alone.",
+                    null, System.ComponentModel.BrowsableAttribute.No));
+            if (revision.Value >= LampDefaultsModel.Revision)
+            {
+                return;
+            }
+            float before = multiplier.Value;
+            bool moved = LampDefaultsModel.ValueMoves(revision.Value, before);
+            if (moved)
+            {
+                multiplier.Value = MapLightingDefaults.LampMultiplier(map.Key);
+            }
+            revision.Value = LampDefaultsModel.Revision;
+            Plugin.Log.LogDebug(moved
+                ? $"[Lighting] {map.Key}: config re-seeded to lamp defaults revision {LampDefaultsModel.Revision} (GlobalLightIntensityMultiplier {before.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture)} -> {multiplier.Value.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture)})"
+                : $"[Lighting] {map.Key}: lamp defaults revision {LampDefaultsModel.Revision} stamped (GlobalLightIntensityMultiplier {before.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture)} kept)");
         }
 
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode)

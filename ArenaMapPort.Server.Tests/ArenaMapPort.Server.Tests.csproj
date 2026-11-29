@@ -52,6 +52,7 @@
     <!-- Gate and door sounds (docs/progress/gate-sounds.md): the manifest, row matching, gain, seam pick and cut, and the WAV reader. No Unity type inside. -->
     <Compile Include="..\ArenaMapPort.Client\GateSoundModel.cs" Link="Client\GateSoundModel.cs" />
     <Compile Include="..\ArenaMapPort.Client\PcmWav.cs" Link="Client\PcmWav.cs" />
+    <Compile Include="..\ArenaMapPort.Client\NativeMultiFlareSourceModel.cs" Link="Client\NativeMultiFlareSourceModel.cs" />
     <Compile Include="..\ArenaMapPort.Client\SpectatorAudioModel.cs" Link="Client\SpectatorAudioModel.cs" />
     <!-- The crowd murmur bed (docs/progress/spectator-audio.md "Crowd bed"): the Unity-free rules (stands by k-means, distance and volume laws, excitement smoothing, the manifest's bed)
          and the public SpectatorCrowd contract an ArenaMode binder finds by reflection. SpectatorCrowdBed.cs (AudioSource glue) stays out; SpectatorCrowdBedSourcePinTests reads it as text. -->
@@ -108,6 +109,7 @@
     <Compile Include="..\ArenaMapPort.Client\EmissionCapModel.cs" Link="Client\EmissionCapModel.cs" />
     <Compile Include="..\ArenaMapPort.Client\BloomDefaultsModel.cs" Link="Client\BloomDefaultsModel.cs" />
     <Compile Include="..\ArenaMapPort.Client\EmissionDefaultsModel.cs" Link="Client\EmissionDefaultsModel.cs" />
+    <Compile Include="..\ArenaMapPort.Client\LampDefaultsModel.cs" Link="Client\LampDefaultsModel.cs" />
     <Compile Include="..\ArenaMapPort.Client\MapLightingDefaults.cs" Link="Client\MapLightingDefaults.cs" />
     <Compile Include="..\ArenaMapPort.Client\ArenaInstallationGate.cs" Link="Client\ArenaInstallationGate.cs" />
     <Compile Include="..\ArenaMapPort.Client\BundleKeyResolver.cs" Link="Client\BundleKeyResolver.cs" />

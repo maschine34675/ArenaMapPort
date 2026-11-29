@@ -99,8 +99,10 @@ class SourcePinTests(unittest.TestCase):
         # the shipped table is still the six Bay5 rows
         table = re.search(r"static readonly Dictionary<string, string> Table = new Dictionary<string, string>\s*\{(.*?)\n        \};", self.policy, re.S).group(1)
         self.assertEqual(len(re.findall(r'\]\s*=\s*"', table)), 6)
-        # the glass queue rule is still AirPit-only: decision 17 waits for the first host look (hand-off lists the one-line extension)
-        self.assertIn("if (!IsAirPit(mapKey)) return recordedQueue", method_body(self.policy, r"internal static int EffectiveRenderQueue\("))
+        # the glass queue rule covers Air Pit, Railway Station and Prison since the first host look of 2026-11-29 (decision 17: the skylights read black)
+        self.assertIn("if (!RestoresShaderDefaultQueue(mapKey)) return recordedQueue", method_body(self.policy, r"internal static int EffectiveRenderQueue\("))
+        predicate = re.search(r"internal static bool RestoresShaderDefaultQueue\(string mapKey\) =>\s*(.*?);", self.policy, re.S).group(1)
+        self.assertEqual(sorted(re.findall(r"Is(\w+)\(mapKey\)", predicate)), ["AirPit", "Prison", "RailwayStation"])
 
     def test_the_switch_is_bound_with_its_default_and_passed_as_the_seventh_argument_since_the_promotion(self):
         # release 1.0.0 promotion (umbrella S3, 2026-11-28): the developer key MaterialFixes/RailwayStationShaderStandins is bound (not public) and ShaderRebind
@@ -250,7 +252,7 @@ class PackageCensusTests(unittest.TestCase):
 
     def test_the_glass_renderers_with_source_render_queue_minus_one(self):
         # decision 17 (the Air Pit near-black-glass pattern): 321 of 463 glass renderers on the transparent shader record render queue -1, 125 of them active; the rule
-        # that restores the shader default is Air Pit only (ShaderStandinPolicy.EffectiveRenderQueue), and Railway Station's first host look decides
+        # that restores the shader default covers Air Pit, Railway Station and Prison since the host look of 2026-11-29 (ShaderStandinPolicy.RestoresShaderDefaultQueue)
         glass = {k: m for k, m in self.materials.items() if m["shader"] == GLASS}
         self.assertEqual(len(glass), 15)
         slots = Counter()

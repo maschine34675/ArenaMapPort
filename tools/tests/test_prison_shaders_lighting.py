@@ -74,8 +74,15 @@ class SourcePinTests(unittest.TestCase):
     def test_the_policy_has_no_prison_case_and_the_decision_is_in_the_sidecar(self):
         # Prison needs no shader row: its three Hidden/ names are in EFT's own data and its four other names are the set Iceberg resolves in process with no row
         for needle in ("Prison", "IsPrison"):
-            self.assertNotIn(needle, self.policy)
             self.assertNotIn(needle, self.standins)
+        # since the first host look of 2026-11-29 the policy knows Prison for ONE thing: the glass/foliage render-queue rule (ShaderStandinPolicy.RestoresShaderDefaultQueue,
+        # Air Pit, Railway Station and Prison); no shader row, no allow-list, no fix, no extended stand-in case
+        self.assertEqual(len(re.findall(r"IsPrison\(", self.policy)), 2)   # the definition and the one use
+        predicate = re.search(r"internal static bool RestoresShaderDefaultQueue\(string mapKey\) =>\s*(.*?);", self.policy, re.S).group(1)
+        self.assertIn("IsPrison(mapKey)", predicate)
+        uses = re.search(r"internal static bool UsesExtendedStandins\(string mapKey\) =>(.*?);", self.policy, re.S).group(1)
+        self.assertNotIn("Prison", uses)
+        self.assertIn("if (!RestoresShaderDefaultQueue(mapKey)) return recordedQueue", self.policy)
         self.assertFalse(sidecar().get("shader_fallback_names"))
 
     def test_prisons_lighting_row_is_a_reserve_rig_with_the_derived_zero_level(self):

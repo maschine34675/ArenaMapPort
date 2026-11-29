@@ -167,6 +167,7 @@ namespace ArenaMapPort.Client
         static bool IsAutoService(string mapKey) => mapKey == ArenaMapRegistry.AutoService.Key;
         static bool IsYard(string mapKey) => mapKey == ArenaMapRegistry.Yard.Key;
         static bool IsRailwayStation(string mapKey) => mapKey == ArenaMapRegistry.RailwayStation.Key;
+        static bool IsPrison(string mapKey) => mapKey == ArenaMapRegistry.Prison.Key;
 
         /// <summary>
         /// The Arena shader names this map may rebind to an SPT substitute: its descriptor's
@@ -239,18 +240,33 @@ namespace ArenaMapPort.Client
         internal const int GeometryQueue = 2000;
 
         /// <summary>
+        /// The maps whose recorded Geometry queue is read as the stand-in's value (see <see cref="EffectiveRenderQueue"/>): Air Pit
+        /// (user report 2026-10-12), Railway Station (its skylight glass read near-black and opaque on the first host look of
+        /// 2026-11-29) and, for consistency, Prison (no glass defect was seen there: its moved materials are cutout ivy and wire,
+        /// tree billboards, terrain LOD passes, dust, decals and two fog glass materials whose users are all inactive; host-run
+        /// pending). Equator, Bay5, Bowl, Iceberg, Chop Shop and Block keep the recorded queue: their accepted look was made with it.
+        /// </summary>
+        internal static bool RestoresShaderDefaultQueue(string mapKey) =>
+            IsAirPit(mapKey) || IsRailwayStation(mapKey) || IsPrison(mapKey);
+
+        /// <summary>
         /// The render queue to apply after the real shader is back on the material. The importer records the queue
         /// the STAND-IN shader reported (2000 for every source material that used the shader default), and the
         /// rebind used to force that onto the real shader. For a transparent shader (queue 3000 by default) that
         /// put the glass into the opaque phase: AirPit's hall glass (`Airpit_glass_dirty_*` on
         /// <c>Global Fog/Transparent Reflective Specular</c>) rendered near-black and opaque (user report
-        /// 2026-10-12). Rule, AirPit only (Equator and Bay5 keep their accepted look): a recorded Geometry queue on
+        /// 2026-10-12), and Railway Station's platform skylights did the same on the first host look of 2026-11-29
+        /// (pane material queue 2000 on a shader whose queue is 3000). Rule, <see cref="RestoresShaderDefaultQueue"/> maps only
+        /// (Air Pit, Railway Station, Prison; the other six keep their accepted look): a recorded Geometry queue on
         /// a shader whose own default differs is the stand-in's value, not the author's, so the shader default
-        /// (-1) is restored; an explicit queue (anything but 2000) is kept.
+        /// (-1) is restored; an explicit queue (anything but 2000) is kept. The rule cannot tell an explicit source 2000 from
+        /// a default: on the package materials of the three maps no material with an explicit 2000 sits on a shader whose
+        /// default differs (census: docs/progress/prison-release.md and railwaystation-release.md, "Render-queue rule extended"). Host-run pending for
+        /// Railway Station and Prison.
         /// </summary>
         internal static int EffectiveRenderQueue(string mapKey, int recordedQueue, int shaderDefaultQueue)
         {
-            if (!IsAirPit(mapKey)) return recordedQueue;
+            if (!RestoresShaderDefaultQueue(mapKey)) return recordedQueue;
             if (recordedQueue == GeometryQueue && shaderDefaultQueue != GeometryQueue) return -1;
             return recordedQueue;
         }

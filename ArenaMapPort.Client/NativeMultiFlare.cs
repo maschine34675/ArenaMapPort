@@ -142,6 +142,7 @@ namespace ArenaMapPort.Client
             void Fail(Exception ex)
             {
                 _failed = true;
+                _candidateCache.Clear(); _rootCache.Clear(); // a throw inside StartFlares: drop the scene Transforms it cached
                 Stop();
                 Plugin.Log.LogError($"{Tag} {Map?.Key} disabled after error (toggle off/on to retry): {ex}");
             }
@@ -182,7 +183,8 @@ namespace ArenaMapPort.Client
                 _proxies = new GameObject("Original flare positions");
                 _proxies.transform.SetParent(transform, false);
                 _proxies.SetActive(false); // transforms only; no native singleton lifecycle callbacks
-                int sourceCount = 0, flareCount = 0, bound = 0;
+                int sourceCount = 0, flareCount = 0, bound = 0, boundRepeated = 0, repeatedLights = 0, unbound = 0;
+                _candidateCache.Clear(); _rootCache.Clear();
                 foreach (var light in (JArray)data["lights"])
                 {
                     sourceCount++;
@@ -199,12 +201,7 @@ namespace ArenaMapPort.Client
                         go.transform.localScale = V3(node["scale"]);
                         parent = go.transform;
                     }
-                    var original = Resolve(scene, path);
-                    if (original != null)
-                    {
-                        Require(Vector3.Distance(original.position, parent.position) < .02f, "source position mismatch: " + path);
-                        bound++;
-                    }
+                    var original = Bind(scene, path, parent.position, ref bound, ref boundRepeated, ref repeatedLights, ref unbound);
                     int index = _lamps.Count;
                     var lamp = new Lamp { Name = path, Position = parent, Original = original, CullDistance = F(light["cull_distance"]),
                         OriginalAlpha = F(light["total_alpha"]) };
@@ -222,19 +219,73 @@ namespace ArenaMapPort.Client
                         flareCount++;
                     }
                 }
+                _candidateCache.Clear(); _rootCache.Clear();
                 Require(_lamps.Count > 0 && flareCount > 0, "no active flares");
+                if (unbound > 0) Plugin.Log.LogWarning(NativeMultiFlareSourceModel.UnboundWarning(Map.Key, unbound, repeatedLights));
                 Plugin.Log.LogDebug($"{Tag} {Map.Key} enabled: sourceLights={sourceCount} activeLights={_lamps.Count} " +
-                    $"flares={flareCount} boundOriginals={bound} nativeBatches=3 originalTextures={textures.Count} isolated=true global={GlobalState()}");
+                    $"flares={flareCount} boundOriginals={bound} repeatedPath={boundRepeated} unboundRepeated={unbound} nativeBatches=3 originalTextures={textures.Count} isolated=true global={GlobalState()}");
             }
 
-            static Transform Resolve(string scene, string path)
+            // Once-per-raid caches of StartFlares (cleared there): the objects a path can name, and the indices already bound.
+            sealed class PathCandidates { internal Transform[] Objects; internal FlarePoint[] Points; internal readonly HashSet<int> Taken = new HashSet<int>(); }
+            readonly Dictionary<string, PathCandidates> _candidateCache = new Dictionary<string, PathCandidates>();
+            readonly Dictionary<string, GameObject[]> _rootCache = new Dictionary<string, GameObject[]>();
+
+            /// <summary>
+            /// Binds a package light to the scene object at its position (NativeMultiFlareSourceModel). The first child of each
+            /// name is not enough: Arena's Prison light scene repeats sibling names, so every child of the name is a candidate
+            /// at every level. A mismatch on a path with one candidate stops the map's flares, as before; a repeated path with no
+            /// free candidate in range leaves the lamp unbound and is counted for one Warning per map.
+            /// </summary>
+            Transform Bind(string scene, string path, Vector3 expected, ref int bound, ref int boundRepeated, ref int repeatedLights, ref int unbound)
+            {
+                string key = scene + "|" + path;
+                if (!_candidateCache.TryGetValue(key, out var set))
+                {
+                    var objects = Candidates(scene, path);
+                    set = new PathCandidates { Objects = objects, Points = objects.Select(t => new FlarePoint(t.position.x, t.position.y, t.position.z)).ToArray() };
+                    _candidateCache[key] = set;
+                }
+                bool repeated = set.Objects.Length > 1;
+                if (repeated) repeatedLights++;
+                var choice = NativeMultiFlareSourceModel.Choose(set.Points, new FlarePoint(expected.x, expected.y, expected.z), set.Taken);
+                switch (choice.Outcome)
+                {
+                    case FlareSourceOutcome.Bound:
+                        set.Taken.Add(choice.Index);
+                        bound++;
+                        if (repeated) boundRepeated++;
+                        return set.Objects[choice.Index];
+                    case FlareSourceOutcome.NoCandidate:
+                        return null;
+                    case FlareSourceOutcome.RepeatedNoMatch:
+                        unbound++;
+                        if (!repeated) repeatedLights++; // a single object that another light already took
+                        return null;
+                    default:
+                        Require(false, (choice.Outcome == FlareSourceOutcome.InvalidExpected ? "nonfinite source position: " : "source position mismatch: ") + path);
+                        return null;
+                }
+            }
+
+            Transform[] Candidates(string scene, string path)
             {
                 var parts = path.Split('/');
-                var roots = SceneManager.GetSceneByName(scene).GetRootGameObjects().Where(g => g.name == parts[0]).ToArray();
-                if (roots.Length != 1) return null;
-                Transform tr = roots[0].transform;
-                for (int i = 1; i < parts.Length && tr != null; i++) tr = tr.Find(parts[i]);
-                return tr;
+                if (!_rootCache.TryGetValue(scene, out var roots)) _rootCache[scene] = roots = SceneManager.GetSceneByName(scene).GetRootGameObjects();
+                var current = new List<Transform>();
+                foreach (var root in roots) if (root.name == parts[0]) current.Add(root.transform);
+                for (int i = 1; i < parts.Length && current.Count > 0; i++)
+                {
+                    var next = new List<Transform>();
+                    foreach (var parent in current)
+                        for (int c = 0; c < parent.childCount; c++)
+                        {
+                            var child = parent.GetChild(c);
+                            if (child.name == parts[i]) next.Add(child);
+                        }
+                    current = next;
+                }
+                return current.ToArray();
             }
 
             void ReconcileCameras(CameraManager manager)
