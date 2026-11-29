@@ -152,3 +152,21 @@ This changes the picture of six RELEASED maps and belongs into the 1.0.0 changel
 
 - The test profile on GPU-2 carries an M700 with a 3-24x scope (equipped from its stash for the scope check) and has about 4,800 roubles: `gpu-run leave` stops at the treatment screen (`APPLY is disabled`) after a disconnect. Either click NEXT there, or leave a raid through an exit with full health (`uibridge_hook health part=all value=100`, then `uibridge_teleport place=exfil:pmc:<name>`), which needs no treatment.
 - The frame limiter of the game was lifted for the cost series through EFT's graphics settings and put back (`Application.targetFrameRate` 120 in a raid).
+
+## 2026-11-29 - After the commit: the records review, the committed build on the host, the full Python run
+
+The work above is commit `872db46`.
+
+- **Records review before the commit** (workflow `v1-arealights-records-review`, two read-only reviewers: facts against the evidence, wording and project rules): 22 findings (several of them the same from both), applied before the commit except one remark about the numbering inside the extractor's docstring. The main ones: the probe pictures were called "approved" (the user's sentence says they look better, nothing about single poses); the lead's decisions (negative lights, the scaled parent, the scope rule) stood beside the user's quote without being named as the lead's; the per-map list for a player said more than the host had shown; which map ran on which build was not stated; the cause given for the negative lights is an inference.
+- **The committed build on the host.** Client and server DLLs rebuilt from `872db46` (`test_dll_versions` OK, `DISTRIBUTION_OK 9 maps 27 bundles 5 grass bundles 9 sidecars encrypted`); deploy: dry run `0 new, 2 to overwrite, 484 already identical` (both DLLs), `OK -- 486 file(s) copied`; `gpu-run deploy-wait --server --game`: `2 file(s) identical on the host after 72.2 s · server stopped · game restarted · build 17/17 identical`; EFT instance `ac52d13b`, started 15:22:29, `Plugins (maschine-*): 17 — 17 identical (VM build = host disk = loaded)`. The two maps the final build of round 3 had not run, PMC without bots:
+
+```
+15:23:39.989 [AreaLights] arena_equator built: rows=2 built=2 follow=2 dead=0 renderSourceDropped=0 bigBoxes=0 scaled=0 meshes=builtin fade=on scale=1 buildMs=7 shader=Find
+15:24:12.089 [AreaLights] arena_equator released: reason=gameStop lights=2 buffers=4 leftovers=0 cleanupFailures=0 keywords=restored
+15:24:56.444 [AreaLights] arena_airpit built: rows=39 built=39 follow=0 dead=0 renderSourceDropped=0 bigBoxes=6 scaled=3 meshes=builtin fade=on scale=1 buildMs=12 shader=Find
+15:25:31.202 [AreaLights] arena_airpit released: reason=gameStop lights=39 buffers=63 leftovers=0 cleanupFailures=0 keywords=restored
+```
+
+  0 Warning or Error lines of the mod and no Unity Log entry that names it in that process. So every one of the seven maps has run on the final code (five on the build of round 3, Equator and Air Pit on the commit build, which differs from it in comments only); Bay5 and Fort (no lights) ran on the build of round 1 only. No picture was taken on the commit build.
+- **Full Python suite on `872db46`** (started 15:19:57, ended 16:18:21, the checkout at that commit and clean at both ends): `Ran 4307 tests in 3481.725s`, `OK (skipped=92)` (4,231 on `8b6b6ff`).
+- Nothing is pushed; `main` and `origin/main` are `3fc4202`.
