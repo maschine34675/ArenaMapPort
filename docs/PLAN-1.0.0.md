@@ -234,6 +234,8 @@ lists; the verification and not-checked list), the generated `README.txt` and `E
 INDEX. Wording rules: "Fort" and "Skybridge"; no "copy protection"; no public setting named; "approved by the author" only for quoted sentences; ArenaMode only in the neutral sentence ("whether and when ArenaMode
 offers a map is its decision; no ArenaMode match was run from this project on Chop Shop, Block, Prison or Railway Station" while that holds); the completeness wording of decision 22.
 
+*Status 2026-11-30 (evening; S10, S11, S12 and the cut of S13 are done; record [release-preparation-20261130.md](progress/release-preparation-20261130.md)):* the texts and the version are committed (`b30baec`, corrected by `a6b93fe`, the player texts filled in `b0a7c8a`), the release build is `1.0.0+b0a7c8a` with every gate and a host run on it (developer mode on), and the ZIP is cut (`work/releases/1.0.0/pixeldrain-b0a7c8a/maschine-ArenaMapPort-1.0.0.zip`, 9,804,422,650 B). Of S13 the scan and the upload are NOT done, and S14 (publication) has not started: both wait for the user's explicit word. No raid with developer mode off was run on a 1.0.0 build.
+
 **S11. Version 1.0.0 sites.** Depends on: S10.
 `ArenaMapPort.Client.csproj:23`, `ArenaMapPort.Server.csproj:35`, `Plugin.cs:30` (`PluginVersion`), `ModMetadata.cs:15`, and the stale-control literal `tools/tests/test_dll_versions.py:32`; then
 `validate_dll_versions.ps1` -> `DLL_VERSIONS_OK 1.0.0`. The packer reads the version from the agreeing csproj values. No code compares the plugin version, the status contract stays schema 1, SPT `~4.1.5`
@@ -246,6 +248,7 @@ DLLs, never beside another dotnet run); `validate_dll_versions.ps1`, `validate_m
 Then `verify-keys` again, the full host run (nine raids in one EFT process, the hideout, a bot raid per new map; S9 must) on the DLLs built from the commit that is cut. Details: section 5.
 
 **S13. Cut, scan, upload.** Depends on: S12, the user's word to prepare for publication.
+*State 2026-11-30:* the cut is done on the word to prepare; the scan and the upload wait for the user's explicit PUBLICATION word.
 `make_release_zips.py --single --out work/releases/1.0.0/pixeldrain-<commit> --extract-check <empty scratch>` (about 3 minutes; the scratch needs about 9.7 GB), `--verify-only` WITHOUT `--single`,
 `scan_virustotal.py --version 1.0.0` for the two DLLs only, `upload_pixeldrain.py` (dry run first: it checks the local files and the key lookup only, no network; about 26 minutes for about 9 GiB, keep `pixeldrain.json`; the real run's key check prints a warning if the file exceeds the account's reported limit).
 
@@ -323,7 +326,7 @@ deployed to `D:\SPT41vanilla`; the other session's worktree.
 
 ## 5. Release recipe for 1.0.0
 
-Built from the 0.6.0 and 0.7.0 records and S4b section 6. Lessons in brackets. Nothing in it runs before S9's must items and the user's word to prepare; the publication steps (14 to 16) wait for the explicit word.
+Built from the 0.6.0 and 0.7.0 records and S4b section 6. Lessons in brackets. Nothing in it runs before S9's must items and the user's word to prepare; steps 9 to 14 (scan, upload, placeholders, merge, tag and push, GitHub release, clean-up) wait for the user's explicit publication word (corrected 2026-11-30: the sentence named steps "14 to 16" of an earlier numbering).
 
 1. **Before anything:** `git status` clean, `git worktree list`, `git rev-list --left-right --count origin/main...main`; the Unity `UpdateDate` and `uibridge_status` before any host action [0.7.0: a deploy meeting
    another session's host run cost time]; never write into `D:\SPT41` by hand.

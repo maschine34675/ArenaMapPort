@@ -505,3 +505,10 @@ The user's answer to the probe pictures (user, 2026-11-29): "ja das sieht auf je
 - The lamp default stays 1.0 (the user's sentence). The probe files under ignored `work/tmp/v1-author/probe/` are history; its two keys are not bound any more (an orphan line in a developer configuration is harmless).
 
 **Not covered by the user's sentence:** the look of the shipped path itself (the author saw the probe: no fade, the two negative lights), the day look, the other maps. Leaving the negative lights out and not modelling the scope rule are the lead's decisions on host evidence, reported to the user on 2026-11-29; there is no answer yet.
+
+## 2026-11-30 - Release 1.0.0 prepared
+
+The items this record still lists as open for 1.0.0 (the word for the release texts, the bot raid of all nine maps on the release build) are settled or recorded in [release-preparation-20261130.md](release-preparation-20261130.md): the
+version and the release texts are written, the release build `1.0.0+b0a7c8a` passed its gates, and Skybridge ran on it on GPU-2 on 2026-11-30 (developer mode
+on) once without bots with its overview opened and once with bots. The bot raid of all nine maps in one process was NOT repeated on the release build
+(only Fort and Skybridge had bots there). Nothing is published; the scan, the upload and the publication wait for the user's explicit word.

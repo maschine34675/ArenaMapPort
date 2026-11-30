@@ -518,3 +518,10 @@ Not covered, and not to be written from it: an approval of any single item of ei
 ## 2026-11-29 - Area lights: Fort has none
 
 The shipped area-light path of this date ([native-arealights.md](native-arealights.md); the user's decision after the Skybridge probe) covers the seven maps whose imported scenes carry `AreaLight` components. Prison's scenes carry none (0 `AreaLight` and 0 `CullingAdvancedLightObject` in every imported scene; the extractor refuses `--map arena_prison` with "has no area lights"), so Fort has no flag, no data file and no keys, and its picture does not change: a Fort raid on GPU-2 on the first build of that path logged no `[AreaLights]` line (as Bay5). The author's sentence on Fort's look of the morning stands as it was.
+
+## 2026-11-30 - Release 1.0.0 prepared
+
+The items this record still lists as open for 1.0.0 (the word for the release texts, the bot raid of all nine maps on the release build) are settled or recorded in [release-preparation-20261130.md](release-preparation-20261130.md): the
+version and the release texts are written, the release build `1.0.0+b0a7c8a` passed its gates, and Fort ran on it on GPU-2 on 2026-11-30 (developer mode
+on) once without bots with its overview opened and once with bots. The bot raid of all nine maps in one process was NOT repeated on the release build
+(only Fort and Skybridge had bots there). Nothing is published; the scan, the upload and the publication wait for the user's explicit word.
