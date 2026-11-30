@@ -219,6 +219,10 @@ public sealed class ScoreMonitorSourcePinTests
         Assert.Contains("hub.SetScore(_demoClaim", demo);
         Assert.Contains("hub.SetClock(_demoClaim", demo);
         Assert.Contains("_demo.Value == DemoMode.Off", demo);
+        // developer mode only; the same branch still releases a stale claim
+        Assert.Contains("!DeveloperOptions.Enabled", demo);
+        Assert.True(demo.IndexOf("!DeveloperOptions.Enabled", StringComparison.Ordinal) < demo.IndexOf("hub.Claim(DemoOwner, true)", StringComparison.Ordinal));
+        Assert.Contains("hub.Release(_demoClaim)", demo);
     }
 
     [Fact]

@@ -187,3 +187,10 @@ the word area lights: taking it as the answer to that question is the lead's rea
 The same message led to two emission changes that are NOT area lights: Air Pit's emission cap default 2.6 ([airpit-release.md](airpit-release.md)) and the
 local emission cap of Iceberg's two spawn chandeliers ([iceberg-release.md](iceberg-release.md)). Neither changes an area-light row, key or file; the
 chandeliers lie in no area-light box.
+
+## 2026-11-30 (later) - The scope rule stays unmodelled
+
+To the lead's question whether EFT's scope rule of the fade should be built (with an optic enabled, a fade multiplier of 0 becomes 1) the user answered
+(2026-11-30): "lohnt sich das? war mir zumindest bisher nie aufgefallen". A question back, not a decision; the author has not noticed the difference. The
+lead decided that it stays unmodelled in 1.0.0 (it matters only when a magnifying optic looks at an area light beyond its fade distance) and reported that;
+the release texts name it as a known deviation. Record of the message: [final-audit-20261130.md](final-audit-20261130.md).

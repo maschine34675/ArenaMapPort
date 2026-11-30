@@ -293,3 +293,11 @@ staging rows, the packer and the distribution validator learn the map at the pro
 Checks: `python -m unittest tools.tests.test_gate_sounds`: Ran 75 tests, OK (15 new). The five older maps' sidecars regenerate with only the recorded
 `arena_version` different (0.6.1.0.48206 / 0.6.2.0.48473); their 12 clip WAVs regenerate **byte-identical** into a scratch folder (the five older
 manifests differ in the same version field only; the ignored `work/extract/gate-sounds/arena_*` folders were not rewritten).
+
+## 2026-11-30 - The author on the gates' loudness
+
+User, 2026-11-30, to the lead's open point "listen to the gates": "tor-lautstärke passt". The author listened and the VOLUME of the gate sounds fits; the
+sentence names no map and no single sound and says nothing about timing or single clips. Which maps' gates the author heard is not stated. The lead reads the sentence as covering the
+loudness as a whole, the rows without a mixer group (Iceberg, Fort, Skybridge: 0 dB, about 15 dB above the maps whose players name ArenaGates) included; no gain
+was changed. Until this day the gate sounds had been logged on the
+host and never listened to. Record of the message: [final-audit-20261130.md](final-audit-20261130.md).

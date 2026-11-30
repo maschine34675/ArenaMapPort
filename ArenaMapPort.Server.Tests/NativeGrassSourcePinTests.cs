@@ -580,6 +580,26 @@ public sealed class NativeGrassSourcePinTests
     }
 
     [GlueFact("NativeGrassRepairs.cs")]
+    public void TheThreeDeveloperABKeysCountOnlyInDeveloperMode()
+    {
+        string slice = Between(Repairs(), "static void Reflag()", "static void UpdateHot()");
+        int gate = slice.IndexOf("DeveloperOptions.Enabled", StringComparison.Ordinal);
+        Assert.True(gate >= 0, "the Reflag slice must read DeveloperOptions.Enabled");
+        foreach (string read in new[] { "keys.Drawing.Value", "keys.Art.Value", "keys.Upload.Value" })
+        {
+            int at = slice.IndexOf(read, StringComparison.Ordinal);
+            Assert.True(at > gate, read + " must come after the developer-mode check");
+        }
+        Assert.Contains("_drawingWanted = dev ? keys.Drawing.Value : true;", slice);
+        Assert.Contains("_artKind = dev && ", slice);
+        Assert.Contains("_uploadPath = dev && ", slice);
+        // no other read of the three entries anywhere in the file
+        string code = Repairs();
+        foreach (string read in new[] { "Drawing.Value", "Art.Value", "Upload.Value" })
+            Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(code, System.Text.RegularExpressions.Regex.Escape(read)).Count);
+    }
+
+    [GlueFact("NativeGrassRepairs.cs")]
     public void AMipLimitIsNeverMistakenForAFailedUploadPath()
     {
         string code = Repairs();

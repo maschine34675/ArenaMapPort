@@ -203,7 +203,7 @@ namespace ArenaMapPort.Client
         /// <summary>True while the gates of the current (or next) owned raid are to stay closed and have not been
         /// released yet.</summary>
         public static bool IsHeld => _installed && !_released &&
-                                     SpawnGateModel.ShouldHold(_enabled.Value, _requested, _testHold.Value);
+                                     SpawnGateModel.ShouldHold(_enabled.Value, _requested, DeveloperOptions.Enabled && _testHold.Value);
 
         /// <summary>Number of gate parts registered in this raid (0 outside an owned raid, before the raid-start
         /// opening ran, or on a map without gates).</summary>
@@ -872,7 +872,7 @@ namespace ArenaMapPort.Client
                 }
                 float sinceStart = Time.time - _startedAt;
                 float sinceHold = Time.time - Mathf.Max(_startedAt, _heldSince);
-                if (!_requested && _testHold.Value && SpawnGateModel.AutoReleaseDue(sinceStart, _testHoldSeconds.Value))
+                if (!_requested && DeveloperOptions.Enabled && _testHold.Value && SpawnGateModel.AutoReleaseDue(sinceStart, _testHoldSeconds.Value))
                 {
                     Release($"developer test hold, {sinceStart:F1} s after the raid timer started");
                 }

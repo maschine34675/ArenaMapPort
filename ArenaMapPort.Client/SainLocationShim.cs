@@ -40,6 +40,7 @@ namespace ArenaMapPort.Client
         static FieldInfo _foundLocation;
         static Type _eLocation;
         static string _loggedForMap;
+        static bool _setterFailureLogged; // the setter warning is once per process, not once per SAIN tick
 
         internal static void BindConfig()
         {
@@ -180,7 +181,11 @@ namespace ArenaMapPort.Client
             }
             catch (Exception e)
             {
-                Plugin.Log.LogWarning($"[SAIN] could not set SAIN's location for {map.Key}: {e.GetType().Name}: {e.Message} — letting SAIN run its own lookup.");
+                if (!_setterFailureLogged)
+                {
+                    _setterFailureLogged = true;
+                    Plugin.Log.LogWarning($"[SAIN] could not set SAIN's location for {map.Key}: {e.GetType().Name}: {e.Message} — letting SAIN run its own lookup.");
+                }
                 return true;
             }
 

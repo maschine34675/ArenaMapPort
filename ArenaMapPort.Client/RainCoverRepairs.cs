@@ -178,6 +178,14 @@ namespace ArenaMapPort.Client
         }
 
         static readonly Dictionary<string, LabConfigBundle> _labConfigs = new Dictionary<string, LabConfigBundle>();
+
+        // The two RainCoverLab experiment keys count only in developer mode (an archived value never acts outside it). Every read goes through these two helpers,
+        // so the draw and the photo-carries-cover answer of the rain drops on the screen cannot drift apart.
+        static DrawTransformMode LabDrawTransform(string mapKey) =>
+            DeveloperOptions.Enabled && _labConfigs.TryGetValue(mapKey, out var lab) ? lab.DrawTransform.Value : DrawTransformMode.None;
+
+        static bool LabCoverAll(string mapKey) =>
+            DeveloperOptions.Enabled && _labConfigs.TryGetValue(mapKey, out var lab) && lab.CoverAll.Value;
         static ConfigEntry<KeyboardShortcut> _rerenderHotkey;
         static bool _labInstalled;
 
@@ -771,13 +779,8 @@ namespace ArenaMapPort.Client
             // §14 — live RainCoverLab overrides for the currently loaded map. None/false = byte-identical
             // §13 behavior (both read fresh every call — cheap ConfigEntry.Value reads, no caching needed;
             // this prefix already only runs once per camera change, never per frame).
-            DrawTransformMode drawTransform = DrawTransformMode.None;
-            bool coverAll = false;
-            if (_labConfigs.TryGetValue(map.Key, out var lab))
-            {
-                drawTransform = lab.DrawTransform.Value;
-                coverAll = lab.CoverAll.Value;
-            }
+            DrawTransformMode drawTransform = LabDrawTransform(map.Key);
+            bool coverAll = LabCoverAll(map.Key);
             // 2026-09-25 — Lighting (<map>) › FullyIndoorCover promotes the lab's CoverAll quad to a per-map setting
             // (Equator default: its atrium roof is an open lattice in Arena's data). Same draw as the lab toggle.
             if (WeatherRig.FullyIndoorCoverForCurrentMap())
@@ -1082,13 +1085,8 @@ namespace ArenaMapPort.Client
                 return false;
             }
 
-            DrawTransformMode drawTransform = DrawTransformMode.None;
-            bool coverAll = false;
-            if (_labConfigs.TryGetValue(map.Key, out var lab))
-            {
-                drawTransform = lab.DrawTransform.Value;
-                coverAll = lab.CoverAll.Value;
-            }
+            DrawTransformMode drawTransform = LabDrawTransform(map.Key);
+            bool coverAll = LabCoverAll(map.Key);
 
             try
             {
@@ -1371,7 +1369,7 @@ namespace ArenaMapPort.Client
             coverDraws = state.ElevatedMeshes != null ? state.ElevatedMeshes.Count : 0;
             bool roofDepthBlack = state.Mode == WeatherRig.RainCoverMode.RoofDepthBlack;
             bool coverAll = roofDepthBlack && (WeatherRig.FullyIndoorCoverForCurrentMap()
-                || (_labConfigs.TryGetValue(map.Key, out var lab) && lab.CoverAll.Value));
+                || LabCoverAll(map.Key));
             if (RainUnderRoofModel.CarriesCover(roofDepthBlack, coverAll, state.Computed, coverDraws, out why)) return true;
             if (!roofDepthBlack) why = "RainCoverMethod=" + state.Mode + " (no cover is drawn into the photo)";
             return false;

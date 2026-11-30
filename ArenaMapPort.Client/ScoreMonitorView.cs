@@ -698,7 +698,7 @@ namespace ArenaMapPort.Client
 
         static void TickDemo(ScoreMonitorHub hub)
         {
-            if (!_raidLoaded || _demo == null || _demo.Value == DemoMode.Off)
+            if (!_raidLoaded || !DeveloperOptions.Enabled || _demo == null || _demo.Value == DemoMode.Off)
             {
                 if (_demoClaim != 0) { hub.Release(_demoClaim); _demoClaim = 0; }
                 return;

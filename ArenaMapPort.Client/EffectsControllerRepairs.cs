@@ -124,7 +124,7 @@ namespace ArenaMapPort.Client
             if (!_logged)
             {
                 _logged = true;
-                Plugin.Log.LogWarning("Flashbang eye-burn overlay is unavailable: the map camera lacks this effect.");
+                Plugin.Log.LogDebug("[RaidFix] flashbang eye-burn overlay skipped: the Cam2 fallback camera never carries EyeBurn (by design)");
             }
             return true;
         }
@@ -173,7 +173,7 @@ namespace ArenaMapPort.Client
             if (!_logged)
             {
                 _logged = true;
-                Plugin.Log.LogWarning("Stun-grenade screen flash is unavailable: the map camera lacks this effect.");
+                Plugin.Log.LogDebug("[RaidFix] stun-grenade screen flash skipped: the Cam2 fallback camera never carries GrenadeFlashScreenEffect (by design)");
             }
             return false;
         }
@@ -210,7 +210,9 @@ namespace ArenaMapPort.Client
     {
         static readonly FieldInfo BloodOnScreenField = AccessTools.Field(typeof(EffectsController), "_bloodOnScreen");
         static bool _applyDamageLogged;
+        static readonly FieldInfo BlurField = AccessTools.Field(typeof(EffectsController), "_blur");
         static bool _playerDamagedLogged;
+        static bool _playerDamagedDebugLogged;
 
         // Target: EffectsController.OnHealthApplyDamage(EBodyPart, float, DamageInfo) — cs:1410-1419.
         internal static bool Prefix(EffectsController __instance)
@@ -230,7 +232,7 @@ namespace ArenaMapPort.Client
             if (!_applyDamageLogged)
             {
                 _applyDamageLogged = true;
-                Plugin.Log.LogWarning("Bleeding screen overlay is unavailable: the map camera lacks this effect.");
+                Plugin.Log.LogDebug("[RaidFix] bleeding screen overlay skipped: the Cam2 fallback camera never carries BloodOnScreen (by design)");
             }
             return false;
         }
@@ -238,7 +240,7 @@ namespace ArenaMapPort.Client
         // Target: EffectsController.OnPlayerDamaged(float, EBodyPart, EDamageType, float, MaterialType) —
         // cs:1421-1473. Finalizer only — see class doc comment for why a prefix would drop unrelated
         // side effects (recoil kick, special-hit audio) that run before the NRE point.
-        internal static Exception Finalizer(Exception __exception)
+        internal static Exception Finalizer(Exception __exception, EffectsController __instance)
         {
             if (__exception == null)
             {
@@ -247,6 +249,17 @@ namespace ArenaMapPort.Client
             if (!ArenaMapRaid.IsLoaded())
             {
                 return __exception; // vanilla behaviour for every other map's raid
+            }
+            if (__exception is NullReferenceException && CameraLacksHitEffects(__instance))
+            {
+                // The designed Cam2 state: _blur / _bloodOnScreen are null, so the NRE is the known gap.
+                if (!_playerDamagedDebugLogged)
+                {
+                    _playerDamagedDebugLogged = true;
+                    Plugin.Log.LogDebug("[RaidFix] EffectsController.OnPlayerDamaged: hit overlay skipped, the Cam2 fallback " +
+                                        "camera never carries FastBlur / BloodOnScreen (by design; recoil kick and special-hit audio still play)");
+                }
+                return null;
             }
             if (!_playerDamagedLogged)
             {
@@ -257,6 +270,24 @@ namespace ArenaMapPort.Client
                                       $"{__exception.Message} (fix-combat, EffectsController.cs:1288/1460-1470)");
             }
             return null; // swallow — never let this escape into the player-damage callback chain
+        }
+
+        // True only when both reflection handles resolve and at least one of the two components OnPlayerDamaged dereferences is null.
+        // Any failure of the check itself answers false, which keeps the Warning.
+        static bool CameraLacksHitEffects(EffectsController instance)
+        {
+            try
+            {
+                if (instance == null || BlurField == null || BloodOnScreenField == null)
+                {
+                    return false;
+                }
+                return BlurField.GetValue(instance) == null || BloodOnScreenField.GetValue(instance) == null;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 

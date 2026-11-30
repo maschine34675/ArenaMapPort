@@ -104,6 +104,8 @@ namespace ArenaMapPort.Client
             bool _failed;
             float _nextUpdate;
             string _lastState;
+            bool _inactiveKeyValid, _inactiveEnabled;
+            int? _inactiveHour;
 
             void LateUpdate()
             {
@@ -126,7 +128,18 @@ namespace ArenaMapPort.Client
                         Stop("inactive");
                         _failed = false;
                         if (ArenaMapRaid.CurrentMap == ArenaMapRegistry.Equator)
-                            LogState($"inactive enabled={_enabled.Value} hour={TimeOfDayRepairs.ActiveFixedHour?.ToString() ?? "unknown"}");
+                        {
+                            // Build the state string only when its inputs changed (or another state was logged since).
+                            bool inactiveEnabled = _enabled.Value;
+                            int? inactiveHour = TimeOfDayRepairs.ActiveFixedHour;
+                            if (!_inactiveKeyValid || inactiveEnabled != _inactiveEnabled || inactiveHour != _inactiveHour)
+                            {
+                                LogState($"inactive enabled={inactiveEnabled} hour={inactiveHour?.ToString() ?? "unknown"}");
+                                _inactiveKeyValid = true;
+                                _inactiveEnabled = inactiveEnabled;
+                                _inactiveHour = inactiveHour;
+                            }
+                        }
                         Dirty = false;
                         return;
                     }
@@ -287,6 +300,7 @@ namespace ArenaMapPort.Client
 
             void LogState(string state)
             {
+                _inactiveKeyValid = false; // any other state logged in between makes the next inactive line due again
                 if (state == _lastState) return;
                 _lastState = state;
                 Plugin.Log.LogDebug($"{Tag} {state}");

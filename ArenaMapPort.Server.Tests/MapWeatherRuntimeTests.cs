@@ -291,7 +291,7 @@ namespace ArenaMapPort.Server.Tests
         [Fact]
         public void EquatorDayStaysClearAfterItsClockAdvancesAndNightDisabledKeepsSavedFallback()
         {
-            SetWeather(WeatherTestOverride.TestWeather.Fog);
+            SetWeather(WeatherTestOverride.TestWeather.Fog); SetDeveloperMode(true); // the saved test weather counts only in developer mode
             var day = Game(ArenaMapRegistry.Equator, EDateTime.CURR); day.InitWeather(RandomSettings);
             day.GameDateTime.ElapsedSeconds = 7200; // sky may advance; the selected Day variant owns weather.
             var controller = new WeatherController(); controller.SetWeatherNodes(BackendNodes());
@@ -301,6 +301,19 @@ namespace ArenaMapPort.Server.Tests
             var night = Game(ArenaMapRegistry.Equator, EDateTime.PAST); night.InitWeather(RandomSettings);
             controller.SetWeatherNodes(BackendNodes());
             Assert.Equal(.15f, controller.Nodes[0].ScaterringFogDensity);
+        }
+
+        // Audit 2026-11-30: a test weather archived during developer use never reaches a player.
+        [Theory]
+        [InlineData(false, (int)WeatherTestOverride.TestWeather.Server)]
+        [InlineData(true, (int)WeatherTestOverride.TestWeather.Fog)]
+        public void SavedTestWeatherOnEquatorNightCountsOnlyInDeveloperMode(bool developerMode, int expected)
+        {
+            SetWeather(WeatherTestOverride.TestWeather.Fog); SetDeveloperMode(developerMode);
+            EquatorNightNeon.Enabled = true; EquatorNightNeon.Rain = false;
+            Assert.Equal((WeatherTestOverride.TestWeather)expected,
+                WeatherTestOverride.ModeForSelection(ArenaMapRegistry.Equator, 0));
+            Assert.Equal(WeatherTestOverride.TestWeather.Fog, WeatherTestOverride.Mode); // the configured value is untouched
         }
 
         [Fact]

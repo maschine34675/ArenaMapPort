@@ -185,9 +185,11 @@ namespace ArenaMapPort.Client
                 {
                     // wanted = the key is on and this map's pack was not refused earlier in the session
                     _wanted = keys.Grass.Value && (owned == null || !_refused.ContainsKey(owned.Key));
-                    _drawingWanted = keys.Drawing.Value;
-                    _artKind = string.Equals(keys.Art.Value, "Placeholder", StringComparison.OrdinalIgnoreCase) ? GrassArtKind.Placeholder : GrassArtKind.Pack;
-                    _uploadPath = string.Equals(keys.Upload.Value, "CopyTexture", StringComparison.OrdinalIgnoreCase) ? GrassUploadPath.CopyTexture : GrassUploadPath.SetPixelData;
+                    // the three developer A/B keys count only in developer mode; outside it an archived value never acts (shipped: draw, Pack, SetPixelData)
+                    bool dev = DeveloperOptions.Enabled;
+                    _drawingWanted = dev ? keys.Drawing.Value : true;
+                    _artKind = dev && string.Equals(keys.Art.Value, "Placeholder", StringComparison.OrdinalIgnoreCase) ? GrassArtKind.Placeholder : GrassArtKind.Pack;
+                    _uploadPath = dev && string.Equals(keys.Upload.Value, "CopyTexture", StringComparison.OrdinalIgnoreCase) ? GrassUploadPath.CopyTexture : GrassUploadPath.SetPixelData;
                 }
                 else
                 {

@@ -864,7 +864,7 @@ namespace ArenaMapPort.Client
                 $"{materialsMatched} unique material(s) matched, multiplier={multiplier:0.00} (map={map.Key})");
             if (materialsMatched == 0)
             {
-                Plugin.Log.LogWarning("[LightingLab] E: 0 material(s) matched — the renderer-" +
+                Plugin.Log.LogDebug("[LightingLab] E: 0 material(s) matched — the renderer-" +
                     "name filter ('floor'/'ground'/'asphalt') may need a hierarchy-path fallback (e.g. also " +
                     "checking the PARENT object's name) for this map's actual naming convention; the F10 " +
                     "SceneInspector hotkey (aim at the ground, press F10) shows the real renderer/material " +

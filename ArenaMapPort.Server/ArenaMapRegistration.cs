@@ -297,6 +297,29 @@ public static class ArenaMapRegistration
     }
 
     /// <summary>
+    /// The one Info line that says which maps are offered in location selection, after every map had its turn: all maps
+    /// ("9 maps are available in location selection: Arena: Equator, ...") or the registered ones ("N of M maps are available ...").
+    /// Null when no map registered (the per-map failure lines already say so; nothing here claims availability).
+    /// Names are <see cref="ArenaMapDescriptor.LocaleName"/> in registry order.
+    /// </summary>
+    internal static string? BuildAvailabilitySummary(IReadOnlyList<ArenaMapDescriptor> all, Func<ArenaMapDescriptor, bool> isRegistered)
+    {
+        var names = all.Where(isRegistered).Select(map => map.LocaleName).ToList();
+        if (names.Count == 0)
+        {
+            return null;
+        }
+
+        var list = string.Join(", ", names);
+        if (names.Count == all.Count)
+        {
+            return $"[ArenaMapPort] {names.Count} {(names.Count == 1 ? "map is" : "maps are")} available in location selection: {list}";
+        }
+
+        return $"[ArenaMapPort] {names.Count} of {all.Count} maps are available in location selection: {list}";
+    }
+
+    /// <summary>
     /// One map's whole registration, extracted from <see cref="ArenaMapPortMod.OnLoadAsync"/>'s loop so the outcome sites can be
     /// tested without the DI container (every SPT service it touches arrives through <paramref name="inputs"/>). Multimap
     /// generalization (docs/progress/multimap-generalize.md): one map's bad or missing base.json, or a registration conflict, must
@@ -414,7 +437,7 @@ public static class ArenaMapRegistration
             Register(inputs.LocationTable, location, map);
             registered = true;
             ArenaServerStatus.RecordMap(map.Key, ArenaStatusContract.MapRegistered, ArenaStatusContract.MapCauseNone);
-            logger.Info($"[ArenaMapPort] {map.LocaleName} is available in location selection.");
+            // The "available in location selection" line is one summary after the loop (BuildAvailabilitySummary), not one line per map.
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
@@ -552,6 +575,16 @@ public class ArenaMapPortMod(
             foreach (var map in ArenaMapRegistry.All)
             {
                 await ArenaMapRegistration.RegisterMapAsync(map, inputs, logger, cancellationToken);
+            }
+
+            // One summary instead of one line per map; the outcomes are the ones the status route reports.
+            var outcomes = ArenaServerStatus.Snapshot().Maps;
+            var summary = ArenaMapRegistration.BuildAvailabilitySummary(
+                ArenaMapRegistry.All,
+                map => outcomes.Any(o => o.Key == map.Key && o.State == ArenaStatusContract.MapRegistered));
+            if (summary is not null)
+            {
+                logger.Info(summary);
             }
         }
 

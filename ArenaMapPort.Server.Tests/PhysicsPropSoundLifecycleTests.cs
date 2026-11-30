@@ -71,8 +71,7 @@ namespace ArenaMapPort.Server.Tests
             Assert.False(PhysicsPropSoundRepairs.OnCollisionHandlerPrefix(prop, false, ref bank, ref timer));
             Assert.Equal(1, prop.SetupCalls);
             Assert.Equal(100.5f, timer);
-            Assert.Equal(warnings + 1, Plugin.Log.Warnings.Count);
-            Assert.Contains("WeaponSounds has no impact SoundBank", Plugin.Log.Warnings.Last());
+            Assert.Equal(warnings, Plugin.Log.Warnings.Count); // the documented missing-bank limitation is Debug since 1.0.0
         }
 
         static SmallPhysicsObject Prop(Scene scene) => new() { gameObject = new GameObject("late prop") { scene = scene } };

@@ -189,16 +189,27 @@ namespace ArenaMapPort.Server.Tests
         [Fact]
         public void DayClearWinsLegacyRainAndNightDisabledUsesMatchingLegacyPreview()
         {
-            Plugin.Instance.Config.Get<WeatherTestOverride.TestWeather>("Weather (test)", "Weather").Value = WeatherTestOverride.TestWeather.Rain;
-            EquatorNightNeon.Enabled = false;
-            var panel = new LocationConditionsPanel(); Set(panel, Settings("arena_equator"));
-            Assert.Same(ResourcesCache.Clear, panel._weatherIcon.sprite);
-            panel.SelectedDateTime = EDateTime.PAST;
-            Assert.Same(ResourcesCache.Rain, panel._weatherIcon.sprite);
-            Set(panel, Settings("arena_bay5", EDateTime.PAST));
-            Assert.Same(panel.NativeSprite, panel._weatherIcon.sprite);
-            Set(panel, Settings("arena_airpit", EDateTime.PAST));
-            Assert.Same(panel.NativeSprite, panel._weatherIcon.sprite);
+            // The saved test weather counts only in developer mode (audit 2026-11-30): latch it on for this test.
+            var developer = new BepInEx.Configuration.ConfigFile();
+            developer.Bind("General", "DeveloperMode", false, "test").Value = true;
+            DeveloperOptions.Install(developer);
+            try
+            {
+                Plugin.Instance.Config.Get<WeatherTestOverride.TestWeather>("Weather (test)", "Weather").Value = WeatherTestOverride.TestWeather.Rain;
+                EquatorNightNeon.Enabled = false;
+                var panel = new LocationConditionsPanel(); Set(panel, Settings("arena_equator"));
+                Assert.Same(ResourcesCache.Clear, panel._weatherIcon.sprite);
+                panel.SelectedDateTime = EDateTime.PAST;
+                Assert.Same(ResourcesCache.Rain, panel._weatherIcon.sprite);
+                Set(panel, Settings("arena_bay5", EDateTime.PAST));
+                Assert.Same(panel.NativeSprite, panel._weatherIcon.sprite);
+                Set(panel, Settings("arena_airpit", EDateTime.PAST));
+                Assert.Same(panel.NativeSprite, panel._weatherIcon.sprite);
+            }
+            finally
+            {
+                DeveloperOptions.Install(new BepInEx.Configuration.ConfigFile());
+            }
         }
     }
 }

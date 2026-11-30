@@ -113,7 +113,7 @@ public sealed class MapRegistrationOutcomeTests : IDisposable
     private static ArenaMapStatus Status(ArenaMapDescriptor map) => ArenaServerStatus.Snapshot().Maps.Single(status => status.Key == map.Key);
 
     [Fact]
-    public async Task AMapThatLoadsAndRegistersIsRecordedAsRegisteredAndLogsTheAvailableLine()
+    public async Task AMapThatLoadsAndRegistersIsRecordedAsRegisteredAndLogsNoPerMapAvailableLine()
     {
         var table = MakeLocationTable();
         var logger = NewLogger(out var recorder);
@@ -122,10 +122,68 @@ public sealed class MapRegistrationOutcomeTests : IDisposable
 
         Assert.Equal(new ArenaMapStatus(Equator.Key, "registered", "none"), Status(Equator));
         Assert.True(table.GetDictionary().ContainsKey(Equator.Key));
-        var last = recorder.Calls[^1];
-        Assert.Equal("Info", last.Method);
-        Assert.Equal($"[ArenaMapPort] {Equator.LocaleName} is available in location selection.", last.Message);
+        // The "available in location selection" line is one summary after the loop, not one line per map.
+        Assert.DoesNotContain(recorder.Calls, call => call.Method == "Info");
+        Assert.DoesNotContain(recorder.Calls, call => (call.Message ?? "").Contains("available in location selection"));
         Assert.DoesNotContain(recorder.Calls, call => call.Method == "Error");
+    }
+
+    [Fact]
+    public void TheSummaryNamesEveryMapInRegistryOrderWhenAllRegistered()
+    {
+        string? summary = ArenaMapRegistration.BuildAvailabilitySummary(ArenaMapRegistry.All, _ => true);
+
+        Assert.Equal(
+            $"[ArenaMapPort] {ArenaMapRegistry.All.Count} maps are available in location selection: " +
+            string.Join(", ", ArenaMapRegistry.All.Select(map => map.LocaleName)),
+            summary);
+        Assert.StartsWith("[ArenaMapPort] 9 maps are available in location selection: Arena: Equator, ", summary);
+    }
+
+    [Fact]
+    public void TheSummaryNamesOnlyTheRegisteredMapsAndCountsThemAgainstTheTotal()
+    {
+        string? summary = ArenaMapRegistration.BuildAvailabilitySummary(ArenaMapRegistry.All, map => map.Key != Equator.Key);
+
+        Assert.Equal(
+            $"[ArenaMapPort] {ArenaMapRegistry.All.Count - 1} of {ArenaMapRegistry.All.Count} maps are available in location selection: " +
+            string.Join(", ", ArenaMapRegistry.All.Where(map => map.Key != Equator.Key).Select(map => map.LocaleName)),
+            summary);
+        Assert.DoesNotContain(Equator.LocaleName, summary);
+    }
+
+    [Fact]
+    public void TheSummaryIsAbsentWhenNoMapRegistered()
+    {
+        Assert.Null(ArenaMapRegistration.BuildAvailabilitySummary(ArenaMapRegistry.All, _ => false));
+    }
+
+    [Fact]
+    public void TheSummaryUsesTheSingularForOneMap()
+    {
+        var one = new[] { Equator };
+
+        Assert.Equal(
+            $"[ArenaMapPort] 1 map is available in location selection: {Equator.LocaleName}",
+            ArenaMapRegistration.BuildAvailabilitySummary(one, _ => true));
+    }
+
+    [Fact]
+    public void TheModLogsTheSummaryOnceAfterTheLoopAndOnlyFromThePathThatRegisteredMaps()
+    {
+        string? directory = null;
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+            if (File.Exists(Path.Combine(dir.FullName, "ArenaMapPort.Server", "ArenaMapRegistration.cs")))
+                directory = Path.Combine(dir.FullName, "ArenaMapPort.Server");
+        Assert.NotNull(directory);
+        string source = File.ReadAllText(Path.Combine(directory!, "ArenaMapRegistration.cs"));
+
+        Assert.DoesNotContain("is available in location selection.\"", source);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(source, @"logger\.Info\(summary\)").Cast<object>());
+        // after the loop, inside the "inputs is not null" branch: the gate's early return and a failed inputs build never reach it
+        Assert.Matches(new System.Text.RegularExpressions.Regex(
+            @"await ArenaMapRegistration\.RegisterMapAsync\(map, inputs, logger, cancellationToken\);\s*\}\s*" +
+            @"// One summary[^\r\n]*\s*var outcomes = ArenaServerStatus\.Snapshot\(\)\.Maps;"), source);
     }
 
     [Fact]
@@ -229,18 +287,17 @@ public sealed class MapRegistrationOutcomeTests : IDisposable
     }
 
     [Fact]
-    public async Task AnExitMismatchWarnsBeforeTheAvailableLineAndStillRegisters()
+    public async Task AnExitMismatchWarnsAndStillRegisters()
     {
         var table = MakeLocationTable();
         var logger = NewLogger(out var recorder);
 
-        // The stub base.json has no exits, so the descriptor's exits are "descriptor only": the original Warning, then Info.
+        // The stub base.json has no exits, so the descriptor's exits are "descriptor only": the original Warning (the Info summary is the loop's).
         await ArenaMapRegistration.RegisterMapAsync(Equator, Inputs(table, Loaded), logger, CancellationToken.None);
 
         int warning = recorder.Calls.FindIndex(c => c.Method == "Warning" && c.Message!.StartsWith($"[ArenaMapPort] {Equator.Key}: exit names differ between base.json and the client table — "));
-        int info = recorder.Calls.FindIndex(c => c.Method == "Info");
         Assert.True(warning >= 0, "the exit-name warning is missing");
-        Assert.True(info > warning, "the Info line must come after the warning");
+        Assert.DoesNotContain(recorder.Calls, c => c.Method == "Info");
         Assert.Equal("registered", Status(Equator).State);
     }
 
@@ -289,9 +346,15 @@ public sealed class MapRegistrationOutcomeTests : IDisposable
             await ArenaMapRegistration.RegisterMapAsync(map, inputs, logger, CancellationToken.None);
 
         Assert.All(ArenaServerStatus.Snapshot().Maps, status => Assert.Equal(("registered", "none"), (status.State, status.Cause)));
+        // No per-map line; the summary is built from the recorded outcomes exactly as OnLoadAsync does.
+        Assert.DoesNotContain(recorder.Calls, c => c.Method == "Info");
+        var outcomes = ArenaServerStatus.Snapshot().Maps;
+        string? summary = ArenaMapRegistration.BuildAvailabilitySummary(
+            ArenaMapRegistry.All, map => outcomes.Any(o => o.Key == map.Key && o.State == ArenaStatusContract.MapRegistered));
         Assert.Equal(
-            ArenaMapRegistry.All.Select(map => $"[ArenaMapPort] {map.LocaleName} is available in location selection.").ToArray(),
-            recorder.Calls.Where(c => c.Method == "Info").Select(c => c.Message).ToArray());
+            $"[ArenaMapPort] {ArenaMapRegistry.All.Count} maps are available in location selection: " +
+            string.Join(", ", ArenaMapRegistry.All.Select(map => map.LocaleName)),
+            summary);
         Assert.All(ArenaMapRegistry.All, map => Assert.True(table.GetDictionary().ContainsKey(map.Key), map.Key));
     }
 }

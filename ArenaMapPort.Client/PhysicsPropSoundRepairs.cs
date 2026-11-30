@@ -72,7 +72,7 @@ namespace ArenaMapPort.Client
                 }
                 catch (Exception ex)
                 {
-                    ReportOnce(__instance, "SetupSoundBank threw " + ex.GetType().Name + ": " + ex.Message);
+                    ReportOnce(__instance, "SetupSoundBank threw " + ex.GetType().Name + ": " + ex.Message, true);
                 }
             }
             if (____collisionSoundBank != null)
@@ -80,20 +80,22 @@ namespace ArenaMapPort.Client
                 if (NoiseProbe.Armed) NoiseProbe.NoteProp(__instance, 1);
                 return true; // vanilla path plays the sound
             }
-            ReportOnce(__instance, "WeaponSounds has no impact SoundBank for this type; prop stays silent");
+            ReportOnce(__instance, "WeaponSounds has no impact SoundBank for this type; prop stays silent", false); // documented limitation (Books, CardBoard): Debug
             ___IgnoreCollisionTrackingTimer = Time.time + 0.5f; // what vanilla would have set after PlayAtPoint
             if (NoiseProbe.Armed) NoiseProbe.NoteProp(__instance, 0);
             return false;
         }
 
-        static void ReportOnce(SmallPhysicsObject prop, string what)
+        static void ReportOnce(SmallPhysicsObject prop, string what, bool warn)
         {
             int key = (int)prop.SoundType;
             if (!_reported.Add(key))
             {
                 return;
             }
-            Plugin.Log.LogWarning($"{Tag} impact sound skipped for SoundType={prop.SoundType} ('{prop.name}'): {what}");
+            string line = $"{Tag} impact sound skipped for SoundType={prop.SoundType} ('{prop.name}'): {what}";
+            if (warn) Plugin.Log.LogWarning(line);
+            else Plugin.Log.LogDebug(line);
         }
     }
 }

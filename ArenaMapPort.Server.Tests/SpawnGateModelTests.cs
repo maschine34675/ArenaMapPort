@@ -310,6 +310,18 @@ public sealed class SpawnGatesWiringTests
     }
 
     [Fact]
+    public void TheDeveloperTestHoldCountsOnlyInDeveloperMode()
+    {
+        var gates = Text("ArenaMapPort.Client/SpawnGates.cs");
+        Assert.Contains("SpawnGateModel.ShouldHold(_enabled.Value, _requested, DeveloperOptions.Enabled && _testHold.Value)", gates);
+        Assert.DoesNotContain("_requested, _testHold.Value)", gates);
+        Assert.Contains("!_requested && DeveloperOptions.Enabled && _testHold.Value && SpawnGateModel.AutoReleaseDue", gates);
+        // every read of the key value (the Bind lines assign it, they do not read .Value) sits behind the developer-mode check
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(gates, @"_testHold\.Value"))
+            Assert.Equal("DeveloperOptions.Enabled && ", gates.Substring(m.Index - 28, 28));
+    }
+
+    [Fact]
     public void ConfigKeysAreBoundOnSettingsWithDefaults()
     {
         var gates = Text("ArenaMapPort.Client/SpawnGates.cs");

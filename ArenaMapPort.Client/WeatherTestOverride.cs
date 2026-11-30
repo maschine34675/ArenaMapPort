@@ -85,7 +85,7 @@ namespace ArenaMapPort.Client
             if (map.UsesServerTime) return ForceOnServerTime ? Mode : TestWeather.Server;
             if (map.Key == ArenaMapRegistry.Equator.Key && selectedHour == map.FixedDayHour)
                 return TestWeather.Clear;
-            return EquatorNightNeon.RainForSelection(map.Key, selectedHour) ? TestWeather.Rain : Mode;
+            return EquatorNightNeon.RainForSelection(map.Key, selectedHour) ? TestWeather.Rain : DeveloperOptions.Enabled ? Mode : TestWeather.Server;
         }
 
         internal static void Install()
@@ -104,7 +104,7 @@ namespace ArenaMapPort.Client
                 "deterministic weather via a Harmony postfix on WeatherController.SetWeatherNodes, " +
                 "reapplied on EVERY call (including SPT's own PVE_OFFLINE server re-sync) so it actually " +
                 "sticks for the whole raid. Only ever applies to OUR maps' raids — see this file's own doc " +
-                "comment. Applies on the next raid load, not live.");
+                "comment. Applies on the next raid load, not live. Ignored outside DeveloperMode.");
             _applyOnServerTime = Plugin.Instance.Settings.Bind("Weather (test)", "ApplyOnServerTimeMaps", false,
                 "Developer mode only (General/DeveloperMode latched at startup). false = Bay5, AirPit, Bowl, Iceberg, AutoService, Yard, Prison and Railway Station keep " +
                 "the backend weather and ignore 'Weather'. true = the 'Weather' value (Clear/Overcast/Rain/Fog) " +

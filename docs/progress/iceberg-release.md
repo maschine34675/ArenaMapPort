@@ -1387,3 +1387,9 @@ the Unity Log's five Warning lines of the process are the hideout's known `light
 Not checked: the value 2.6 by the author's eye (the lead chose it from pictures); a Colour-family slot through this path (the eight slots are Power family);
 a renderer with a foreign block; a resolution that fails once and succeeds on a retry; the chandeliers in rain or fog and from inside the gate house; bots
 or a fight; player mode; the blocks' cost (eight renderers leave their batches; not measured).
+
+## 2026-11-30 (later) - The author on the two chandeliers
+
+User, 2026-11-30, to the lead's point "look at the chandeliers at 2.6": "passt so". The author looked at the two spawn chandeliers with the local emission cap
+2.6 and finds them fine; no time of day is named. 2.6 stays the default (`Lighting (arena_iceberg)/EmissionCapSpawnChandeliers`). Quote and scope of the whole
+message: [final-audit-20261130.md](final-audit-20261130.md).

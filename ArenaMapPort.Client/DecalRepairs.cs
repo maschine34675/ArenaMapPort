@@ -31,7 +31,7 @@ namespace ArenaMapPort.Client
         // this raid (still pending, or Enabled=false).
         internal static int LastDisabledCount { get; private set; } = -1;
 
-        internal static bool Enabled => _enabled != null && _enabled.Value;
+        internal static bool Enabled => DeveloperOptions.Enabled && _enabled != null && _enabled.Value;
 
         internal static void Install()
         {
@@ -97,9 +97,9 @@ namespace ArenaMapPort.Client
 
         static void RunPass()
         {
-            if (_enabled == null || !_enabled.Value)
+            if (!DeveloperOptions.Enabled || _enabled == null || !_enabled.Value)
             {
-                return; // off by default
+                return; // off by default; a diagnostic that counts only in developer mode
             }
 
             int scanned = 0;

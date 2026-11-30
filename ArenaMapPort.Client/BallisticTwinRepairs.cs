@@ -91,7 +91,7 @@ namespace ArenaMapPort.Client
                             continue;
                         }
                         added++;
-                        if (added <= 40)
+                        if (added <= 40 && DeveloperOptions.Enabled)
                         {
                             names.Append($"\n    {Path(collider.transform)} ({collider.GetType().Name}) at {collider.bounds.center:F1}");
                         }
