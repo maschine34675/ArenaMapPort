@@ -133,3 +133,30 @@ Started 11:16:21, ended 12:23:51, the checkout at that commit and clean at both 
 errors are `numpy ... ArrayMemoryError: Unable to allocate 22.7 MiB` in `test_yard_bake_inputs.RegionModelTests`, raised while the 39 agents of the audit
 ran beside the suite (the lead's reading of the cause); the lead reran the module alone afterwards: `OK`. No test failed an assertion. The clean full run belongs to the release tree (umbrella S12),
 with nothing running beside it.
+
+## 2026-11-30 (afternoon) - Correction after the first host run: the hit-overlay Warnings were not false alarms
+
+The section "What was changed" above lists four `EffectsControllerRepairs` Warnings as false alarms "on every ported map at the first hit, bleed, flash or
+stun". **That finding was wrong, and the change was taken back** (the file is again what 0.7.0 shipped; the pins of `FalseAlarmLogSourcePinTests` now say
+that the four lines STAY Warnings).
+
+- **What the host showed** (GPU-2, 14:10 to 14:35, release build `1.0.0+b30baec`, developer mode on): in a Fort raid with bots the player was shot dead
+  (`last death: ... (AKS-74UN, Chest)`), and the log holds no line of `EffectsControllerRepairs` at all, neither the new Debug lines nor a Warning. The
+  camera dump of that raid lists the camera's components: `... FastBlur(off) DeathFade(off) BloodOnScreen ... EffectsController ... GrenadeFlashScreenEffect(off)
+  EyeBurn(off) ...`. The ported maps' camera is the donor camera (`WeatherRig.UseDonorCameraPrefabForCurrentMap()`), and it carries all four overlays.
+- **Why the audit went wrong:** the class comments of the file describe the early state, when the ported maps ran on EFT's bare fallback camera ("Cam2"),
+  which has none of these components. The auditor and its verifier read the code and those comments, called the guards a designed permanent gap and marked
+  it "MEASURED"; nobody looked at a log. With the donor camera the guards are fallbacks: they fire only when that camera is missing, and then a
+  once-per-process Warning is exactly right. Months of bot raids with `warnings 0` had said the same.
+- **What stays from section A:** the Warning for a prop type without an impact SoundBank (Books, CardBoard: a documented gap) is Debug, and the Lighting
+  Lab advice line is Debug. Every other change of the audit stays as described.
+- **Texts:** the sentence about "no false-alarm Warning at the first hit, bleed, flash or stun" is removed from README, FORGE, CHANGELOG, the release note
+  and the package README text.
+- **Rule for a later audit** (also in AGENTS.md): a claim about what a player's log contains is checked against a real log before it becomes a change.
+
+Checked in the same host run, on that build: the server's summary line (`14:09:39.583 [ArenaMapPort] 9 maps are available in location selection: Arena:
+Equator, Arena: Bay 5, Arena: Air Pit, Arena: Bowl, Arena: Iceberg, Arena: Chop Shop, Arena: Block, Arena: Fort, Arena: Skybridge`); with developer mode on,
+the test hold still holds and releases (`[SpawnGates] navmesh probe: every probed gate sealed (2 probed)`, then
+`released (developer test hold, 30.1 s after the raid timer started)`) and the monitor demo still claims (`[Monitors] claimed by 'developer-demo'`); nine
+plain raids, two raids with bots and the hideout with 2 Info lines and 0 Warning or Error lines of the mod. The full account of that run and of the run on
+the final build is in [release-preparation-20261130.md](release-preparation-20261130.md).

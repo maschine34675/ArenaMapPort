@@ -4,8 +4,11 @@ using Xunit;
 namespace ArenaMapPort.Server.Tests;
 
 /// <summary>
-/// Source pins for the 1.0.0 false-alarm fixes: log lines that a clean install hit by design (the Cam2 fallback camera has no EyeBurn, GrenadeFlash, BloodOnScreen or FastBlur,
-/// Books and CardBoard have no impact SoundBank, a LightingLab scan can match nothing) are Debug, a real fault stays a Warning.
+/// Source pins for the 1.0.0 log tidy: lines for a known, documented gap (Books and CardBoard have no impact SoundBank; a LightingLab scan can match nothing) are
+/// Debug, a real fault stays a Warning. The four EffectsControllerRepairs lines are NOT such a gap and stay Warnings: the ported maps' camera is the donor
+/// camera, which carries FastBlur, BloodOnScreen, GrenadeFlashScreenEffect and EyeBurn (host log of 2026-11-30, the camera's component list), so those guards
+/// fire only when that camera is missing, which is a degraded state. The audit of 2026-11-30 had read them as false alarms from the file's older comments;
+/// the first host run with a hit showed no such line, and the change was taken back before the release.
 /// </summary>
 public sealed class FalseAlarmLogSourcePinTests
 {
@@ -35,31 +38,26 @@ public sealed class FalseAlarmLogSourcePinTests
     }
 
     [Theory]
-    [InlineData("flashbang eye-burn overlay skipped")]
-    [InlineData("stun-grenade screen flash skipped")]
-    [InlineData("bleeding screen overlay skipped")]
-    public void TheThreeSkipLinesAreTaggedDebug(string text)
+    [InlineData("Flashbang eye-burn overlay is unavailable")]
+    [InlineData("Stun-grenade screen flash is unavailable")]
+    [InlineData("Bleeding screen overlay is unavailable")]
+    public void TheMissingOverlayLinesStayWarnings(string text)
     {
+        // The donor camera carries these overlays; a camera without them is a degraded state and keeps its once-per-process Warning.
         var code = Code(Effects);
-        Assert.Contains("Plugin.Log.LogDebug(\"[RaidFix] " + text, code);
-        Assert.DoesNotMatch(@"LogWarning\(\s*""(Flashbang|Stun-grenade|Bleeding)", code);
+        Assert.Contains("Plugin.Log.LogWarning(\"" + text, code);
+        Assert.DoesNotContain("LogDebug(\"[RaidFix] " + char.ToLowerInvariant(text[0]) + text.Substring(1), code);
     }
 
     [Fact]
-    public void TheFinalizerKeepsBothBranchesAndDecidesOnTheDesignedState()
+    public void ThePlayerDamagedFinalizerWarnsOnceAndSwallows()
     {
         var code = Code(Effects);
-        var fin = Between(code, "internal static Exception Finalizer(", "static bool CameraLacksHitEffects");
-        Assert.Contains("Exception __exception, EffectsController __instance", fin);
-        Assert.Contains("__exception is NullReferenceException && CameraLacksHitEffects(__instance)", fin);
-        Assert.Contains("LogDebug(\"[RaidFix] EffectsController.OnPlayerDamaged", fin);
-        Assert.Contains("LogWarning(\"[RaidFix] EffectsController.OnPlayerDamaged threw", fin);
-        Assert.True(fin.IndexOf("LogDebug", StringComparison.Ordinal) < fin.IndexOf("LogWarning", StringComparison.Ordinal));
+        var fin = Between(code, "internal static Exception Finalizer(Exception __exception)", "internal static class DeathScreenEffectsGuard");
+        Assert.Contains("LogWarning(", fin);
+        Assert.DoesNotContain("LogDebug(", fin);
+        Assert.Contains("_playerDamagedLogged = true;", fin);
         Assert.Contains("return null; // swallow", Text(Effects));
-        // a failing check keeps the Warning
-        var check = Between(code, "static bool CameraLacksHitEffects", "internal static class DeathScreenEffectsGuard");
-        Assert.Contains("catch", check);
-        Assert.Contains("return false;", check);
     }
 
     [Fact]

@@ -104,7 +104,7 @@ camera pose each on Air Pit and Iceberg.
 Smaller changes since 0.7.0: Iceberg's ten mirrored acoustic trigger volumes are built without their negative scale (Unity logged a warning line when a
 player or bot stood in one; no effect on sound is known); the teardown of Block's projection decals no longer throws at the end of some raids (one error line
 in the log in 0.7.0; no effect on picture or sound is known); the lamp flares bind lamps by position where a name repeats (needed for Fort; the other maps
-bind as before); the log no longer carries a false-alarm warning at the first hit, bleed, flash or stun on a ported map or for the known missing impact sounds of books and
+bind as before); the log no longer carries a warning for the known missing impact sounds of books and
 cardboard; developer test and comparison switches are ignored outside developer mode even when an old developer configuration has them on; and the server prints one line
 for the registered maps instead of one per map. No public setting changed. These fixes were not run on the test host at the commit that made them (<release-build-host-run>).
 

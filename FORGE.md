@@ -79,8 +79,8 @@ of the developer that the author looked at and found fine ("passt so"; the autho
 are, "alle anderen passen"). The developer looked at the released maps' lights from a few camera positions only.
 
 Fixes that touch the older maps: the projection decals of Block no longer throw an error line at the end of some raids,
-Iceberg no longer logs a warning line when you stand in some of its sound volumes, and a false warning at the first hit,
-bleed, flash or stun on a ported map is gone (none of these had a known effect on picture or sound).
+and Iceberg no longer logs a warning line when you stand in some of its sound volumes (neither had a known effect on
+picture or sound).
 
 Block is new in 0.7.0 (Arena's `Arena_Yard`). The author looked at the map and listened to it on 21 November 2026,
 night included, and approved it ("sieht gut aus, auch nachts, ist dann halt wie die anderen maps im außenbereich

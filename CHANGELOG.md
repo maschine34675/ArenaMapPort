@@ -63,9 +63,7 @@ Full release note: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
   (`Spawns/SpawnGateHold`), the score-monitor demo (`Monitors/Demo`), the grass A/B keys (`GrassDrawing`, `GrassArt`, `GrassUpload`), the projector-decal
   switch, the rain-cover experiments (`RainCoverLab (<key>)/DrawTransform`, `CoverAll`) and the test weather mode (`Weather (test)/Weather`); a mode
   plugin's own gate hold is untouched. No public key, default or Bind changed; the four public settings are the same.
-- **A quieter log:** the first hit, bleed, flash or stun on a ported map no longer logs a false-alarm Warning (four once-per-process Warnings, one with a
-  NullReferenceException text; the ported maps' fallback camera lacks those screen effects by design) and neither does a prop type without impact sounds
-  (Books, CardBoard: the known gap stays); a developer-advice line of the Lighting Lab and the per-object list of the ballistic twin repair moved to Debug
+- **A quieter log:** a prop type without impact sounds (Books, CardBoard: the known gap stays) no longer logs a Warning; a developer-advice line of the Lighting Lab and the per-object list of the ballistic twin repair moved to Debug
   or developer mode; the server prints one line for the registered maps instead of one per map.
 - README, FORGE page and the generated package README name nine maps and the key checks.
 - The ZIP grows to about 9.1 GiB (486 distribution files; 0.7.0: about 7.3 GiB, 424 files).
