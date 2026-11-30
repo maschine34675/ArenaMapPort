@@ -1,8 +1,8 @@
 # ArenaMapPort
 
-Bring **Equator, Bay5, Air Pit, Bowl, Iceberg, Chop Shop and Block from Escape from Tarkov: Arena** into SPT.
+Bring **Equator, Bay5, Air Pit, Bowl, Iceberg, Chop Shop, Block, Fort and Skybridge from Escape from Tarkov: Arena** into SPT (the nine maps that ship).
 
-## Seven maps, eight atmospheres
+## Nine maps, ten atmospheres
 
 - **Equator Day:** clear weather, a fixed noon start and natural lighting.
 - **Equator Night:** a rainy midnight variant with neon lights, colored
@@ -30,14 +30,57 @@ Bring **Equator, Bay5, Air Pit, Bowl, Iceberg, Chop Shop and Block from Escape f
   crowd on its balconies. It uses the server's time of day and weather, as on Bay5 (summer set only, no winter
   look), and the two gates as extractions. Arena's grass grows on the lawns of the courtyard. It has
   a DynamicMaps overview including both team pockets and raised routes; it has no lamp flare or native water.
+- **Fort:** a fort in Arena's TeamFight layout (Arena's Prison scene family; shown in the game as
+  "Arena: Fort"): two team pockets, a north and a south house, each behind a portcullis gate, with Arena's
+  sea drawn with the same native water as Bay5's harbor.
+  It uses the server's time of day and weather, as on Bay5 (summer set only, no winter look), and the two
+  gates as extractions. It has no spectator crowd; Arena's own grass grows on it, its lamps have Arena's own flares, and nine
+  invisible border walls from Arena's own level borders keep you in. It has a DynamicMaps overview.
+- **Skybridge:** a railway station with its halls, a bridge and glass roof panes (Arena's own Railway
+  Station scene family; shown in the game as "Arena: Skybridge"), in Arena's TeamFight layout with two team pockets and
+  their gates. It uses the server's time of day and weather, as on Bay5 (summer set only, no winter look), and
+  the two gates as extractions. It has no spectator crowd and no native water; Arena's own grass grows on it,
+  its lamps have Arena's own flares, and Arena's own area lights give its halls warm accents. It is roofed almost
+  everywhere, so rain drops on the screen rarely appear there. It has a DynamicMaps overview.
 
-All seven maps include bot navigation, original environmental audio, material
+All nine maps include bot navigation, original environmental audio, material
 sounds, room acoustics and decals; Equator and Bay5 also have restored dust, and
-Equator, Bay5, Bowl and Chop Shop original lamp flares (Air Pit, Iceberg and Block have none). Gunshots ring
+Equator, Bay5, Bowl, Chop Shop, Fort and Skybridge original lamp flares (Air Pit, Iceberg and Block have none). Gunshots ring
 differently in a big hall than in a small shop: the per-room gunshot reverb is on by default on
-all seven maps (its room data is invented; since 0.6.0 the big halls ring weaker and much shorter,
+all nine maps (its room data is invented; since 0.6.0 the big halls ring weaker and much shorter,
 about 2.5 s instead of about 6.5 s at 1500 Hz in the main halls of Equator and Air Pit; approved by the author's ear on 14 November 2026) and can be switched off per map with DeveloperMode
 enabled (enable it and restart EFT).
+
+Fort and Skybridge are new in 1.0.0. The author looked at Fort by day and at night and found it fine ("Fort bei
+Tag & Nacht passt, nachts etwas dunkel aber stimmig, ist nunmal spärlich beleuchtet"; the sentence covers its look as a
+whole and names no single item). The author found Skybridge's night too bright at first, set its lamp level to 1.0,
+which is now the default, and said it fits ("Skybridge ist nachts etwas hell, habe den Wert auf 1,0 gesenkt und würde
+sagen der passt"; that covers its night brightness at that value, not Skybridge by day). The author found the ambient
+sounds fine ("Umgebungssounds passen"; no map named), confirmed the names "Arena: Fort" and "Arena: Skybridge" ("Namen
+passen"), and found the volume of the gate sounds fine ("tor-lautstärke passt"; no map or single sound named). Both
+maps ran on the test host with and without bots, with their gates held and released, and all nine maps ran with bots
+in one session (development builds, developer mode on); not checked: single sounds by ear, Skybridge by day, rain on the
+screen on Skybridge (it is roofed almost everywhere), the DynamicMaps minimap and peek views, a respawn onto an in-box
+marker, Fika, and any ArenaMode match.
+
+New in 1.0.0 on the six older maps that have some (Skybridge has them too): Arena's own area lights (local light
+sources that add coloured accents), on by default, no setting, at a cost of about 0.11 to 0.13 ms per frame on
+the test host. What changes by eye: a stronger green pool at Equator's capture point; a cool wash on Air Pit's hall
+roof and aircraft; a faint cool wash in Iceberg's pool hall and warm lamps at its west entrance; small pools of cool
+light at Chop Shop's lab lamps and gate signals that are red while the gates are held and green after the release;
+the chandelier rooms of Block lit instead of black; shaded sides on Bowl a little lighter by day. Bay5 has none.
+Two deliberate differences from Arena: lights that darken an area are not built (they made walkable places black), and
+through a magnifying scope a light beyond its fade distance stays off. The author said "ja ich denke die
+lichter passen alle" (30 November 2026; read here as being about the area lights as a whole; it names no map or single light).
+The author chose Air Pit's lamp ceiling by eye: the over-bright lamps of its Asian shop, which had glowed as white blobs since
+its first release, are now lowered and the author said it looks good at 2.6 ("sieht es gut aus", 30 November 2026; the sentence
+names no single material). Iceberg's two candle chandeliers in the gate house at the east spawn have their own ceiling of 2.6, a value
+of the developer that the author looked at and found fine ("passt so"; the author found the other Iceberg lamps fine as they
+are, "alle anderen passen"). The developer looked at the released maps' lights from a few camera positions only.
+
+Fixes that touch the older maps: the projection decals of Block no longer throw an error line at the end of some raids,
+Iceberg no longer logs a warning line when you stand in some of its sound volumes, and a false warning at the first hit,
+bleed, flash or stun on a ported map is gone (none of these had a known effect on picture or sound).
 
 Block is new in 0.7.0 (Arena's `Arena_Yard`). The author looked at the map and listened to it on 21 November 2026,
 night included, and approved it ("sieht gut aus, auch nachts, ist dann halt wie die anderen maps im außenbereich
@@ -52,7 +95,8 @@ Arena is still required). It has no collision, no footstep or bullet effect, is 
 about 0.13 to 0.27 ms per frame on the test host (1080p, frame limiter lifted; measured before the sway was added). Rain on the screen is new in 0.7.0 on every map: in rain, in
 the open and not under a roof, drops run down the screen (it was missing on every ported map before; under a roof there
 are none; no setting). The author has seen the rain drops and found them fine ("Block passt, Regentropfen auch",
-22 November 2026); they were checked on the test host on Block and Equator only. The grass first
+22 November 2026); they were checked on the test host on Block and Equator for 0.7.0, and in the open on Fort since
+(29 November 2026). The grass first
 stood still in the wind; the sway was added at the author's request and checked on the test host by a frame comparison on the
 three grass maps, and after it was added the author wrote "ja das Gras passt jetzt" (meaning 'yes, the grass is fine now',
 22 November 2026; the sentence names no map, weather or view).
@@ -67,14 +111,14 @@ of 1.8 (4.8 and 1.9 in 0.5.0; a saved pair of those moves once), and restores th
 with DeveloperMode). Its ambient mix is a first choice, not yet listened through.
 
 Since 0.6.0 the six older maps have more Bot spawn rows for mode plugins, and their two exits stand in the team
-start areas (Block has its own 18 Bot rows and two exits in its pockets from the start) with their green flares (a plain raid spawns you a few metres from an 8-second exit;
+start areas (Block, Fort and Skybridge have their own Bot rows and two exits in their pockets from the start; Block has 18 Bot rows) with their green flares (a plain raid spawns you a few metres from an 8-second exit;
 in the two ArenaMode Team Deathmatch runs on Bowl and Iceberg, ArenaMode hid the extraction and nobody extracted; bots never use exits).
 On Air Pit the north gate cannot be reached in a plain raid, because the passport gates stay shut until a mode
 plugin opens them. On Iceberg, the first spawn at some start points can stand within 2 m of an exit flare and
 look tinted green.
 
 Since 0.4.0 the original animated spectators fill the stands of Equator, Bay5, Air Pit and Bowl, and
-since 0.6.0 those of Chop Shop and since 0.7.0 those of Block (six of the seven maps), with spatial crowd calls (one every 4 to 8 seconds) and a quiet crowd
+since 0.6.0 those of Chop Shop and since 0.7.0 those of Block (six of the nine maps; Iceberg, Fort and Skybridge have none), with spatial crowd calls (one every 4 to 8 seconds) and a quiet crowd
 murmur from each group of spectators. Since 0.5.0 the murmur is Arena's own neutral in-match crowd
 bed (0.4.0 used its postmatch recording). The crowds can also answer match events: a mode plugin
 asks through the `SpectatorCrowd` contract, and one to three original fan clips (70 in all) answer,
@@ -89,14 +133,15 @@ where Arena has them, its motions (at half their time). They stand open from rai
 mode plugin such as ArenaMode holds them closed and opens them when the fight starts; Air Pit's
 passport control stays shut until a mode plugin opens it. A few doors that Arena itself never moves
 (three warehouse rollers on Bay5, the FCK shop's roller shutter on Equator) stay shut. Block's two gates are a
-rising facade gondola and two swinging leaves.
+rising facade gondola and two swinging leaves. Fort's are two portcullis gates, and Skybridge has gates too (a plain raid parks them open;
+the gate sounds play only when a mode plugin holds and releases them).
 
 ## Compatibility
 
 Tested with **SPT 4.1.6 / EFT 0.16.9.5-40743**.
 
-Chop Shop and Block are registered as locations in SPT, but whether and when ArenaMode offers them in its
-matches is up to ArenaMode. This project has run no ArenaMode match on Chop Shop or Block.
+Chop Shop, Block, Fort and Skybridge are registered as locations in SPT, but whether and when ArenaMode offers them in its
+matches is up to ArenaMode. This project has run no ArenaMode match on Chop Shop, Block, Fort or Skybridge.
 
 Requires an installed **Escape from Tarkov: Arena**, which is sold separately from
 Escape from Tarkov. The maps are built from its files, so the server lists them and the
@@ -109,8 +154,8 @@ folder in `General / ArenaInstallPath` (client) and in
 runs in full. The map bundles are encrypted with a key derived from the Arena files each map
 is built from, so they work only next to your own Arena files: a requirement, not copy
 protection (anyone with Arena can decrypt them; the art and audio shipped beside the bundles
-are not encrypted). The keys are built for Arena 0.6.1.0.48206 (the key files of Chop Shop and Block for 0.6.2.0.48473), and the key files of
-the six older maps were checked on 0.6.1.0.48206, 0.6.2.0.48473 and for 0.6.0 the newer hotfixes 0.6.2.0.48598 and 0.6.2.0.48767, byte-identical to 0.6.0's files (Block's on 0.6.1.0.48206, 0.6.2.0.48473 and 0.6.2.0.48767); the four older maps also open on 0.6.0.0.47752; Iceberg, Chop Shop and Block were not checked there;
+are not encrypted). The keys are built for Arena 0.6.1.0.48206 (the key files of Chop Shop, Block, Fort and Skybridge for 0.6.2.0.48473), and the key files of
+the six older maps were checked on 0.6.1.0.48206, 0.6.2.0.48473 and for 0.6.0 the newer hotfixes 0.6.2.0.48598 and 0.6.2.0.48767, byte-identical to 0.6.0's files (Block's on 0.6.1.0.48206, 0.6.2.0.48473 and 0.6.2.0.48767; Fort's and Skybridge's key files were checked on those three builds on 29 November 2026, and the check for this release's files is <verify-keys-result>; the older maps' key files are <keys-identical-to-0.7.0>); the four older maps also open on 0.6.0.0.47752; Iceberg, Chop Shop, Block, Fort and Skybridge were not checked there;
 after an Arena update that changes a map's resource files, that map waits for an updated
 ArenaMapPort package with the key for that build; the other maps keep working.
 
@@ -118,12 +163,12 @@ Designed for **ArenaMode**, installed separately. ArenaMapPort provides the
 maps; ArenaMode provides its match rules and respawns. No loot or scav raids
 are included. Fika compatibility has not been verified.
 
-**DynamicMaps is optional:** overview maps for all seven maps are included and load automatically
+**DynamicMaps is optional:** overview maps for all nine maps are included and load automatically
 from ArenaMapPort's own `dynamicmaps` folder; DynamicMaps' installation stays untouched.
-All seven overviews were opened in game on the test host with DynamicMaps 1.3.0. The 1.2.1 path was checked
+The seven older overviews were opened in game on the test host with DynamicMaps 1.3.0 for 0.7.0, Fort's at five positions and Skybridge's at four on 29 November 2026. The 1.2.1 path was checked
 offline against the actual DLL and has not been run in game since the loader changed. Air Pit and Bowl show their
 ground floors; their upper spectator areas are omitted. Block combines its connected raised routes
-and both team pockets in one overview.
+and both team pockets in one overview. Fort and Skybridge have their own overviews.
 
 ## Installation
 
@@ -131,7 +176,10 @@ Close EFT and the SPT server, then extract the whole release ZIP into your SPT d
 Merge both `BepInEx` and `SPT_Runtime`, then restart the server and game. The release's
 `.sha256` file lists the checksum of the ZIP.
 
-The ZIP is about 7.3 GiB. Upgrading from 0.6.0: extract the whole ZIP over the
+The ZIP is about <zip-size-gib> GiB (estimated 9.1 GiB). Upgrading from 0.7.0: extract the whole ZIP over the installation the same way
+(keep `BepInEx/config`); it replaces both DLLs and adds Fort's and Skybridge's files and the area-light data files of seven maps, so take everything from
+the ZIP (replacing only the DLLs gives a missing-file warning). The files of the seven older maps' bundles and keys are <older-maps-identical-to-0.7.0>.
+Upgrading from 0.6.0: extract the whole ZIP over the
 installation the same way (keep `BepInEx/config`); it replaces both DLLs and adds Block's files, the grass files of Bowl, Iceberg and Block and
 the overview files for Chop Shop and Block, so take everything from the ZIP (replacing only the DLLs gives a missing-file warning and no grass).
 Upgrading from 0.5.0: extract the whole ZIP over the installation the same way (keep
@@ -148,7 +196,7 @@ directory outside `BepInEx/plugins` before extracting to avoid duplicate plugins
 
 In F12, enable **Appearance / NaturalEquatorNight** before your next raid to
 remove the added neon treatment. The time remains midnight and the weather
-stays unchanged. Equator Day, Bay5, Air Pit, Bowl, Iceberg, Chop Shop and Block are unaffected.
+stays unchanged. Equator Day and the other eight maps are unaffected.
 
 ## Known limitations
 
@@ -175,8 +223,8 @@ stays unchanged. Equator Day, Bay5, Air Pit, Bowl, Iceberg, Chop Shop and Block 
   were not listened to one by one. Not checked: the north gate leaves seen from the north pocket, a long raid with every
   wave, a player at one of its invisible border walls, its sun shadows at the lowest shadow quality, and any ArenaMode match
   (no ArenaMode match ran on it).
-- Grass (Bowl, Iceberg, Block) and the rain drops on the screen (all maps) were checked on the test host only, the drops
-  on Block and Equator. The author has seen the rain drops and the grass with its sway and wrote of them "Block passt, Regentropfen auch" and "ja das Gras passt jetzt" (22 November 2026; neither sentence names a weather or view, the second no map). Not checked: a missing or damaged grass file, a scope view, the lowest
+- Grass (Bowl, Iceberg, Block, Fort, Skybridge) and the rain drops on the screen (all maps) were checked on the test host only, the drops
+  on Block, Equator and, in the open, Fort (29 November 2026; Skybridge is roofed at every place tried). The author has seen the rain drops and the grass with its sway and wrote of them "Block passt, Regentropfen auch" and "ja das Gras passt jetzt" (22 November 2026; neither sentence names a weather or view, the second no map). Not checked: a missing or damaged grass file, a scope view, the lowest
   texture quality, DLSS/FSR, Bowl and Iceberg at night and in rain, the sway at calm weather by eye, and the glasses and wet ground in rain.
 - The appended spawn rows and the exits in the team start areas ran in plain raids on all six older maps and in two ArenaMode Team
   Deathmatch runs (Bowl, Iceberg); a respawn onto an in-box marker, other ArenaMode modes with the new rows and the flares seen
@@ -184,4 +232,14 @@ stays unchanged. Equator Day, Bay5, Air Pit, Bowl, Iceberg, Chop Shop and Block 
 - The crowds decode 135 shared images into about 0.54 GB of video memory per raid on
   each of the six crowd maps and add about two seconds to raid loading. The GitHub release
   notes explain how to skip a map's crowd.
+- Fort and Skybridge ran on the test host in raids with and without bots, with their gates held and released (the gate sounds were
+  logged on the test host; separately, the author found the volume of the gate sounds fine, "tor-lautstärke passt", 30 November 2026,
+  naming no map), but have had fewer raids than the older maps, and the release build's own host run is
+  <release-host-run>. Their look beyond the quoted sentences, single sounds, the grass on them by eye, and any ArenaMode match are not
+  checked.
+- Arena's area lights were never compared with Arena's own picture; a scope beyond a light's fade distance shows it off, and a shot lamp
+  keeps its light. The newest raids with the in-game developer mode off are older than the area lights; the release build's
+  player-mode check is <player-mode-check>.
+- EFT's own `errors.log` (in the game's Logs folder) gets about ten harmless lines per raid on a ported map, EFT's messages about a
+  scene without its usual weather and season objects.
 - Fika compatibility has not been verified.

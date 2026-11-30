@@ -6,6 +6,136 @@ oldest version that is still downloadable.
 Dates are ISO dates (the newest entry may read "unreleased" while a version is prepared). Each entry links its full release note (download links, checksums, install and upgrade steps),
 and the settings text is in the [README](README.md).
 
+## 1.0.0 - unreleased
+
+Full release note: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
+
+### Added
+
+- **Fort, the eighth map** (Arena's `Arena_Prison`, called Fort in Arena's own texts, "Arena: Fort"): a brick fortress by the sea, as the
+  loading art shows it. Arena's TeamFight layout: a walled courtyard with casemates and vaulted passages between two team pockets, each behind a
+  rising portcullis (both stand open in a plain raid, a mode plugin can hold and release them). Arena's own scenes, materials and colliders, a newly baked
+  NavMesh for bots, Arena's room acoustics and ambient sounds, Arena's sea drawn with the game's own water, Arena's per-light flares (94 lamps), Arena's
+  grass on by default (27,081 clumps), nine invisible border walls from Arena's own border cubes, two exits (one in each pocket), 4 Player rows and 20 Bot
+  rows, Arena's gate and door sounds (released by a mode plugin), 12 score-monitor holders, five loading screens, a banner, an official description and a
+  selection marker. Time of day and weather follow the server. **No spectator crowd, no area lights (none in Arena's scenes), no winter look, no loot, no
+  scav raids and no ArenaMode entry from this project** (no ArenaMode match was run on it). The author looked at it on 29 November: "Fort bei Tag & Nacht
+  passt, nachts etwas dunkel aber stimmig, ist nunmal spärlich beleuchtet" (Fort's look by day and at night as a whole; no single item).
+  Separately the author said "Umgebungssounds passen" (the ambient sounds; no map named) and "Namen passen" (the names Arena: Fort and Arena: Skybridge).
+- **Skybridge, the ninth map** (Arena's `Arena_Train` family, "SkyBridge" in Arena's own locale, "Arena: Skybridge"): a sunken railway station with a
+  concourse, escalators, glass skylights and two platforms with parked trains. Arena's TeamFight layout: a team pocket behind a pair of sliding gates at
+  each end (four gates, open in a plain raid). Arena's own scenes, a newly baked NavMesh, room acoustics (37 rooms) and ambient sounds, Arena's per-light
+  flares, Arena's grass on by default (2,365 clumps), Arena's area lights (below), two exits, 4 Player rows and 18 Bot rows, Arena's gate sounds, 15
+  score-monitor holders, five loading screens, a banner, an official description and a selection marker. The roof glass counts as rain cover and the
+  station is roofed almost everywhere. **No spectator crowd, no native water, no loot, no scav raids, no ArenaMode entry from this project.** Its lamp
+  level default is 1.0, the author's value ("Skybridge ist nachts etwas hell, habe den Wert auf 1,0 gesenkt und würde sagen der passt"; the sentence
+  covers its night brightness at that value, not Skybridge by day). A saved lamp value of 0.5 (the older default) or 1.5 (a development start value) moves
+  once to 1.0, any other saved value stays (hidden revision key `Lighting (arena_railwaystation)/LampDefaultsRevision`, now 2; the lamp key itself is
+  `Lighting (arena_railwaystation)/GlobalLightIntensityMultiplier`).
+- **Arena's own area lights on seven maps, on by default** (Equator 2 lights, Air Pit 39, Bowl 30, Iceberg 11, Chop Shop 29, Block 15, Skybridge 160 rows with
+  159 built; Bay5 and Fort have none): built at raid time through the game's own area-light class from one small data file per map
+  (`arealights/<map_key>/arealights.json`, seven files, plain). What changes on the six older maps, from the developer's look at a few poses: Equator a
+  stronger green pool at the atrium's capture point; Air Pit a cool wash on the hall roof and the aircraft and the Chinese lantern lighting the gate under
+  it (sixteen small lamp lights and two more lantern lights built, not looked at); Bowl by day slightly lighter shaded sides near its fills, at night next
+  to nothing; Iceberg a faint cool wash in the pool hall (eight warm lamp lights at the west entrance and one atrium light built, not seen from a clean
+  pose); Chop Shop pools of cool light at the lab lamps and gate signal lights that are red while the gates are held and green after the release; Block
+  the chandelier rooms lit instead of black. Two deliberate differences from Arena: negative lights are never built (they turned walkable places flat black
+  on the test host; Equator 3, Bowl 1, Skybridge 2 are left out), and the game's scope rule for the distance fade is not modelled (through a magnifying
+  scope a light beyond its fade distance stays off). About 0.11 to 0.13 ms per frame on two maps. Developer keys `Lighting (<key>)/AreaLights` (live,
+  default on), `AreaLightIntensity` (default 1.0) and `AreaLightFade` (default on), all needing `General/DeveloperMode` (Equator's sit in its Day and Night
+  profile sections). The author decided on 29 November, after pictures of Skybridge at night, that they are built on every map that has some ("ja das sieht
+  auf jeden Fall besser aus, sollten wir für alle Karten übernehmen, auch die veröffentlichten"), and on 30 November answered "ja ich denke die lichter
+  passen alle" (the developer reads it as the lights as a whole; it names no map, light or rule). Nobody compared the result with Arena's own picture.
+- **Fort and Skybridge have DynamicMaps overviews** (nine owned overviews in all; two files each under the plugin's own `dynamicmaps` folder). In game on
+  DynamicMaps 1.3.0: Fort at five positions, Skybridge at four (29 November).
+- Distribution: 27 map bundles and 5 grass bundles, all encrypted, nine key files; 486 files (0.7.0: 424).
+
+### Changed
+
+- **Air Pit's emission ceiling is 2.6 by default** (the author's value, by eye: "mit EmissionCap auf 2,6 sieht es gut aus"): four over-bright lamp materials
+  (the three Chinese lamps of the Asian shop, which had blown out to white blobs since the map's first release, the shop's neon, two ceiling lamps and a
+  burning barrel) are lowered; every other lamp is unchanged. Developer key `Lighting (arena_airpit)/EmissionCap`. A saved value of 0 (the earlier default)
+  moves once to 2.6, any other saved value stays (hidden revision key `Lighting (arena_airpit)/EmissionDefaultsRevision`; unit-tested only).
+- **Iceberg's two spawn chandeliers have their own emission ceiling, 2.6** (they glowed as blobs by day and at night; the 157 floor spot lamps that share
+  their material are unchanged). Developer key `Lighting (arena_iceberg)/EmissionCapSpawnChandeliers` (0 = they follow the map's cap). The author looked at
+  them at 2.6 ("passt so"; no time of day named) and at Iceberg's other lamps ("alle anderen passen").
+- **Developer test and comparison switches are ignored outside developer mode** even when an old developer configuration has them on: the gate hold
+  (`Spawns/SpawnGateHold`), the score-monitor demo (`Monitors/Demo`), the grass A/B keys (`GrassDrawing`, `GrassArt`, `GrassUpload`), the projector-decal
+  switch, the rain-cover experiments (`RainCoverLab (<key>)/DrawTransform`, `CoverAll`) and the test weather mode (`Weather (test)/Weather`); a mode
+  plugin's own gate hold is untouched. No public key, default or Bind changed; the four public settings are the same.
+- **A quieter log:** the first hit, bleed, flash or stun on a ported map no longer logs a false-alarm Warning (four once-per-process Warnings, one with a
+  NullReferenceException text; the ported maps' fallback camera lacks those screen effects by design) and neither does a prop type without impact sounds
+  (Books, CardBoard: the known gap stays); a developer-advice line of the Lighting Lab and the per-object list of the ballistic twin repair moved to Debug
+  or developer mode; the server prints one line for the registered maps instead of one per map.
+- README, FORGE page and the generated package README name nine maps and the key checks.
+- The ZIP grows to about 9.1 GiB (486 distribution files; 0.7.0: about 7.3 GiB, 424 files).
+
+### Fixed
+
+- **Block:** the teardown of the projection decals no longer throws when EFT rebuilt its decal buffers after the port captured them (one Error line in the
+  log at the end of some Block raids in 0.7.0; no effect on picture or sound is known). The race did not occur in the test runs of the fix, so the skip
+  path is unit-tested only.
+- **Iceberg:** ten mirrored acoustic trigger volumes are built without their negative scale (Unity logged a warning line per volume since 0.5.0 when a
+  player or bot stood in one; the volumes' boxes were right all along, no effect on sound is known).
+- **All flare maps:** per-light flares bind a lamp by position where a scene path repeats a name (Fort needed it: 44 of 94 lamps met the wrong object and the
+  whole map had no flares); the other flare maps bind exactly as before.
+- **Render order of glass and cutouts on Fort and Skybridge** (found on the first host round; Air Pit already had this rule, now extended to both): a
+  transparent shader recorded at the opaque queue gets its shader default back, so Skybridge's roof panes are no longer drawn dark and opaque. The six older
+  maps other than Air Pit keep their recorded queue.
+
+### Changed (internal)
+
+- New checks and tools: `tools/extract/extract_arealights.py` (every Release client build needs its output, DllOnly included; the path is staged by the
+  csproj target `ArenaMapPortStageAreaLights` and `validate_distribution.py` compares it byte for byte), the descriptor flag `HasAreaLights` with its sidecar
+  mirror, `NativeAreaLights` and its Unity-free `NativeAreaLightsModel`, `LocalEmissionCapRepairs` with `LocalEmissionCapModel` and the descriptor table
+  `LocalEmissionCaps` (sidecar `local_emission_caps`), `EmissionDefaultsModel` as a per-map history table and `LampDefaultsModel` for Skybridge's lamp default,
+  `NativeMultiFlareSourceModel`, `NativeDecalRelease`, `AcousticVolumeNormalisation`, the TWO-pass key creation of a first staging, and the source pins of the
+  final audit (`FalseAlarmLogSourcePinTests`, `DeveloperSwitchGatePinTests`, `DebugTidySourcePinTests`).
+- Fort and Skybridge entered the registry, every release list, the packer's prose names and the validators in one promotion; their NavMesh decoder for the
+  DynamicMaps generator reads the built bundle without the Unity Editor (control on Iceberg: 8,599 of 8,599 triangles).
+- The version is 1.0.0 in both project files, `Plugin.PluginVersion` and `ModMetadata`.
+
+### Known limitations
+
+- Fort and Skybridge: raids with and without bots, held gates, the hideout and all nine maps with bots in one process on the test host in development
+  states (28 to 29 November), no warning from this mod; every host run since 10 October 2026 ran with developer mode on, and the newest player-mode host
+  evidence is from 10 October 2026 (a startup log of 21 October, client 0.3.0). Not checked for Fort: single sounds by ear, rain, decals and ballistics by hit,
+  the border walls by contact, `born-11` beside the terrace fence, the grass by eye in wind and under foot, the sea from other sides and at night, the
+  frame cost with the limiter lifted, the flares by eye lamp by lamp and at night, rain under ivy, a missing grass bundle, ArenaMode. Not checked for
+  Skybridge: single sounds by ear, Skybridge by day and at dusk, rain under the platform roof, the train roofs and the 95 to 97 grass clumps without support,
+  the shader stand-ins one by one, door glass and shop fronts close up, every hall at night (three places seen), the lamp value against Arena's own look,
+  the barbed wire by contact, bots at every row, ArenaMode.
+- Area lights: Arena's own picture was never compared; a scope beyond the fade distance (known deviation); a shot destroyable lamp keeps its area light;
+  the lights on the six older maps were looked at by the developer at a few poses only; not checked: bots, a fight, a respawn, rain and fog with the
+  lights, the fallback paths on a host, player mode, Fika.
+- The final audit's fixes (quieter log, the developer-mode gates) were not host-run at their commit; Air Pit's and Iceberg's ceilings were looked at from one
+  camera pose each by the developer, and the re-seed of an old saved Air Pit value is unit-tested only.
+- DynamicMaps 1.3.0 in game: the loader on Iceberg and Factory, the seven older overviews once each (0.7.0) and Fort and Skybridge (29 November). No native
+  raid on DynamicMaps 1.2.1 since the loader changed (offline contract check only). Not tested: choosing a pack by hand and its persistence, the minimap and
+  peek views, ArenaMode and Domination, a forced load failure.
+- EFT's own `errors.log` (the game's `Logs` folder, not the BepInEx log) gets about ten harmless lines per raid on a ported map (EFT's messages about a
+  scene without its usual singletons, for example `WeatherObstacle.Instance is null`, `Invalid windSettings`); none reaches the mod's log.
+- The key files of Fort and Skybridge have one wrap each (Arena 0.6.2.0.48473); all nine key files unlock on 0.6.1.0.48206, 0.6.2.0.48473 and
+  0.6.2.0.48767 on the development tree (27 of 27 bundles); the check on the release tree is recorded in the release note.
+- Still open from 0.7.0 and earlier: Block's single sounds, the grass sway at calm weather by eye and in a scope, a damaged grass bundle on a host, the
+  rain drops on the screen on the maps other than Block, Equator and Fort, and the glasses, ripples and wet props in rain by eye on every map, the roar beds at their louder level, Iceberg's ambient sounds and lamp loops, Chop Shop's
+  tribune decks and shutter collider, the unchecked spawn-row and exit items, Iceberg's sun shadows at Medium and High, Equator's puddle cache, the missing
+  Books and CardBoard impact sounds and Fika compatibility.
+- Spectator crowds exist on six of the nine maps (not Iceberg, Fort and Skybridge); lamp flares on Equator, Bay5, Bowl, Chop Shop, Fort and Skybridge;
+  overviews on all nine; native grass on Bowl, Iceberg, Block, Fort and Skybridge; native sea on Bay5, Iceberg and Fort; area lights on seven maps. No loot
+  and no scav raids.
+
+### Compatibility
+
+- SPT 4.1.6 / EFT 0.16.9.5-40743; server range remains `~4.1.5`.
+- One ZIP on Pixeldrain, as for 0.3.0 to 0.7.0 (too large for a GitHub release asset; the GitHub release carries the notes, the links and the
+  checksum file). Close EFT and the SPT server and extract the whole ZIP over the installation; keep `BepInEx/config`. There is no DLL-only
+  package. From 0.7.0 the ZIP replaces both DLLs, the official map text pack and Block's AI file and adds the files of Fort and Skybridge and the area-light data files of
+  seven maps; nothing has to be deleted. No manual configuration changes and no new player settings.
+- Requires an installed Escape from Tarkov: Arena (the check is a requirement, not copy protection). Both client and server must be
+  updated together: the 0.7.0 server does not know Fort and Skybridge. The ArenaMode contracts (`SpectatorCrowd`, `ScoreMonitors`, the gate done signal) are
+  unchanged.
+
 ## 0.7.0 - 2026-11-22
 
 Full release note: [docs/releases/v0.7.0.md](docs/releases/v0.7.0.md).

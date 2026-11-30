@@ -1,7 +1,7 @@
 """The crowdless-map rule (PLAN-ICEBERG "No spectator crowd and no murmur bed", 2026-10-30; Autoservice joined it with PLAN-AUTOSERVICE item 12, 2026-11-11
 and left it again in phase C the same day: its 30 fans are the other maps' rigs, in its TeamFight design scene, and are exported like theirs).
 
-Iceberg is the one released map without a spectator crowd. Everything that would otherwise demand a crowd for every released map reads ONE list,
+Iceberg, Prison (Fort) and Railway Station (Skybridge) are the released maps without a spectator crowd (the last two since the 1.0.0 promotion). Everything that would otherwise demand a crowd for every released map reads ONE list,
 validate_map_descriptors.CROWDLESS_MAP_KEYS: the packer (its rules and its required files), validate_distribution (the partition of the release into crowd
 maps and crowdless maps) and, by hand, the client (ArenaSpectators.DesignScene returns null for exactly these keys). The crowd maps themselves are
 extract_spectator.MAP_SCENES, which stage_spectators stages. These tests pin the partition and each reader; the not-yet rules for the other Phase C
@@ -180,8 +180,8 @@ class NotYetRulesTests(unittest.TestCase):
             text = (REPO / "ArenaMapPort.Client" / "ArenaMapPort.Client.csproj").read_text(encoding="utf-8")
             start = text.index('<Target Name="ArenaMapPortStageDynamicMaps"')
             body = text[start:text.index("</Target>", start)]
-            self.assertIn(f"ArenaMapPort_{name}\ArenaMapPort_{name}.jsonc", body)
-            self.assertIn(f"ArenaMapPort_{name}\Layers\Ground.svg", body)
+            self.assertIn(f"ArenaMapPort_{name}\\ArenaMapPort_{name}.jsonc", body)
+            self.assertIn(f"ArenaMapPort_{name}\\Layers\\Ground.svg", body)
             rules = release.build_rules(release.load_spec(REPO, "9.9.9", maps=PROD_MAPS))
             for leaf in (f"ArenaMapPort_{name}.jsonc", "Layers/Ground.svg"):
                 rule = release.classify(f"{PLUGIN}/dynamicmaps/ArenaMapPort_{name}/{leaf}", rules)

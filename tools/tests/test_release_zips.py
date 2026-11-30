@@ -765,7 +765,7 @@ class BuildTests(FakeRepoCase):
         # Prison and Railway Station (release 1.0.0 promotion): the in-game names are Fort and Skybridge (the lead's defaults)
         self.assertEqual(release.prose_name("Prison"), "Fort")
         self.assertEqual(release.prose_name("RailwayStation"), "Skybridge")
-        self.assertIn("Chop Shop and Block live in this plugin's own dynamicmaps folder", readme)
+        self.assertIn("Chop Shop, Block, Fort and Skybridge live in this plugin's own dynamicmaps folder", readme)
         self.assertEqual(release.MapRelease("arena_airpit", "airpit", "AirPit").display, "AirPit")
 
     def test_the_multi_part_readme_tells_a_0_3_0_player_to_delete_the_old_single_zip_manifest(self):
@@ -793,24 +793,26 @@ class BuildTests(FakeRepoCase):
         self.assertNotIn("no noise fix is claimed", readme)
         self.assertNotIn("remains unresolved", readme)
 
-    def test_the_readme_of_0_7_0_names_block_the_grass_the_rain_and_what_was_not_checked(self):
-        # 0.7.0 (2026-11-21): the seventh map, the grass bundle, the rain on the screen. Nothing here names a developer key, and every
+    def test_the_readme_of_1_0_0_names_the_nine_maps_the_grass_the_rain_the_area_lights_and_what_was_not_checked(self):
+        # 0.7.0 (2026-11-21) wrote these paragraphs for Block, the grass bundle and the rain on the screen; 1.0.0 (2026-11-30) moves them to nine
+        # maps and adds Fort and Skybridge, the area lights and the emission follow-up. Nothing here names a developer key, and every
         # "checked" statement carries its evidence level (the test host, the author's sentence, unit-tested only).
         for single in (False, True):
             parts = release.partition_single(self.scan(), self.spec) if single else self.partition()
             readme = re.sub(r"\s+", " ", release.readme_text(self.spec, parts))
             with self.subTest(single=single):
-                self.assertIn("The spectator crowds of Equator, Bay5, Air Pit, Bowl, Chop Shop and Block play their calls and murmur in a plain raid; Iceberg has no crowd", readme)
+                self.assertIn("The spectator crowds of Equator, Bay5, Air Pit, Bowl, Chop Shop and Block play their calls and murmur in a plain raid; Iceberg, Fort and Skybridge have no crowd", readme)
                 self.assertIn("Block's ambient mix (5 dB, offset 0.1, range 3) is the author's own, chosen by ear; the author looked at and listened to Block on 21 November 2026 and approved it as a whole, naming no single item", readme)
                 self.assertIn("its gate sounds, crowd calls and reactions were not listened to one by one", readme)
-                self.assertIn("Chop Shop and Block have no winter look", readme)
-                self.assertIn("whether and when ArenaMode offers it is up to ArenaMode, and no ArenaMode match was run on it from this project", readme)
+                self.assertIn("Chop Shop, Block, Fort and Skybridge have no winter look", readme)
+                self.assertIn("Chop Shop, Block, Fort and Skybridge are registered as locations in SPT like the others; whether and when ArenaMode offers them is up to ArenaMode, and no ArenaMode match was run on them from this project", readme)
                 self.assertNotIn("ArenaMode offers Block", readme)
                 self.assertIn("Block's two gates, a rising facade gondola at the south team area and two swinging leaves at the north one, follow the same rule; the north leaves have not been seen or heard from the north team area", readme)
-                self.assertIn("Grass: Bowl, Iceberg and Block show Arena's own grass, on by default, read from the map's grass bundle in bundles/", readme)
+                self.assertIn("Grass: Bowl, Iceberg, Block, Fort and Skybridge show Arena's own grass, on by default, read from the map's grass bundle in bundles/", readme)
                 self.assertIn("It has no collision and makes no footstep or bullet effect; it is pressed flat when walked over and it sways with the weather's wind", readme)
                 self.assertNotIn("neither tramples nor sways", readme)
-                self.assertIn("about 0.13 to 0.27 ms per frame", readme)
+                self.assertIn("on Bowl, Iceberg and Block (1920x1080, frame limiter lifted, one sample per view, before the sway was added) it costs about 0.13 to 0.27 ms per frame", readme)
+                self.assertIn("No frame comparison of the sway is on record for Fort or Skybridge, whose grass is new in 1.0.0", readme)
                 self.assertIn("The grass first stood still in the wind; the sway was added at the author's request on 22 November 2026", readme)
                 self.assertIn("checked on the test host on Block, Bowl and Iceberg by a frame comparison at strong wind, and after it was added the author wrote \"ja das Gras passt jetzt\" (meaning 'yes, the grass is fine now', 22 November 2026; the sentence names no map, weather or view)", readme)
                 self.assertNotIn("has not seen", readme)
@@ -818,15 +820,17 @@ class BuildTests(FakeRepoCase):
                 self.assertIn("Extract the whole ZIP: with only the DLLs replaced a map has no grass", readme)
                 self.assertIn("(that fallback is unit-tested, not tried with a real missing file)", readme)
                 self.assertIn("Rain on the screen: in rain, in the open and not under a roof, drops now run down the screen on every map", readme)
-                self.assertIn("nobody has looked at those. Checked on the test host on Block and Equator only. The author has seen the drops and found them fine (\"Block passt, Regentropfen auch\", 22 November 2026; the sentence names no map)", readme)
+                self.assertIn("nobody has looked at those. Checked on the test host on Block and Equator, and on Fort in the open (29 November 2026); Skybridge is roofed at every place tested, so no drops showed there. The author has seen the drops and found them fine (\"Block passt, Regentropfen auch\", 22 November 2026; the sentence names no map)", readme)
                 self.assertIn("the author looked at Block again on 22 November 2026 and found it fine (\"Block passt\"), again naming no single item", readme)
                 overview = readme.split("Optional DynamicMaps integration:", 1)[1].split("Settings: F12", 1)[0]
-                self.assertIn("all seven maps", overview)
-                self.assertIn("Chop Shop and Block", overview)
+                self.assertIn("all nine maps", overview)
+                self.assertIn("Chop Shop, Block, Fort and Skybridge", overview)
                 self.assertIn("own dynamicmaps folder", overview)
                 self.assertIn("DynamicMaps 1.3.0", overview)
                 self.assertIn("1.2.1 adapter was checked offline", overview)
-                self.assertIn("All seven overviews were opened in game on the", overview)
+                self.assertIn("All nine overviews were opened in game on the", overview)
+                self.assertIn("(the seven older ones on 22 November 2026, Fort and Skybridge on 29 November 2026)", overview)
+                self.assertIn("Not checked: choosing a pack by hand in DynamicMaps' map list, its minimap and peek views", overview)
                 self.assertIn("No DynamicMaps files need changing", overview)
                 self.assertNotIn("Block has no overview", readme)
                 self.assertNotIn("skips the integration", overview)
@@ -834,10 +838,53 @@ class BuildTests(FakeRepoCase):
                 for word in ("GrassDrawing", "GrassArt", "GrassUpload", "RainUnderRoofCheck", "NativeGrass", "LevelBorderWalls"):
                     self.assertNotIn(word, readme)
                 self.assertNotIn("Map (arena_", readme)
+                for word in ("EmissionCap", "AreaLights", "AreaLightIntensity", "AreaLightFade", "LampDefaultsRevision", "GlobalLightIntensityMultiplier", "Lighting (arena_"):
+                    self.assertNotIn(word, readme)
+                self.assertNotRegex(readme, r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}\b")      # no commit hash in a player text
                 self.assertLess(readme.index("Included locations:"), readme.index("Grass: Bowl"))
                 self.assertLess(readme.index("Grass: Bowl"), readme.index("Rain on the screen"))
-                self.assertLess(readme.index("Rain on the screen"), readme.index("Optional DynamicMaps integration"))
+                self.assertLess(readme.index("Rain on the screen"), readme.index("Area lights (new in 1.0.0)"))
+                self.assertLess(readme.index("Area lights (new in 1.0.0)"), readme.index("Optional DynamicMaps integration"))
+                self.assertLess(readme.index("Fort and Skybridge (new in 1.0.0)"), readme.index("Grass: Bowl"))
+                self.assertLess(readme.index("Optional DynamicMaps integration"), readme.index("Log and settings:"))
+                self.assertLess(readme.index("Log and settings:"), readme.index("Settings: F12"))
                 self.assertLess(readme.index("Optional DynamicMaps integration"), readme.index("Settings: F12"))
+
+    def test_the_readme_of_1_0_0_states_the_new_maps_the_area_lights_and_the_authors_words_for_exactly_what_they_name(self):
+        for single in (False, True):
+            parts = release.partition_single(self.scan(), self.spec) if single else self.partition()
+            readme = re.sub(r"\s+", " ", release.readme_text(self.spec, parts))
+            with self.subTest(single=single):
+                # Fort and Skybridge: the author's sentences of 2026-11-29 and 2026-11-30, each with its scope
+                self.assertIn("their ambient mixes are start values that were computed and never heard by the developer; the author said the ambient sounds fit (\"Umgebungssounds passen\", 29 November 2026; the sentence names no map and no single sound)", readme)
+                self.assertIn("the author looked at Fort by day and at night and found it fine, the night somewhat dark but coherent (\"Fort bei Tag & Nacht passt, nachts etwas dunkel aber stimmig\"; no single item named)", readme)
+                self.assertIn("lowered Skybridge's lamp level to 1.0, which is its default now, said that value fits at night (\"w\u00fcrde sagen der passt\"; the sentence does not judge Skybridge by day)", readme)
+                self.assertIn("confirmed the names Fort and Skybridge (\"Namen passen\")", readme)
+                self.assertIn("listened to the gate sounds and found their volume fine (\"tor-lautst\u00e4rke passt\"); the sentence names no map and no single sound, so the timing and the single gate sounds were not judged", readme)
+                self.assertIn("Fort and Skybridge (new in 1.0.0): Arena's TeamFight layout only, in its summer look", readme)
+                self.assertIn("Not checked: single sounds by ear, Skybridge's night in every hall (three places seen), rain on the screen on Skybridge", readme)
+                self.assertIn("a respawn on an in-box marker, Fika, an ArenaMode match", readme)
+                self.assertIn("Fort's and Skybridge's gates follow it too: they stand open in a plain raid and hold and release for a mode plugin", readme)
+                # the area lights: the per-map list, the two deviations, the author's sentence and what was not checked
+                self.assertIn("on the seven maps whose scenes carry Arena's own area lights (all but Bay5 and Fort)", readme)
+                for item in ("Equator (a stronger green pool at the capture point in the atrium)", "Block (the rooms with chandeliers are lit instead of black)",
+                             "Bowl (by day the shaded sides near the fills a little lighter, at night next to nothing)"):
+                    self.assertIn(item, readme)
+                self.assertIn("lights with a negative effect are never built", readme)
+                self.assertIn("so through a scope a light beyond its fade distance stays off", readme)
+                self.assertIn("about 0.11 to 0.13 ms per frame", readme)
+                self.assertIn("\"ja ich denke die lichter passen alle\" (the lights all fit, I think; the sentence names no map, no single light and nothing about the two deviations)", readme)
+                self.assertIn("Not checked: Arena's own picture (nobody ran Arena for a comparison)", readme)
+                self.assertNotIn("fully tested", readme)
+                # the emission follow-up on two older maps
+                self.assertIn("Air Pit's emission ceiling is 2.6 by default now", readme)
+                self.assertIn("said Air Pit looks good with it (30 November 2026; the sentence names no single material)", readme)
+                self.assertIn("said \"passt so\" and said the other Iceberg lamps fit (\"alle anderen passen\", 30 November 2026; no time of day named)", readme)
+                # upgrade rule, log hygiene and the known limitation about the game's own log
+                self.assertIn("Upgrading from 0.7.0: no file has to be deleted by hand; extract the whole ZIP over the old files", readme)
+                self.assertIn("The game's own errors.log (the game's Logs folder, not the BepInEx log) shows about ten harmless lines per raid on a ported map", readme)
+                self.assertIn("the newest raids in player mode on record are from October 2026", readme)
+                self.assertLess(readme.index("Upgrading from 0.7.0"), readme.index("Included locations:"))
 
     def test_selection_artwork_is_byte_identical_and_core_only(self):
         result = self.build()
@@ -2711,16 +2758,18 @@ class RealRepoTests(unittest.TestCase):
         sources = json.loads((REPO / "tools/bundle/key-sources.json").read_text(encoding="utf-8"))
         self.assertEqual(release.KEYS_BUILT_FOR, sources["arena_build"])
         self.assertIn(f"built for Arena {release.KEYS_BUILT_FOR}", release.ENCRYPTION_TEXT)
-        # 0.7.0: seven maps; the 0.6.0 check stays four maps; the wraps of Chop Shop and Block are 0.6.2 and the checks that were
-        # NOT made for Block are named; the grass bundle is a fourth encrypted file of three maps.
+        # 1.0.0: nine maps (verify-keys 27 of 27 on three Arena builds, recorded 2026-11-29); the 0.6.0 check stays four maps; the wraps of Chop Shop,
+        # Block, Fort and Skybridge are 0.6.2 (read from the staged key files) and the checks that were NOT made for the three newest maps
+        # are named; the grass bundle is a fourth encrypted file of five maps.
         flat = re.sub(r"\s+", " ", release.ENCRYPTION_TEXT)
-        self.assertIn("for all seven maps on 0.6.1.0.48206, 0.6.2.0.48473 and 0.6.2.0.48767", flat)
+        self.assertIn("for all nine maps on 0.6.1.0.48206, 0.6.2.0.48473 and 0.6.2.0.48767", flat)
+        self.assertNotIn("all seven maps", flat)
         self.assertNotIn("all six maps", flat)
         self.assertNotIn("all five maps", flat)
-        self.assertIn("the key files of Chop Shop and Block for 0.6.2.0.48473", flat)
-        self.assertIn("the six older maps were also checked on the hotfix 0.6.2.0.48598 when release 0.6.0 was made (Block was not checked there)", flat)
-        self.assertIn("(Iceberg, Chop Shop and Block were not checked there;", flat)
-        self.assertIn("Bowl, Iceberg and Block have a fourth one for their grass", flat)
+        self.assertIn("the key files of Chop Shop, Block, Fort and Skybridge for 0.6.2.0.48473", flat)
+        self.assertIn("the six older maps were also checked on the hotfix 0.6.2.0.48598 when release 0.6.0 was made (Block, Fort and Skybridge were not checked there)", flat)
+        self.assertIn("(Iceberg, Chop Shop, Block, Fort and Skybridge were not checked there;", flat)
+        self.assertIn("Bowl, Iceberg, Block, Fort and Skybridge have a fourth one for their grass", flat)
         self.assertIn("not copy protection", flat)
         self.assertNotIn("protects", flat)
         spec = release.load_spec(REPO)
