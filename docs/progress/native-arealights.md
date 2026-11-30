@@ -170,3 +170,20 @@ The work above is commit `872db46`.
   0 Warning or Error lines of the mod and no Unity Log entry that names it in that process. So every one of the seven maps has run on the final code (five on the build of round 3, Equator and Air Pit on the commit build, which differs from it in comments only); Bay5 and Fort (no lights) ran on the build of round 1 only. No picture was taken on the commit build.
 - **Full Python suite on `872db46`** (started 15:19:57, ended 16:18:21, the checkout at that commit and clean at both ends): `Ran 4307 tests in 3481.725s`, `OK (skipped=92)` (4,231 on `8b6b6ff`).
 - Nothing is pushed; `main` and `origin/main` are `3fc4202`.
+
+## 2026-11-30 - The author's sentence on the lights
+
+User, 2026-11-30, the first sentence of the message quoted in [airpit-release.md](airpit-release.md) (section of that date): "ja ich denke die lichter passen
+alle." The report of 2026-11-29 had asked the author to look at the released maps with the area lights. The sentence says "die lichter" and does not use
+the word area lights: taking it as the answer to that question is the lead's reading (the report and the question exist only in the lead's session).
+
+- Read that way it covers the area lights as a whole, in the author's own hedged words ("ich denke"). It names no map, no single light and no time of day; the
+  rest of the message mentions Air Pit and Iceberg for other lamps, and where the author looked at the area lights is not stated.
+- It does not speak about the two decisions of the lead that were reported with the question (negative lights are never built; EFT's scope rule of the fade
+  is not modelled). The offer to build the scope rule is still unanswered.
+- For texts: use the author's own words (the author thinks the lights all fit); nothing about single maps, single lights, the scope view or cost. Whether a
+  release text says so at all is the user's call.
+
+The same message led to two emission changes that are NOT area lights: Air Pit's emission cap default 2.6 ([airpit-release.md](airpit-release.md)) and the
+local emission cap of Iceberg's two spawn chandeliers ([iceberg-release.md](iceberg-release.md)). Neither changes an area-light row, key or file; the
+chandeliers lie in no area-light box.

@@ -228,6 +228,31 @@ def parse_border_box_literal(v: str) -> dict:
     return {"center": values[0:3], "size": values[3:6], "rotation": values[6:10]}
 
 
+def parse_local_emission_object_literal(v: str) -> dict:
+    """Local emission cap rows: `new ArenaLocalEmissionObject(scene, path, new[] { x, y, z })`; spelled as one entry of the sidecar's
+    local_emission_caps[].objects (scene, path, at)."""
+    inner = v[len("new ArenaLocalEmissionObject("):].rstrip()
+    if not inner.endswith(")"):
+        fail(f"could not parse local emission object literal: {v[:80]!r}")
+    values = [parse_cs_value(x) for x in split_top_level_args(inner[:-1])]
+    if len(values) != 3 or not isinstance(values[0], str) or not isinstance(values[1], str) or not isinstance(values[2], list):
+        fail("local emission object literal requires (string scene, string path, new[] { x, y, z }): " + repr(v[:80]))
+    return {"scene": values[0], "path": values[1], "at": values[2]}
+
+
+def parse_local_emission_cap_literal(v: str) -> dict:
+    """Local emission caps: `new ArenaLocalEmissionCap(name, cap, new[] { new ArenaLocalEmissionObject(...), ... })`; spelled as one entry of the
+    sidecar's local_emission_caps (name, cap, objects)."""
+    inner = v[len("new ArenaLocalEmissionCap("):].rstrip()
+    if not inner.endswith(")"):
+        fail(f"could not parse local emission cap literal: {v[:80]!r}")
+    values = [parse_cs_value(x) for x in split_top_level_args(inner[:-1])]
+    if len(values) != 3 or not isinstance(values[0], str) or isinstance(values[1], bool) or not isinstance(values[1], (int, float)) \
+            or not isinstance(values[2], list):
+        fail("local emission cap literal requires (string name, number cap, new[] { objects }): " + repr(v[:80]))
+    return {"name": values[0], "cap": values[1], "objects": values[2]}
+
+
 def parse_cs_value(raw: str):
     """Parses one named-argument value into a Python str / int / list[str] / ("ref", "A.B")."""
     v = raw.strip()
@@ -279,6 +304,10 @@ def parse_cs_value(raw: str):
         return parse_score_monitor_literal(v)
     if v.startswith("new ArenaBorderBox("):
         return parse_border_box_literal(v)
+    if v.startswith("new ArenaLocalEmissionObject("):
+        return parse_local_emission_object_literal(v)
+    if v.startswith("new ArenaLocalEmissionCap("):
+        return parse_local_emission_cap_literal(v)
     if re.fullmatch(r"[A-Za-z_]\w*\.[A-Za-z_]\w*", v):
         return ("ref", v)
     if re.fullmatch(r"[A-Za-z_]\w*", v):
@@ -524,6 +553,79 @@ def emission_cap_errors(map_json: dict) -> list[str]:
         value = map_json[key]
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0 or value > EMISSION_CAP_MAX:
             errors.append(f"{key} must be a finite number between 0 (off) and {EMISSION_CAP_MAX:g}, got {value!r}")
+    return errors
+
+
+LOCAL_EMISSION_AT_TOLERANCE = 0.05   # m, ArenaLocalEmissionObject.AtTolerance: two rows of one scene and path closer than this are one row twice
+LOCAL_EMISSION_NAME = re.compile(r"[A-Za-z][A-Za-z0-9]*")   # becomes part of the developer key `EmissionCap<Name>`
+_NO_REGISTRY = object()
+
+
+def local_emission_cap_errors(map_json: dict, registry_rows=_NO_REGISTRY) -> list[str]:
+    """Shape of the optional local_emission_caps (LocalEmissionCapRepairs, docs/progress/iceberg-release.md "Local emission cap"): a list of groups
+    {name, cap, objects}; name letters and digits starting with a letter and unique per map, cap a finite number in (0, EMISSION_CAP_MAX], objects a
+    non-empty list of {scene, path, at} with a scene the map imports, a hierarchy path and a finite world position; no two rows of one scene and
+    path within LOCAL_EMISSION_AT_TOLERANCE of each other. With `registry_rows` given (the registry's LocalEmissionCaps, None = none) the groups
+    must also equal the registry's row by row, in order, in either direction. A map without the key has no groups."""
+    errors: list[str] = []
+    groups = map_json.get("local_emission_caps", [])
+    sidecar_ok = True
+    if "local_emission_caps" in map_json and not isinstance(groups, list):
+        errors.append("local_emission_caps must be an array of groups")
+        groups, sidecar_ok = [], False
+    names: set = set()
+    seen: list = []
+    scenes = map_json.get("all_scene_names", [])
+    for g, group in enumerate(groups):
+        label = f"local_emission_caps[{g}]"
+        if not isinstance(group, dict) or set(group) != {"name", "cap", "objects"}:
+            errors.append(f"{label}: needs exactly the keys name, cap, objects")
+            sidecar_ok = False
+            continue
+        name, cap, objects = group["name"], group["cap"], group["objects"]
+        if not isinstance(name, str) or LOCAL_EMISSION_NAME.fullmatch(name) is None:
+            errors.append(f"{label}: name must be letters and digits and start with a letter, got {name!r}")
+        elif name in names:
+            errors.append(f"{label}: duplicate name {name!r}")
+        else:
+            names.add(name)
+        if isinstance(cap, bool) or not isinstance(cap, (int, float)) or not math.isfinite(cap) or cap <= 0 or cap > EMISSION_CAP_MAX:
+            errors.append(f"{label}: cap must be a finite number above 0 and at most {EMISSION_CAP_MAX:g}, got {cap!r}")
+        if not isinstance(objects, list) or not objects:
+            errors.append(f"{label}: objects must be a non-empty array")
+            continue
+        for o, row in enumerate(objects):
+            where = f"{label}.objects[{o}]"
+            if not isinstance(row, dict) or set(row) != {"scene", "path", "at"}:
+                errors.append(f"{where}: needs exactly the keys scene, path, at")
+                continue
+            if row["scene"] not in scenes:
+                errors.append(f"{where}: scene {row['scene']!r} is not a scene of the map")
+            if not is_hierarchy_path(row["path"]):
+                errors.append(f"{where}: path must be a hierarchy path (no empty segment, no leading or trailing slash)")
+            if not is_finite_vec3(row["at"]):
+                errors.append(f"{where}: at must be three finite numbers")
+                continue
+            if is_hierarchy_path(row["path"]):
+                for other_scene, other_path, other_at, other_where in seen:
+                    if other_scene == row["scene"] and other_path == row["path"] \
+                            and math.dist(other_at, row["at"]) <= LOCAL_EMISSION_AT_TOLERANCE:
+                        errors.append(f"{where}: the same object as {other_where} (scene, path and position within {LOCAL_EMISSION_AT_TOLERANCE} m)")
+                seen.append((row["scene"], row["path"], row["at"], where))
+    if registry_rows is _NO_REGISTRY or errors or not sidecar_ok:
+        return errors
+    registry_rows = registry_rows or []
+    if not isinstance(registry_rows, list):
+        return errors + ["registry LocalEmissionCaps is not an array of ArenaLocalEmissionCap literals"]
+    if len(groups) != len(registry_rows):
+        errors.append(f"local_emission_caps mismatch: the sidecar has {len(groups)} group(s), the registry's LocalEmissionCaps {len(registry_rows)}")
+    for i, (side, reg) in enumerate(zip(groups, registry_rows)):
+        if not isinstance(reg, dict) or set(reg) != {"name", "cap", "objects"}:
+            errors.append(f"registry LocalEmissionCaps[{i}] is not an ArenaLocalEmissionCap literal")
+        elif side != reg:
+            diff = [k for k in ("name", "cap", "objects") if side[k] != reg[k]]
+            errors.append(f"local_emission_caps mismatch in group {i} ({side['name']}): {', '.join(diff)} differ, sidecar "
+                          f"{ {k: side[k] for k in diff} }, registry { {k: reg[k] for k in diff} }")
     return errors
 
 
@@ -1202,6 +1304,7 @@ def check_map_against_registry_entry(
     errors.extend(f"{where}: {error}" for error in emission_cap_errors(map_json))
     check_field(errors, where, "emission_cap", map_json.get("emission_cap", 0), resolve(registry_args.get("EmissionCap", 0), ref_scope))
     check_field(errors, where, "emission_floor", map_json.get("emission_floor", 0), resolve(registry_args.get("EmissionFloor", 0), ref_scope))
+    errors.extend(f"{where}: {error}" for error in local_emission_cap_errors(map_json, registry_args.get("LocalEmissionCaps")))
     errors.extend(f"{where}: {error}" for error in puddle_errors(map_json))
     errors.extend(f"{where}: {error}" for error in native_water_errors(map_json, registry_args))
     errors.extend(f"{where}: {error}" for error in arealight_errors(map_json, registry_args))

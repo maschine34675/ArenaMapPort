@@ -199,6 +199,8 @@ namespace ArenaMapPort.Client
             BloomTuning.Install();
             // Per-map emission ceiling (2026-10-31): Iceberg's over-bright lamps are taken down instead of the whole map's bloom. See EmissionCapRepairs.cs.
             EmissionCapRepairs.Install();
+            // Local emission caps (2026-11-30): per-object ceilings under the map's cap (Iceberg's two spawn chandeliers). See LocalEmissionCapRepairs.cs.
+            LocalEmissionCapRepairs.Install();
             AnamorphicFlareTuning.Install();
             AnamorphicFlareTuning.InstallRenderHooks(_harmony);
             HdrImageTuning.Install(_harmony);

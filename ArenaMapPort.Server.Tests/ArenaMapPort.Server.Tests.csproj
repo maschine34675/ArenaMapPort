@@ -113,6 +113,8 @@
     <Compile Include="..\ArenaMapPort.Client\EmissionCapModel.cs" Link="Client\EmissionCapModel.cs" />
     <Compile Include="..\ArenaMapPort.Client\BloomDefaultsModel.cs" Link="Client\BloomDefaultsModel.cs" />
     <Compile Include="..\ArenaMapPort.Client\EmissionDefaultsModel.cs" Link="Client\EmissionDefaultsModel.cs" />
+    <!-- Local emission caps (2026-11-30): node pick, slot decision and log texts of the per-object cap; LocalEmissionCapRepairs.cs (renderer walk, property blocks) stays out and is read as text. -->
+    <Compile Include="..\ArenaMapPort.Client\LocalEmissionCapModel.cs" Link="Client\LocalEmissionCapModel.cs" />
     <Compile Include="..\ArenaMapPort.Client\LampDefaultsModel.cs" Link="Client\LampDefaultsModel.cs" />
     <Compile Include="..\ArenaMapPort.Client\MapLightingDefaults.cs" Link="Client\MapLightingDefaults.cs" />
     <Compile Include="..\ArenaMapPort.Client\ArenaInstallationGate.cs" Link="Client\ArenaInstallationGate.cs" />

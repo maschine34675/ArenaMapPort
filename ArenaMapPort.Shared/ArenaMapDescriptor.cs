@@ -323,6 +323,56 @@ namespace ArenaMapPort.Shared
     }
 
     /// <summary>
+    /// One row of a local emission cap (2026-11-30, docs/progress/iceberg-release.md "Local emission cap"):
+    /// a NODE of the imported scene data named by <see cref="Scene"/> and the hierarchy <see cref="Path"/>. Arena repeats sibling names (Iceberg's two
+    /// spawn chandeliers share one path), so <see cref="At"/> is the node's WORLD position in the scene data and tells the candidates apart
+    /// (<see cref="AppliesTo"/>, within <see cref="AtTolerance"/> metres). Mirrors the sidecar's <c>local_emission_caps[].objects[]</c>.
+    /// </summary>
+    public sealed class ArenaLocalEmissionObject
+    {
+        /// <summary>A node whose world position lies closer than this (metres) to <see cref="At"/> is the node the row is for.</summary>
+        public const float AtTolerance = 0.05f;
+
+        public string Scene { get; }
+        public string Path { get; }
+        public float[] At { get; }
+
+        /// <summary>Is a node that stands at the world position (x, y, z) the one this row is for?</summary>
+        public bool AppliesTo(float x, float y, float z)
+        {
+            float dx = At[0] - x, dy = At[1] - y, dz = At[2] - z;
+            return dx * dx + dy * dy + dz * dz <= AtTolerance * AtTolerance;
+        }
+
+        public ArenaLocalEmissionObject(string Scene, string Path, float[] At)
+        {
+            this.Scene = Scene;
+            this.Path = Path;
+            this.At = At;
+        }
+    }
+
+    /// <summary>
+    /// A group of objects whose emissive slots are capped at their own emission LEVEL (the units of <see cref="ArenaMapDescriptor.EmissionCap"/>),
+    /// below the map's cap: the shared material of such an object is used by many other lamps, so the cap is applied per renderer slot, never to the
+    /// material. <see cref="Name"/> (letters and digits, starts with a letter, unique per map) becomes part of the developer key
+    /// <c>Lighting (&lt;key&gt;)/EmissionCap&lt;Name&gt;</c>. Mirrors the sidecar's <c>local_emission_caps</c>.
+    /// </summary>
+    public sealed class ArenaLocalEmissionCap
+    {
+        public string Name { get; }
+        public float Cap { get; }
+        public IReadOnlyList<ArenaLocalEmissionObject> Objects { get; }
+
+        public ArenaLocalEmissionCap(string Name, float Cap, ArenaLocalEmissionObject[] Objects)
+        {
+            this.Name = Name;
+            this.Cap = Cap;
+            this.Objects = Objects ?? new ArenaLocalEmissionObject[0];
+        }
+    }
+
+    /// <summary>
     /// The one pose every <c>ArenaMonitorHolder</c> has below its TV prop (49 of 49 holders of the five maps agree; the sidecars' <c>mount</c> block):
     /// prop-local position and rotation (quaternion x, y, z, w), the uniform local scale and the canvas rect in canvas pixels, pivot in the middle. The
     /// canvas is readable from the prop's +X side (its forward, local +Z, is the prop's -X). World size = prop scale x <see cref="Scale"/> x rect.
@@ -383,8 +433,8 @@ namespace ArenaMapPort.Shared
         public ArenaScoreMonitor[] ScoreMonitors { get; }
         // Emission cap (2026-10-31, docs/progress/iceberg-release.md "Per-map emission cap"): the ceiling on the original effective emission level of
         // the map's own emissive materials (EmissionCapRepairs: Standard-family _EmissionColor max RGB, p0 emissive _EmissionPower x
-        // _EmissionVisibility x _EmissiveColor max RGB), applied once per raid after the scenes loaded. 0 = off (Equator, Bay5, AirPit, Bowl: their
-        // strongest emissive material is 4.13, accepted under the normal bloom); the developer key `Lighting (<key>)/EmissionCap` defaults to this
+        // _EmissionVisibility x _EmissiveColor max RGB), applied once per raid after the scenes loaded. 0 = off (Equator, Bay5, Bowl, Chop Shop, Block, Fort, Skybridge: the
+        // strongest emissive material among them is Bay5's 4.13 by the package census of 2026-11-30, under the normal bloom; Iceberg 4.6, Air Pit 2.6 since 2026-11-30); the developer key `Lighting (<key>)/EmissionCap` defaults to this
         // value. Mirrors tools/maps/<stem>.json emission_cap (absent = 0); the Editor never reads it.
         public float EmissionCap { get; }
         // Emission floor (2026-11-01, docs/progress/iceberg-release.md "Emission floor"): the lower bound of the same band; EmissionCapRepairs lifts a
@@ -392,6 +442,10 @@ namespace ArenaMapPort.Shared
         // 0 = off (the four released maps); the developer key `Lighting (<key>)/EmissionFloor` defaults to it. Mirrors tools/maps/<stem>.json
         // emission_floor (absent = 0); the Editor never reads it.
         public float EmissionFloor { get; }
+        // Local emission caps (2026-11-30, docs/progress/iceberg-release.md "Local emission cap"): groups of listed objects whose emissive slots are
+        // capped per renderer at the group's own level, below the map's cap (Iceberg: the two spawn chandeliers, whose material 157 floor lamps share).
+        // Never null; empty = none (every map but Iceberg). Mirrors tools/maps/<stem>.json local_emission_caps; the Editor never reads it.
+        public IReadOnlyList<ArenaLocalEmissionCap> LocalEmissionCaps { get; }
         // PLAN-AIRPIT item 8 — Editor-side NavMesh bake inputs. The client never reads them; they live here so the one
         // per-map table stays complete and tools/maps/<key>.json cannot drift (validate_map_descriptors.py and the xunit
         // mirror tests). All empty for Equator and Bay5, whose bake is unchanged.
@@ -523,7 +577,8 @@ namespace ArenaMapPort.Shared
             float EmissionFloor = 0f,
             ArenaBorderBox[]? LevelBorderBoxes = null,
             bool HasNativeGrass = false,
-            bool HasAreaLights = false)
+            bool HasAreaLights = false,
+            ArenaLocalEmissionCap[]? LocalEmissionCaps = null)
 #nullable restore
         {
             this.Key = Key;
@@ -549,6 +604,7 @@ namespace ArenaMapPort.Shared
             this.ScoreMonitors = ScoreMonitors ?? new ArenaScoreMonitor[0];
             this.EmissionCap = EmissionCap;
             this.EmissionFloor = EmissionFloor;
+            this.LocalEmissionCaps = LocalEmissionCaps ?? new ArenaLocalEmissionCap[0];
             this.NavMeshBakeExclusions = NavMeshBakeExclusions ?? new string[0];
             this.AuthoredBorders = AuthoredBorders ?? new ArenaBorderDescriptor[0];
             this.LevelBorderBoxes = LevelBorderBoxes ?? new ArenaBorderBox[0];
@@ -1296,7 +1352,14 @@ namespace ArenaMapPort.Shared
                 new ArenaScoreMonitor("Arena_Airpit_DesignStuff", "TV/Arena_Home_theater (5)", new[] { 10.3432f, 7.4179f, -16.3198f }, 1, true),
                 new ArenaScoreMonitor("Arena_Airpit_DesignStuff", "TV/Arena_Home_theater (9)", new[] { -31.6808f, 3.9988f, 77.6882f }, 1, false),
                 new ArenaScoreMonitor("Arena_Airpit_DesignStuff", "TV/Arena_Home_theater (11)", new[] { -12.6215f, 1.6693f, -68.3997f }, 1, false),
-            });
+            },
+            // Emission cap (2026-11-30; EmissionCapRepairs, mirrors tools/maps/airpit.json emission_cap; no floor). The user chose 2.6 by eye
+            // on 2026-11-30 after seeing three Chinese lamps in the Asian shop blow out (Airpit_emissive_02, 3.62); the sentence names the shop, not the
+            // other materials. At 2.6 exactly four materials are above the cap on this map (the package's own census, test_iceberg_emission_cap):
+            // Airpit_emissive_02 3.62, Airport_Lamp_emissive_neon 3.28, lamp2_on 2.97 and stones_pack_rebake_D 2.74 (a burning barrel);
+            // shopping_mall_lamp_lum_ceiling_emissive (2.589) and every lower lamp stay as they were. Until then the default was 0 (off): it moves
+            // through EmissionDefaultsModel revision 2 (a saved 0 moves once, any other saved value stays).
+            EmissionCap: 2.6f);
 
         // Source scene selection: tools/extract/plans/airpit2.json. Identity is permanent.
         public static readonly ArenaMapDescriptor AirPit2 = new(
@@ -2218,7 +2281,22 @@ namespace ArenaMapPort.Shared
             // 1.9 by eye on their own PC on 2026-11-07 (the 3.0 was the agent's start value of 2026-11-01); it is a judgement, not a measurement, and
             // the lamps above 1.9 (the 2.0 to 2.9 ones) are no longer lifted.
             // The user moved it again to 1.8 on 2026-11-07 evening (no material changes class: the same 15 lamps are lifted); 0.5.0 shipped 1.9.
-            EmissionFloor: 1.8f);
+            EmissionFloor: 1.8f,
+            // Local emission cap (2026-11-30; mirrors tools/maps/iceberg.json local_emission_caps; LocalEmissionCapRepairs): the two Chalet_chandelier_01
+            // objects at the east spawn (Arena_Sanatorium, one shared hierarchy path, told apart by their world positions) carry
+            // Sanatorium_Emissive_Orange in 8 renderer slots (LOD0..LOD3 of each). That material is level 6.79, capped to 4.6 by the map cap, and
+            // 157 floor spot lamps share it, so the lower value is applied per renderer slot and never to the material. 2.6 is the LEAD's start
+            // value from host pictures (GPU-2, 2026-11-30, chandelier at 9.8 m: at the map's 4.6 a blown-out blob that hides the chandelier's
+            // shape, at 2.6 the candles read with a soft glow, at 1.8 no glow at all); the author has not seen it. The user's sentence of that day
+            // names only the two chandeliers at the spawn and asks to dim exactly those.
+            LocalEmissionCaps: new[]
+            {
+                new ArenaLocalEmissionCap("SpawnChandeliers", 2.6f, new[]
+                {
+                    new ArenaLocalEmissionObject("Arena_Sanatorium", "SBG_Arena_Sanatorium_Main/OO/RESPAWN_OUTDOOR/Chalet_chandelier_01", new[] { 84.68f, 7.52f, -93.70f }),
+                    new ArenaLocalEmissionObject("Arena_Sanatorium", "SBG_Arena_Sanatorium_Main/OO/RESPAWN_OUTDOOR/Chalet_chandelier_01", new[] { 84.68f, 7.50f, -86.03f }),
+                }),
+            });
 
         // Source scene selection: tools/extract/plans/factory.json. Identity is permanent.
         public static readonly ArenaMapDescriptor Factory = new(

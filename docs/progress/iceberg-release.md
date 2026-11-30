@@ -1288,3 +1288,102 @@ spawn (89.3, 1.9, -86.4) lay inside the east box, 1.6 m from the flare (view tin
 ## 2026-11-29 - After the release: the mirrored acoustic trigger volumes (fixed for 1.0.0)
 
 Iceberg's ten mirrored trigger volumes (the reviewed `REVIEWED_MIRRORED_VOLUMES`) were built with their negative scale, which makes Unity log `BoxCollider does not support negative scale or size` when a player or bot stands in one (inferred moment; seen on Fort's two such volumes on 2026-11-29, not on Iceberg in its raids of that night). The world boxes were right all the time (centre 0, size 1: the forced-positive box is the same box, 0 m difference on all twelve records). Since 2026-11-29 the client builds them without the negative scale. Record: [spatial-audio.md](spatial-audio.md), section "Mirrored trigger volumes"; it belongs into the 1.0.0 changelog.
+
+## 2026-11-30 - A local emission cap for the two chandeliers at the east spawn
+
+User, 2026-11-30 (the last sentence of the message quoted in [airpit-release.md](airpit-release.md), section of this date): "bei den beiden kronleuchtern auf
+Iceberg am spawn müssten wir auch nochmal schauen, alle anderen passen, können wir gezielt nur diese beiden lampen dimmen?"
+
+### Which two, and why they need their own value
+
+They are the two `Chalet_chandelier_01` objects in scene `Arena_Sanatorium`, both at the SAME hierarchy path
+`SBG_Arena_Sanatorium_Main/OO/RESPAWN_OUTDOOR/Chalet_chandelier_01`, at (84.68, 7.52, -93.70) and (84.68, 7.50, -86.03): the many-candle chandeliers behind
+the two windows of the gate house, 13 m (3D, about 11 m horizontally) west of the east Player rows (the section of 2026-10-30 above already traced two glare discs seen from the Bear spawn
+to them). Each has four LOD renderers; material slot 1 of every LOD is `Sanatorium_Emissive_Orange` (`p0/Reflective/Bumped Emissive Specular SMap`, power 10 x
+visibility 1 x colour peak 0.679 = level 6.79), which 157 floor spot lamps of the hotel share (165 renderer slots in all). The map's cap 4.6 writes that
+shared material in place, so a lower value for the two chandeliers cannot be a material write. No area light box contains them, and the Unity lights below
+them (a spot and a point each, effective intensity 1.0) match the street lamps around; the glare is the emissive surface (the reading of the scout that
+surveyed them; the pictures below agree).
+
+Stand-in pictures before any change (GPU-2, 2026-11-30 10:10 to 10:17, build `872db46`, camera (93.6, 0.9, -92.6) looking at chandelier A at 9.8 m by the tool's linecast; the
+map-wide key `Lighting (arena_iceberg)/EmissionCap` moved live, not saved): at in-game 12:00, cap 0 (Arena's 6.79) is a white-yellow blob over the whole window, 4.6
+(the default) still a blob with only a faint ring left of the shape, 2.6 a readable candle chandelier with hardly any glow, 1.8 nearly the same picture by day (below the bloom threshold
+2.10); at in-game 23:00, 4.6 a blob, 3.2 and 2.6 both readable and close to each other, 3.2 with a little more glow (`cmp-ice-chA-day.jpg`, `cmp-ice-chA-night.jpg` under ignored
+`analysis/screenshots/v1-emission/`). The start value **2.6 is the lead's choice from these pictures; the author has not seen it.**
+
+### What was built
+
+- **Data:** a new optional descriptor table `LocalEmissionCaps` (classes `ArenaLocalEmissionCap`: `Name`, `Cap`, `Objects`; `ArenaLocalEmissionObject`:
+  `Scene`, `Path`, `At`, tolerance 0.05 m), mirrored by `local_emission_caps` in `tools/maps/<stem>.json` and checked row by row in both directions by
+  `validate_map_descriptors.local_emission_cap_errors` (name of letters and digits, unique per map; cap above 0; a scene of the map; no duplicate object).
+  Only Iceberg has a group: `SpawnChandeliers`, cap 2.6, the two rows above.
+- **Client:** `LocalEmissionCapRepairs` (glue) and `LocalEmissionCapModel` (Unity-free, linked into the tests). Once per raid, inside `EmissionCapRepairs`'
+  delayed pass (after the ledger applied, the specular clones suspended), each row collects EVERY object at its path in its scene and takes the one within
+  0.05 m of its position, then every renderer below that node and every slot whose shared material is emissive by `EmissionCapModel.Classify` (never an
+  animated emissive shader). After every pass and after a change of the group's key, each slot whose level L (as the map's cap and floor left it) is above
+  the group's cap C gets a per-slot `MaterialPropertyBlock` with `_EmissionPower` x C / L (or `_EmissionColor` RGB x C / L, alpha kept); a slot at or below C
+  gets none and an own earlier block is cleared. Effective level = min(C, L): the local cap only lowers. The shared material, the ledger and the 157 other
+  lamps are never touched. A renderer that has a property block before the first write is left alone and named in one Warning. Release clears the blocks
+  before the ledger restores. A map with groups runs the pass even when its cap and floor are 0. Nothing runs per frame.
+- **Key:** `Lighting (arena_iceberg)/EmissionCapSpawnChandeliers` (float, default 2.6, 0 to 100, 0 = off: the two follow the map's cap; live; a developer
+  key, not public). It is a new key, so no re-seed.
+- **Tests:** `LocalEmissionCapModelTests`, `LocalEmissionCapSourcePinTests`, `LocalEmissionCapDescriptorTests`, `tools/tests/test_local_emission_caps.py`
+  (validator negatives, both mirror directions through the real C# parser, and on the package: each row resolves to exactly one node, 8 emissive slots of the
+  one material below the two nodes, 157 slots of it elsewhere).
+
+Workflow `v1-emission-implement` (data agent, client agent, three adversarial reviewers, one fixer, a final gate run). The reviewers found one defect worth a
+fix: the "resolved" latch was set before the resolution ran, so a pass that fired before `Arena_Sanatorium` was loaded, or a failed resolution, would have
+left the chandeliers uncapped for the raid. Now the latch is the resolution's result (every row found, nothing thrown), the next pass retries otherwise, a
+retry does not take the port's own renderers for foreign ones, and the unresolved and foreign Warnings are logged once per raid and group. Two texts were
+corrected by the lead (a class comment that said a map without cap and floor schedules nothing; a key description that named Iceberg's group and its 157 lamps for every group: reworded, it still names Iceberg's group as the example). A second read-only
+review before the commit (workflow `v1-emission-records-review`: the records against the evidence, the wording, the code diff) changed these records and one
+more piece of code: when a resolution throws, the group state is dropped as well (`_groups`, `_map`), so a later `Apply` returns at its guard instead of
+failing on a half-filled array (it could not happen with one group). Known and left: the unresolved Warning is logged on the first incomplete pass and
+stays in the log even when a later pass resolves the row.
+
+Gates on the development tree: client `-c Release -p:ArenaMapPortDllOnly=true` and server builds `0 Warnung(en)`, `0 Fehler`; .NET
+`Bestanden! Fehler: 0, erfolgreich: 4226, übersprungen: 0, gesamt: 4226` (4,162 before); `validate_map_descriptors.py` OK;
+`DISTRIBUTION_OK 9 maps 27 bundles 5 grass bundles 9 sidecars encrypted`; dist 486 files (no staged file is new: the table is compiled into the DLLs). Python on that tree: the emission,
+descriptor and checklist modules only (`Ran 94 tests`, `OK`); the full suite follows on the committed tree.
+
+### Host, GPU-2, 2026-11-30 (development build of the uncommitted tree on `ffdd316`, process log `LogOutput-SPT-GPU-2-2026-11-30_10-48-37.log`)
+
+`uibridge_config`: `Lighting (arena_iceberg) › EmissionCapSpawnChandeliers = 2.6 (default 2.6; 0–100; Single) · reacts at once`. Two Iceberg raids in one
+process, PMC without bots (an excerpt: the key toggles of the in-game night at 10:51 to 10:52 and the three map-wide passes with their material lines are left out):
+
+```
+10:50:16.100 [EmissionCap] map=arena_iceberg cap=4.60 floor=1.80 (owned scenes loaded): 37 emissive material(s), 5 capped (largest original 67.79 '367e4a61931e682b' -> 4.60), 15 lifted (smallest original 0.29 '37f74d666c37579d'), 20 written, ...
+10:50:16.104 [EmissionCap] map=arena_iceberg local cap 'SpawnChandeliers' 2.60: objects=2/2 renderers=8 slots=8 lowered=8 (level 4.60 -> 2.60) foreign=0 (owned scenes loaded)
+10:50:36.312 [EmissionCap] map=arena_iceberg local cap 'SpawnChandeliers' 0.00: objects=2/2 renderers=8 slots=8 lowered=0 foreign=0 (setting changed)
+10:50:37.879 [EmissionCap] map=arena_iceberg local cap 'SpawnChandeliers' 2.60: objects=2/2 renderers=8 slots=8 lowered=8 (level 4.60 -> 2.60) foreign=0 (setting changed)
+10:50:50.022 [EmissionCap] map=arena_iceberg local cap 'SpawnChandeliers' 2.60: objects=2/2 renderers=8 slots=8 lowered=8 (level 6.79 -> 2.60) foreign=0 (setting changed)
+10:50:51.908 [EmissionCap] map=arena_iceberg local cap 'SpawnChandeliers' 2.60: objects=2/2 renderers=8 slots=8 lowered=0 foreign=0 (setting changed)
+10:50:53.761 [EmissionCap] map=arena_iceberg local cap 'SpawnChandeliers' 2.60: objects=2/2 renderers=8 slots=8 lowered=8 (level 4.60 -> 2.60) foreign=0 (setting changed)
+10:50:57.366 [SpecularCap] map=arena_iceberg cap=0.50 candidates=13355 capped=6669 meshDecals=0 renderers=6008; ...
+10:52:44.050 [EmissionCap] map=arena_iceberg local caps released: cleared 8 block(s), 0 renderer(s) already gone, 0 failed (raid ended)
+10:53:33.088 [EmissionCap] map=arena_iceberg local cap 'SpawnChandeliers' 2.60: objects=2/2 renderers=8 slots=8 lowered=8 (level 4.60 -> 2.60) foreign=0 (owned scenes loaded)
+```
+
+What the pictures show (same camera as the stand-in; `cmp-ice-chA-local.jpg`, `cmp-ice-chA-local-live.jpg`, `cmp-ice-east-night.jpg`, `look-ice-b-spot.jpg`):
+
+- With the new default the chandelier reads as in the stand-in at 2.6; the group key at 0 brings the blob of the map's 4.6 back; 2.6 again restores it. So
+  EFT's shader takes `_EmissionPower` from a per-slot property block, and `foreign=0` says the renderers had no block before the first write.
+- The map's cap moved live (lines of 10:50:50 to 10:50:53): at map cap 0 the chandelier stays at 2.6 (the block is re-derived from 6.79), at map cap 2.0 it
+  follows the map (no block, `lowered=0`), back at 4.6 it is 2.6 again.
+- `Lighting (arena_iceberg)/ReflectiveSpecularCap` moved live to 0.5 and back (the specular repair logged `renderers=6008`): the chandelier's look stayed.
+  Whether those eight renderers were among the 6,008 is not known, so this does not prove that a per-slot block survives a `sharedMaterials` assignment.
+  The last frame (specular cap back at 1) shows a small bright spot under the ring; it was not examined.
+- Chandelier B (z -86.03) shows its single candles through the exit flare's smoke; it was not compared with A.
+- A floor spot lamp of the shared material (at (-24.7, 4.2, -103.9), from 3.4 m) is the same picture with the group key at 2.6 and at 0 (mean luminance
+  65.93 against 65.89; the difference is the swaying knife).
+- From the east Player row at in-game 23:00 the two windows show two glowing blobs with the key at 0; at 2.6 chandelier A reads, and B, partly hidden by
+  the knife and the smoke, shows no blob.
+- The second raid in the same process resolved and lowered the eight slots again after the release line of the first.
+
+Controls in that process: Air Pit (its cap line with four capped materials, airpit-release.md), Fort (no cap, no group: no `[EmissionCap]` line), the hideout
+opened (7.4 s). `0 matching entries (source~"ArenaMapPort" level<=Warning)`, `0 matching entries (source~"Unity Log" level<=Warning contains "ArenaMapPort")`;
+the Unity Log's five Warning lines of the process are the hideout's known `light_CellPlafonds_holder_LOD0` LODGroup lines and `Can not play a disabled audio source`.
+
+Not checked: the value 2.6 by the author's eye (the lead chose it from pictures); a Colour-family slot through this path (the eight slots are Power family);
+a renderer with a foreign block; a resolution that fails once and succeeds on a retry; the chandeliers in rain or fog and from inside the gate house; bots
+or a fight; player mode; the blocks' cost (eight renderers leave their batches; not measured).

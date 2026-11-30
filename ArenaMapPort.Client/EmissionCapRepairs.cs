@@ -15,8 +15,8 @@ namespace ArenaMapPort.Client
     ///
     /// What vanilla does: nothing. EFT's maps keep their emissive materials near 1 and tune the camera's bloom (UltimateBloom 2.10/0.35) for that.
     ///
-    /// What the ported scene lacks: Arena's Iceberg authors emission far above anything the released maps contain (the strongest of the four released
-    /// maps is 4.13). The two lobby crystal lamps (material Emission_Yellow, Standard shader, _EmissionColor 67.8) stay fully over-exposed unless
+    /// What the ported scene lacks: Arena's Iceberg authors emission far above anything the released maps contain (the strongest on the maps without a cap
+    /// is 4.13, Bay5's flare cubes; Air Pit's lamps at 3.62 need their own cap because its bloom starts at 1.2). The two lobby crystal lamps (material Emission_Yellow, Standard shader, _EmissionColor 67.8) stay fully over-exposed unless
     /// BloomIntensity is about 0.001, and the respawn-hall candle chandeliers (Sanatorium_Emissive_Orange, _EmissionPower 10) bloom into discs
     /// (docs/progress/iceberg-release.md, 2026-10-30 evening and "Per-map emission cap"). Lowering the bloom for the whole map (the first answer,
     /// 4.0/0.2) dulls every light; the cause is the two or three materials.
@@ -29,11 +29,15 @@ namespace ArenaMapPort.Client
     /// keeps every original per material instance, a ceiling is idempotent by nature, a live change re-targets from the originals, and the scene
     /// unload writes the originals back so a second raid with the bundle still cached starts clean. A property that another controller moved after
     /// the cap wrote it is left alone. The renderer-local clones of ReflectiveSpecularRepairs are suspended around the pass, so they are rebuilt
-    /// from the capped inputs. A map whose cap and floor are 0 schedules nothing and scans nothing.
+    /// from the capped inputs. A map whose cap and floor are 0 and that lists no local cap group schedules nothing and scans nothing.
     ///
     /// The floor (2026-11-01, user feedback "every light source seems to need its own slider"): the same pass also lifts a lamp below the map's
     /// <see cref="ArenaMapDescriptor.EmissionFloor"/> onto it (developer key `Lighting (&lt;key&gt;)/EmissionFloor`, 0 = off, live), so the map's lamps
     /// sit in one band and react alike to the threshold bloom; which materials it may lift is <see cref="EmissionCapModel"/>'s rule.
+    ///
+    /// Local caps (2026-11-30): the same pass hosts <see cref="LocalEmissionCapRepairs"/> for a map whose descriptor lists groups of objects with their own, lower level
+    /// (Iceberg's two spawn chandeliers): it resolves them once, inside the specular scope and after the ledger applied, and re-applies their per-slot property blocks
+    /// after every pass. A map with such groups runs the pass even when its cap and floor are both 0.
     ///
     /// Host evidence: docs/progress/iceberg-release.md "Per-map emission cap" (GPU-2 2026-10-31: 6 materials capped in 20 ms) and "Emission floor".
     /// </summary>
@@ -57,6 +61,7 @@ namespace ArenaMapPort.Client
             internal readonly EmissionLedger<Material> Ledger = new EmissionLedger<Material>();
             internal int Generation;
             internal bool Scanned;
+            internal bool LocalResolved;
             internal GameObject Host;
             internal Runner Runner;
         }
@@ -84,7 +89,7 @@ namespace ArenaMapPort.Client
                         "channel of _EmissionColor. p0 emissive shaders: _EmissionPower x _EmissionVisibility x the largest channel of " +
                         "_EmissiveColor, scaled through _EmissionPower. A material at or below the cap is never touched, a brighter one is " +
                         "scaled onto the cap (hue kept); the originals are kept and written back when this is 0 and at the end of the raid. " +
-                        "Default: the map's own value (Iceberg 4.6; Equator, Bay5, AirPit and Bowl 0 = off). Live.",
+                        "Default: the map's own value (Iceberg 4.6, Air Pit 2.6; the other maps 0 = off). Live.",
                         new AcceptableValueRange<float>(0f, EmissionCapModel.MaxCap)));
                 Caps[map.Key] = entry;
                 var floor = Plugin.Instance.Settings.Bind($"Lighting ({map.Key})", "EmissionFloor", map.EmissionFloor,
@@ -92,8 +97,8 @@ namespace ArenaMapPort.Client
                         "Floor under the emission of this map's lamps; 0 = off. A lamp whose level (as for EmissionCap) lies between 0.25 and " +
                         "the floor is scaled up onto it (hue kept), so the map's lamps sit between this floor and EmissionCap and the bloom " +
                         "treats them alike. Levels below 0.25 (glass tints, dark light bars) and animated emissive shaders (screens) are " +
-                        "never lifted; a floor above the cap counts as the cap. Default: the map's own value (Iceberg 1.8; Equator, Bay5, " +
-                        "AirPit and Bowl 0 = off). Live.",
+                        "never lifted; a floor above the cap counts as the cap. Default: the map's own value (Iceberg 1.8; the other maps, " +
+                        "Air Pit included, 0 = off). Live.",
                         new AcceptableValueRange<float>(0f, EmissionCapModel.MaxCap)));
                 Floors[map.Key] = floor;
                 MigrateDefaults(map, entry, floor); // before the handlers: the re-seed must not fire OnCapChanged
@@ -105,27 +110,31 @@ namespace ArenaMapPort.Client
             SceneManager.sceneUnloaded += OnSceneUnloaded;
         }
 
-        // Once-only re-seed (EmissionDefaultsRevision 1, 2026-11-07): 0.5.0 seeded Iceberg's keys with 4.8 / 1.9, the defaults are 4.6 / 1.8 now. Exactly a saved
-        // 4.8 / 1.9 pair moves to the descriptor's pair; anything else stays. Only maps with a cap carry the revision key (the decision is EmissionDefaultsModel's).
+        // Once-only re-seed (EmissionDefaultsRevision, now 2): a saved pair moves to the map's current default pair only when it equals the map's default of the file's
+        // SAVED revision (Iceberg 4.8 / 1.9 at revision 0 -> 4.6 / 1.8, Air Pit 0 / 0 at revision 0 or 1 -> 2.6 / 0); anything else stays. Only maps with a row in
+        // EmissionDefaultsModel's history table carry the revision key (the decision is the model's). Player mode: Settings is the non-saving developer archive, the entries
+        // are written in place and never saved from here; the migration runs on it at every start and is idempotent (the stamp equals the current revision afterwards).
         static void MigrateDefaults(ArenaMapDescriptor map, ConfigEntry<float> cap, ConfigEntry<float> floor)
         {
-            if (map.EmissionCap <= 0f)
+            if (!EmissionDefaultsModel.HasHistory(map.Key))
             {
                 return;
             }
             var revision = Plugin.Instance.Settings.Bind($"Lighting ({map.Key})", "EmissionDefaultsRevision", 0,
                 new ConfigDescription(
-                    "Internal - once-only emission default migration for this map (revision 1: exactly the 4.8 / 1.9 pair of 0.5.0 moves to the " +
-                    "map's new defaults). Leave it alone.",
+                    "Internal - once-only emission default migration for this map (a saved EmissionCap / EmissionFloor pair moves to the map's current defaults only when it " +
+                    "equals the map's default of the revision it was saved under: Iceberg 4.8 / 1.9 at revision 0 to 4.6 / 1.8, Air Pit 0 / 0 at revision 0 or 1 to 2.6 / 0). " +
+                    "Leave it alone.",
                     null, System.ComponentModel.BrowsableAttribute.No));
             if (revision.Value >= EmissionDefaultsModel.Revision)
             {
                 return;
             }
             int moved = 0;
-            if (EmissionDefaultsModel.PairMoves(revision.Value, cap.Value, floor.Value))
+            if (EmissionDefaultsModel.Moves(map.Key, revision.Value, cap.Value, floor.Value, out float newCap, out float newFloor))
             {
-                cap.Value = map.EmissionCap; floor.Value = map.EmissionFloor; moved = 2;
+                if (cap.Value != newCap) { cap.Value = newCap; moved++; }
+                if (floor.Value != newFloor) { floor.Value = newFloor; moved++; }
             }
             revision.Value = EmissionDefaultsModel.Revision;
             Plugin.Log.LogDebug($"{Tag} {map.Key}: config re-seeded to emission defaults revision {EmissionDefaultsModel.Revision} " +
@@ -136,7 +145,8 @@ namespace ArenaMapPort.Client
 
         static float FloorFor(ArenaMapDescriptor map) => Floors.TryGetValue(map.Key, out var entry) ? entry.Value : map.EmissionFloor;
 
-        static bool Active(ArenaMapDescriptor map) => CapFor(map) > 0f || FloorFor(map) > 0f;
+        // A map with local cap groups runs the pass even when its cap and floor are 0 (the groups resolve and apply inside it).
+        static bool Active(ArenaMapDescriptor map) => CapFor(map) > 0f || FloorFor(map) > 0f || LocalEmissionCapRepairs.HasGroups(map);
 
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
@@ -147,7 +157,7 @@ namespace ArenaMapPort.Client
             var map = ArenaMapRaid.CurrentMap;
             if (map == null || !Active(map))
             {
-                return; // a map without a cap or a floor costs nothing
+                return; // a map without a cap, a floor or a local cap group costs nothing
             }
             try
             {
@@ -226,7 +236,8 @@ namespace ArenaMapPort.Client
             float cap = CapFor(state.Map);
             float floor = FloorFor(state.Map);
             bool on = cap > 0f || floor > 0f;
-            if (!on && state.Ledger.Count == 0)
+            bool local = LocalEmissionCapRepairs.HasGroups(state.Map);
+            if (!on && state.Ledger.Count == 0 && !local)
             {
                 return;
             }
@@ -248,10 +259,17 @@ namespace ArenaMapPort.Client
                             renderers = Scan(state);
                         }
                         result = on ? state.Ledger.Apply(Surface, floor, cap) : state.Ledger.Restore(Surface);
+                        // The local caps resolve once per raid HERE: the ledger has applied and the specular clones are off, so the slots hold the shared originals.
+                        if (local && !state.LocalResolved)
+                        {
+                            // latched only when every row resolved; otherwise the next owned-scene pass retries (a pass may fire before a row's scene is loaded)
+                            state.LocalResolved = LocalEmissionCapRepairs.Resolve(state.Map);
+                        }
                     }
                     catch (Exception e)
                     {
                         failed = true;
+                        LocalEmissionCapRepairs.ClearBlocks("pass failed");
                         Plugin.Log.LogError($"{Tag} map={state.Map.Key} pass failed ({reason}), originals restored: {e.GetType().Name}: {e.Message}");
                         try { state.Ledger.Restore(Surface); } catch (Exception) { /* the next raid captures again */ }
                     }
@@ -292,6 +310,12 @@ namespace ArenaMapPort.Client
             else
             {
                 Plugin.Log.LogDebug($"{Tag} map={state.Map.Key} cap and floor off ({reason}): {result.Written} material(s) restored to their originals");
+            }
+
+            // After the specular scope's Dispose rebuilt its clones: every pass rewrites every block from the materials' current (capped) values.
+            if (local)
+            {
+                LocalEmissionCapRepairs.Apply(state.Map, reason);
             }
         }
 
@@ -374,6 +398,8 @@ namespace ArenaMapPort.Client
         // Raid end (or another map's raid): the originals go back into the materials, which outlive the scene in a cached bundle.
         static void Release(string reason)
         {
+            // Our per-slot blocks first (they sit on the renderers, whatever the materials hold), so a failing ledger restore cannot skip them.
+            LocalEmissionCapRepairs.Release(reason);
             var state = _state;
             _state = null;
             if (state == null)

@@ -2,11 +2,12 @@
 "Per-map emission cap"): the sidecar/descriptor pair, the validator that holds them equal, the rule table the C# model implements, and the
 census of the package materials that the cap takes down. Four groups, each skipped when its input is absent:
 
-  * constants and code pins (repository only): tools/maps/iceberg.json carries emission_cap 4.6 and no released map has the key, the C# descriptor
-    says the same, the validator accepts the pair and rejects a drift on either side or a malformed value, and the rule lists this test reads are
+  * constants and code pins (repository only): tools/maps/iceberg.json carries emission_cap 4.6 and tools/maps/airpit.json 2.6 (the user's value of
+    2026-11-30; no floor), no other released map has the key, the C# descriptor says the same, the validator accepts the pair and rejects a drift on either side or a malformed value, and the rule lists this test reads are
     the ones EmissionCapModel.cs compiles;
   * the extracted packages (override the work directory with ARENAMAPPORT_WORK_DIR when the tests run from a git worktree without work/): Iceberg has
-    exactly the five materials above the cap of 4.6 and none of the released maps' strongest emissive materials is touched by it;
+    exactly the five materials above the cap of 4.6, none of the other released maps' strongest emissive materials is touched by it, and Air Pit has
+    exactly four above its cap of 2.6;
   * EFT's own shaders bundle (read-only, UnityPy; ARENAMAPPORT_EFT_DATA overrides D:/SPT41/EscapeFromTarkov_Data): the properties the emissive shaders
     declare, which is where the rule table comes from.
 
@@ -40,6 +41,10 @@ CAP = 4.6            # emission_cap (user, 2026-11-07 evening; 4.8 in 0.5.0, 4.0
 FLOOR = 1.8            # (user, 2026-11-07 evening; 1.9 in 0.5.0)  # emission_floor (2026-11-01, "Emission floor")
 LIFT_MINIMUM = 0.25    # EmissionCapModel.LiftMinimum: weaker materials are glass tints and dark light bars, never lifted
 RELEASED = {"equator": "equator-native-v5", "bay5": "bay5-native-v5", "airpit": "airpit-native-v10", "bowl": "bowl-native-v2"}
+AIRPIT_CAP = 2.6       # airpit.json emission_cap (the user, 2026-11-30, by eye); the only released map besides Iceberg with a cap
+UNCAPPED = [stem for stem in RELEASED if stem != "airpit"]
+AIRPIT_PACKAGE = WORK / "extract" / RELEASED["airpit"]
+HAVE_AIRPIT = (AIRPIT_PACKAGE / "scenes").is_dir() and (AIRPIT_PACKAGE / "materials").is_dir()
 ICEBERG_PACKAGE = WORK / "extract" / "iceberg-native-v2"
 HAVE_ICEBERG = (ICEBERG_PACKAGE / "scenes" / "Arena_Sanatorium.json").is_file()
 
@@ -97,29 +102,35 @@ def census(package: Path) -> list:
 
 
 class SidecarAndDescriptorTests(unittest.TestCase):
-    def test_iceberg_carries_the_cap_and_no_released_map_has_the_key(self):
+    def test_iceberg_and_air_pit_carry_their_caps_and_no_other_released_map_has_the_key(self):
         iceberg = json.loads((MAPS / "iceberg.json").read_text(encoding="utf-8"))
         self.assertEqual(iceberg["emission_cap"], CAP)
-        for stem in RELEASED:
+        airpit = json.loads((MAPS / "airpit.json").read_text(encoding="utf-8"))
+        self.assertEqual(airpit["emission_cap"], AIRPIT_CAP)
+        self.assertNotIn("emission_floor", airpit)                                              # Air Pit lifts nothing
+        for stem in UNCAPPED:
             self.assertNotIn("emission_cap", json.loads((MAPS / f"{stem}.json").read_text(encoding="utf-8")), stem)
 
     def test_the_descriptor_says_the_same(self):
         text = DESCRIPTOR_CS.read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r"\bEmissionCap:", text)), 1)
+        self.assertEqual(len(re.findall(r"\bEmissionCap:", text)), 2)                         # Air Pit and Iceberg
         entry = text[text.index("public static readonly ArenaMapDescriptor Iceberg"):text.index("public static readonly ArenaMapDescriptor Factory")]
         self.assertIn("EmissionCap: 4.6f,", entry)
-        self.assertIn("EmissionFloor: 1.8f);", entry)
+        air_pit = text[text.index("public static readonly ArenaMapDescriptor AirPit ="):text.index("public static readonly ArenaMapDescriptor AirPit2")]
+        self.assertIn("EmissionCap: 2.6f);", air_pit)
+        self.assertNotIn("EmissionFloor:", air_pit)
         self.assertIn("public float EmissionCap { get; }", text)
         self.assertIn("public float EmissionFloor { get; }", text)
         self.assertRegex(text, r"float EmissionCap = 0f[,)]")
         self.assertRegex(text, r"float EmissionFloor = 0f[,)]")
-        self.assertEqual(len(re.findall(r"\bEmissionFloor:", text)), 1)
+        self.assertEqual(len(re.findall(r"\bEmissionFloor:", text)), 1)                       # Iceberg's, with the local caps after it
+        self.assertIn("EmissionFloor: 1.8f,", entry)
 
     def test_iceberg_carries_the_floor_inside_its_band_and_no_released_map_has_the_key(self):
         iceberg = json.loads((MAPS / "iceberg.json").read_text(encoding="utf-8"))
         self.assertEqual(iceberg["emission_floor"], FLOOR)
         self.assertLessEqual(iceberg["emission_floor"], iceberg["emission_cap"])
-        for stem in RELEASED:
+        for stem in RELEASED:                                                                   # Air Pit has a cap since 2026-11-30 but no floor
             self.assertNotIn("emission_floor", json.loads((MAPS / f"{stem}.json").read_text(encoding="utf-8")), stem)
 
     def test_the_validator_rejects_a_floor_drift_or_a_malformed_floor(self):
@@ -258,10 +269,31 @@ class IcebergPackageTests(unittest.TestCase):
             self.assertAlmostEqual(rest[name], value, delta=0.002, msg=name)
 
 
+@unittest.skipUnless(HAVE_AIRPIT, "needs work/extract/airpit-native-v10 (ARENAMAPPORT_WORK_DIR)")
+class AirPitPackageTests(unittest.TestCase):
+    """Air Pit's cap of 2.6 (the user's value, 2026-11-30): the census of the accepted package says which materials it takes down, so a re-extraction
+    that moves a level is noticed. Numbers measured with this module's own census() on 2026-11-30."""
+
+    def test_exactly_four_materials_exceed_the_cap_and_the_nearest_one_below_stays(self):
+        rows = census(AIRPIT_PACKAGE)
+        over = [(name, family, value) for value, family, name, _, _, _ in rows if value > AIRPIT_CAP * (1 + 1e-5)]
+        expected = [("Airpit_emissive_02", "Power", 3.620), ("Airport_Lamp_emissive_neon", "Color", 3.277),
+                    ("lamp2_on", "Color", 2.968), ("stones_pack_rebake_D", "Color", 2.738)]
+        self.assertEqual([(name, family) for name, family, _ in over], [(name, family) for name, family, _ in expected])   # descending by level
+        for (name, _, value), (_, _, want) in zip(over, expected):
+            self.assertAlmostEqual(value, want, delta=0.002, msg=name)
+        below = [(name, value) for value, _, name, _, _, _ in rows if value <= AIRPIT_CAP * (1 + 1e-5)]
+        self.assertEqual(below[0][0], "shopping_mall_lamp_lum_ceiling_emissive")
+        self.assertAlmostEqual(below[0][1], 2.589, delta=0.002)                                # 0.011 under the cap: a re-extraction that lifts it moves the lamps
+
+    def test_the_census_has_23_emissive_materials(self):
+        self.assertEqual(len(census(AIRPIT_PACKAGE)), 23)
+
+
 @unittest.skipUnless(all((WORK / "extract" / package / "scenes").is_dir() for package in RELEASED.values()),
                      "needs the four released maps' packages under work/extract (ARENAMAPPORT_WORK_DIR)")
 class ReleasedMapsTests(unittest.TestCase):
-    def test_the_released_maps_strongest_emissive_materials_sit_at_the_cap_and_the_repair_stays_off(self):
+    def test_the_released_maps_strongest_emissive_materials_sit_under_the_cap_and_the_repair_stays_off_on_three_of_them(self):
         strongest = {}
         for stem, package in RELEASED.items():
             rows = census(WORK / "extract" / package)
@@ -273,10 +305,11 @@ class ReleasedMapsTests(unittest.TestCase):
         for stem, (value, _) in strongest.items():
             self.assertAlmostEqual(value, expected[stem][0], delta=0.002, msg=stem)
         self.assertLessEqual(max(value for value, _ in strongest.values()), 4.13)
-        # none of the four released maps' materials is above the cap of 4.6 (Bay5's 4.13 was above 4.0), and the maps carry no cap
+        # none of the four released maps' materials is above the cap of 4.6 (Bay5's 4.13 was above 4.0); three of the maps carry no cap, Air Pit
+        # carries its own 2.6 since 2026-11-30 (AirPitPackageTests)
         over = [(stem, row[2]) for stem, package in RELEASED.items() for row in census(WORK / "extract" / package) if row[0] > CAP * (1 + 1e-5)]
         self.assertEqual(over, [])
-        for stem in RELEASED:
+        for stem in UNCAPPED:
             self.assertNotIn("emission_cap", json.loads((MAPS / f"{stem}.json").read_text(encoding="utf-8")))
 
 

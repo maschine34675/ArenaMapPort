@@ -71,7 +71,8 @@ public sealed class EmissionCapSourcePinTests
         var loaded = Between(code, "static void OnSceneLoaded(", "static State StateFor(");
         Assert.Contains("ArenaMapRaid.IsOwnedScene(scene.name)", loaded);
         Assert.Contains("!Active(map)", loaded);                            // a map without a cap or a floor schedules nothing
-        Assert.Contains("static bool Active(ArenaMapDescriptor map) => CapFor(map) > 0f || FloorFor(map) > 0f;", code);
+        // 2026-11-30: a map with local cap groups is active too (the groups resolve and apply inside the pass)
+        Assert.Contains("static bool Active(ArenaMapDescriptor map) => CapFor(map) > 0f || FloorFor(map) > 0f || LocalEmissionCapRepairs.HasGroups(map);", code);
         Assert.Contains("StartCoroutine(RunAfter(state, ++state.Generation))", loaded);
         Assert.Contains("const float PassDelaySeconds = 4f;", code);
         var run = Between(code, "static IEnumerator RunAfter(", "static void OnCapChanged(");
@@ -150,7 +151,7 @@ public sealed class EmissionCapSourcePinTests
         int bloom = plugin.IndexOf("BloomTuning.Install();", StringComparison.Ordinal);
         int emission = plugin.IndexOf("EmissionCapRepairs.Install();", StringComparison.Ordinal);
         Assert.True(bloom > 0 && emission > bloom, "EmissionCapRepairs.Install() follows BloomTuning.Install()");
-        Assert.Single(Regex.Matches(plugin, @"EmissionCapRepairs\.Install\(\)"));
+        Assert.Single(Regex.Matches(plugin, @"\bEmissionCapRepairs\.Install\(\)"));
     }
 
     [Fact]

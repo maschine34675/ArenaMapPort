@@ -3534,3 +3534,110 @@ held passport gates: not reachable in a plain raid until a mode plugin releases 
 exception to rule R3, nearest box edge 0.41 m outside the footprint). This supersedes the old exit positions (-11.0, 0.1, 62.0) and (-3.0, 0.1, -58.0), the
 earlier distance-from-spawn and 10 m statements for the gates and the 18 spawn points (4 Player + 14 Bot; now 4 + 20 = 24) wherever they stand above; those lines stay as history. GPU-2 on build
 `48b316d`: `BotZone.Init ... markers=20 onNavMesh=20`, both exits authored 0.1 and 0.0 m from the sidecar, `status=RegularMode`.
+
+## 2026-11-30 - Emission cap default 2.6 (the author's value), and a look at the other maps
+
+User, 2026-11-30 (the whole message, its three lines joined): "ja ich denke die lichter passen alle. auf Airpit fiel mir gerade auf dass es in dem asia-laden 3 lampen gibt die komplett überstrahlen, war vermutlich schon immer so, mit EmissionCap auf 2,6  sieht es gut aus, bitte als standard übernehmen. schaue auch mal kurz bei den anderen maps ob es da ausreißer gibt. bei den beiden kronleuchtern auf Iceberg am spawn müssten wir auch nochmal schauen, alle anderen passen, können wir gezielt nur diese beiden lampen dimmen?"
+
+This section covers the second and third sentence: Air Pit's default and the look at the other maps. The chandeliers are in
+[iceberg-release.md](iceberg-release.md) (section of the same date), the first sentence in [native-arealights.md](native-arealights.md).
+
+### What 2.6 does on Air Pit
+
+`EmissionCap` is the map-wide ceiling of `EmissionCapRepairs` (iceberg-release.md "Per-map emission cap"); until this day only Iceberg had one. On Air Pit
+2.6 caps exactly four of the map's 23 emissive materials (census on `airpit-native-v10` with the level rules of `test_iceberg_emission_cap.py`, and the
+host's own line below; material names are the package's, the log prints ids):
+
+| material | level | scale | what it is |
+|---|---|---|---|
+| `Airpit_emissive_02` | 3.62 | x0.718 | the three Chinese lamps of the Asian shop (`ChinaPlace*`): `Chinese_Lamp_2 (5)` (-53.6, 5.8, 18.7), `Chinese_Lamp_2 (2)` (-42.3, 5.8, 25.9), `Chinese_Lamp_1 (6)` (-44.1, 5.8, 40.9) |
+| `Airport_Lamp_emissive_neon` | 3.28 | x0.794 | two neon units in the same shop, at (-44.7, 2.5, 20.1) and (-44.0, 2.5, 19.4) |
+| `lamp2_on` | 2.97 | x0.876 | two industrial ceiling lamps, at (1.2, 2.5, 24.9) and (-24.9, 2.5, 21.1) |
+| `stones_pack_rebake_D` | 2.74 | x0.950 | one burning barrel at (-17.4, 0.0, 19.3) |
+
+The nearest material below the cap is `shopping_mall_lamp_lum_ceiling_emissive` at 2.589 and stays (so do 2.49, 2.43 and the mall ceiling light at 2.33 on
+108 renderers). The cap is a map-wide ceiling: it is not "the three lamps only"; the three other materials move by 5 to 21 percent. Air Pit's floor stays 0.
+Why Air Pit needs a cap at 3.6 while a 3.6 wall lantern on Chop Shop reads fine: the default bloom threshold is 1.2 on Air Pit and 2.10 on the other maps
+(`BloomTuning`; Bowl and Chop Shop keep the camera's own value, which the code takes to be the donor rig's 2.10; a developer config can differ). The values
+are read from the code, the reading is an inference.
+
+### The default of an existing key moved: the re-seed
+
+`Lighting (<key>)/EmissionCap` and `EmissionFloor` have been bound for every map since 2026-10-31, so every developer .cfg holds Air Pit's old default 0.
+`EmissionDefaultsModel` (Unity-free) is now a per-map history table that knows every earlier default, the `LampDefaultsModel` pattern; `Revision` is 2:
+
+| map | revision 0 | revision 1 | revision 2 |
+|---|---|---|---|
+| Iceberg | 4.8 / 1.9 (0.5.0) | 4.6 / 1.8 (user, 2026-11-07) | 4.6 / 1.8 (the stamp only) |
+| Air Pit | 0 / 0 | 0 / 0 | 2.6 / 0 (user, 2026-11-30) |
+
+A saved pair moves to the map's current pair only when the file's SAVED revision is below 2, the pair equals the map's default of that SAVED revision and
+that default differs from the current one. So an Air Pit 0 / 0 at revision 0 (or 1) moves once to 2.6 / 0; a hand-set 2.6, a 3.0, a floor other than 0 and
+anything saved at revision 2 stay; Iceberg's 4.8 / 1.9 moves only from revision 0, as before. A map without a row binds no revision key
+(`Lighting (arena_airpit)/EmissionDefaultsRevision` is new, hidden like Iceberg's). A test compares the table's current row with the descriptor, so a later
+default change without a table row fails. Known limit, accepted as for the lamp defaults: a deliberate "0 = off" saved at revision 0 cannot be told apart
+from the old default and moves once. Player mode (read from the code, not run): `Settings` is the non-saving archive there, the migration runs on it at
+every start and never saves, so a clean install gets 2.6 and an archived 0 becomes 2.6 at every start; no text may promise that 0 = off survives there.
+
+Changed: `ArenaMapDescriptor.cs` (Air Pit `EmissionCap: 2.6f`), `tools/maps/airpit.json` (`"emission_cap": 2.6`), `EmissionDefaultsModel.cs`,
+`EmissionCapRepairs.cs` (`MigrateDefaults` for every map with a history row, key descriptions), the pins of `EmissionCapDescriptorTests.cs`,
+`EmissionDefaultsModelTests.cs` and `tools/tests/test_iceberg_emission_cap.py` (a new real-data class pins the four levels above and the 2.589 below, so a
+re-extraction that moves a level is noticed).
+
+### Host, GPU-2, 2026-11-30
+
+Before the change (10:04 to 10:26, build `872db46`): the developer config of that host already held the author's value
+(`Lighting (arena_airpit) › EmissionCap = 2.6 (default 0; ...)`), and the raid logged
+
+```
+[EmissionCap] map=arena_airpit cap=2.60 floor=0.00 (owned scenes loaded): 23 emissive material(s), 4 capped (largest original 3.62 'b6b8dfa45d43f6f4' -> 2.60), 0 lifted, 4 written, 0 left alone (changed elsewhere), 0 gone; 25125 renderer(s) scanned in 22 ms
+```
+
+With the key moved to 0 (not saved) the lantern `Chinese_Lamp_1 (6)` is one blown-out blob, at 2.6 its lattice reads (camera (-44.1, 0, 36.9) looking up;
+pictures `em-ap-lamp1-cap0.png`, `em-ap-lamp1-cap26.png`, `cmp-ap-lamp1.png` under ignored `analysis/screenshots/v1-emission/`).
+
+After the change (development build of the uncommitted tree on `ffdd316`; deploy dry run `0 new, 2 to overwrite, 484 already identical`,
+`OK -- 486 file(s) copied`, `gpu-run deploy-wait --server --game`: `build 17/17 identical`, the server DLL on the host equal to `dist/`; process log
+`LogOutput-SPT-GPU-2-2026-11-30_10-48-37.log`):
+
+```
+10:48:46.362 [EmissionCap] arena_airpit: config re-seeded to emission defaults revision 2 (0 value(s) moved; cap=2,6, floor=0)
+10:48:46.364 [EmissionCap] arena_iceberg: config re-seeded to emission defaults revision 2 (0 value(s) moved; cap=4,6, floor=1,8)
+10:54:49.184 [EmissionCap] map=arena_airpit cap=2.60 floor=0.00 (owned scenes loaded): 23 emissive material(s), 4 capped (largest original 3.62 'b6b8dfa45d43f6f4' -> 2.60), 0 lifted, 4 written, 0 left alone (changed elsewhere), 0 gone; 25164 renderer(s) scanned in 19 ms
+10:55:26.323 [EmissionCap] map=arena_airpit released 23 material(s) (raid ended), restored 4 to their originals
+```
+
+`uibridge_config`: `Lighting (arena_airpit) › EmissionCap = 2.6 (default 2.6; 0–100; Single)`, `EmissionDefaultsRevision = 2 (default 0; Int32) · hidden,
+protected`, `EmissionFloor = 0`; every other map without a cap still `EmissionCap = 0 (default 0)` and no revision key. So on this host the STAY branch ran
+(the saved 2.6 stayed, 0 values moved). The comma in `cap=2,6` is the host's number format in that one Debug line, as before.
+
+Not checked: the MOVE branch of the re-seed on a host (it needs a config that still holds 0 at revision 0; unit-tested only), player mode, the three other
+capped materials by eye (only the lantern was photographed), Air Pit at night with the cap.
+
+### The other maps ("schaue auch mal kurz bei den anderen maps ob es da ausreißer gibt")
+
+Offline census of the emissive materials of all nine accepted packages (workflow `v1-emission-scout`; hierarchy-active, enabled renderers; level as above).
+Materials above 2.6: Equator 2 (portable projectors 3.93 and 3.88 in the capture zone), Bay5 1 (the red flare cubes 4.13, about 34 to 53 m above the yard floor and 54 m
+or more from any row; the descriptor comment already calls them accepted), Bowl 2 (the same projectors), Chop Shop 3 (projectors 3.88, ten wall lanterns
+`Wall_light_factory_E` 3.60, a barrel 2.74), Block 2 (projector 3.93, eight ceiling lamps `lamp2_on` 2.97), Railway Station 3 (`Train_emissive_02` 4.00 on
+the souvenir shop front, projector 3.93, track lights 2.70), Fort none. Iceberg is capped at 4.6 already.
+
+The lead looked at the strongest candidates from close by on GPU-2 (in-game 22:00, host time 10:18 to 10:26, one picture each, build `872db46`):
+
+| map | candidate (level) | what the picture shows |
+|---|---|---|
+| Chop Shop | wall lantern 3.60 at (-383.2, -1.5, 509.7), from 2 m | the glass and its cage read, a small warm glow; no blob |
+| Chop Shop | projector 3.88 at (-401.5, -3.8, 497.5) | seen from behind only; not judged |
+| Skybridge | shop front 4.00 at (8.0, 6.0, -31.6) | the sign reads; no blob |
+| Skybridge | projector 3.93 at (-46.5, 1.4, 15.3) | its light cone on the wall; the lamp head is not in the picture: not judged |
+| Skybridge | track lights 2.70 | thin strips, readable |
+| Block | ceiling lamp 2.97 at (-55.1, 8.3, 104.3), from 3.6 m | the lamp and its cage read |
+| Block | projector 3.93 at (1.4, 8.1, 80.6) | hidden behind a barricade from the row; not judged |
+| Equator | projector 3.93 at (3.7, 0.8, 6.8), from 6.2 m | a small bright square (the lamp glass); no blob |
+| Bowl | projector 3.93 at (45.4, 0.0, -32.9), from 7.2 m | its light cone on the wall; the lamp head is not in the picture: not judged |
+
+No outlier of the Air Pit or chandelier kind was found among the objects that were seen (the wall lantern, the ceiling lamp, the shop front, the track
+lights, Equator's projector head). No other map's default changed. Limits: one picture per candidate, in-game night only, the lead's eye; Bay5 and Fort
+were not visited; four of the five projector heads (Chop Shop, Block, Skybridge, Bowl) were not seen from the front; a level is not a brightness (materials with an emission map are darker on
+screen than their level says). The Equator raid logged the four known `Renderer 'shadow' is registered with more than one LODGroup ('refrigerator_drink (2)' ...)`
+lines of Arena's scene; every other raid `warnings 0; errors 0`.

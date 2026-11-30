@@ -58,6 +58,16 @@
   "keep_level_borders": true,
   "emission_cap": 4.6,
   "emission_floor": 1.8,
+  "local_emission_caps": [
+    {
+      "name": "SpawnChandeliers",
+      "cap": 2.6,
+      "objects": [
+        {"scene": "Arena_Sanatorium", "path": "SBG_Arena_Sanatorium_Main/OO/RESPAWN_OUTDOOR/Chalet_chandelier_01", "at": [84.68, 7.52, -93.7]},
+        {"scene": "Arena_Sanatorium", "path": "SBG_Arena_Sanatorium_Main/OO/RESPAWN_OUTDOOR/Chalet_chandelier_01", "at": [84.68, 7.5, -86.03]}
+      ]
+    }
+  ],
   "puddle_water_material_names": [
     "0877f2335044042e",
     "34f527e8925ffebb"
