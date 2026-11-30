@@ -895,7 +895,7 @@ def readme_text(spec: ReleaseSpec, parts) -> str:
             "Log and settings: the client no longer writes a Warning for the known missing impact sounds of books and cardboard; the server\n"
             "prints one line for the registered maps instead of one per map;\n"
             "the test and comparison switches of developer mode are ignored outside developer mode even when an old developer configuration has\n"
-            "them on (these fixes were not run on the test host at their commit). The game's own errors.log (the game's Logs folder, not the\n"
+            "them on (this rests on code review and unit tests: no raid in the default mode was run with this release). The game's own errors.log (the game's Logs folder, not the\n"
             "BepInEx log) shows about ten harmless lines per raid on a ported map: the game's messages about a scene without the singletons it\n"
             "expects there (weather obstacle, seasons material fixer, impostors renderer, wind settings, spatial system, spawn point markers). The\n"
             "host runs of the nine maps were made with developer mode on; the newest raids in player mode on record are from October 2026. Fika\n"

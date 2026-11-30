@@ -106,7 +106,7 @@ player or bot stood in one; no effect on sound is known); the teardown of Block'
 in the log in 0.7.0; no effect on picture or sound is known); the lamp flares bind lamps by position where a name repeats (needed for Fort; the other maps
 bind as before); the log no longer carries a warning for the known missing impact sounds of books and
 cardboard; developer test and comparison switches are ignored outside developer mode even when an old developer configuration has them on; and the server prints one line
-for the registered maps instead of one per map. No public setting changed. These fixes were not run on the test host at the commit that made them (<release-build-host-run>).
+for the registered maps instead of one per map. No public setting changed. On the test host the developer ran the release build with developer mode on: each of the nine maps once without bots, Fort and Skybridge once with bots, and the hideout; the server printed its one line, the developer-mode test hold and the score-monitor demo worked, and the mod's own log held no warning or error. Outside developer mode these changes were not run: that the developer switches stay off there rests on code review and unit tests.
 
 Chop Shop is new in 0.6.0 (Arena's `Arena_AutoService`, shown in the game as "Arena: Chop Shop").
 Its ambient sound mix is a computed start value; the author listened to the map on
@@ -195,7 +195,7 @@ the gondola overshoots its open pose a little, as Arena's does. The gates of For
   encrypted). The keys in this release are built for Arena 0.6.1.0.48206 (the key files of Chop Shop, Block, Fort and Skybridge for
   0.6.2.0.48473), and the key files of the six older maps were checked on 0.6.1.0.48206, 0.6.2.0.48473 and, for 0.6.0, the
   newer hotfixes 0.6.2.0.48598 and 0.6.2.0.48767 (these files are byte-identical to 0.6.0's); the key files of Block, Fort and Skybridge were checked on 0.6.1.0.48206,
-  0.6.2.0.48473 and 0.6.2.0.48767 (all 27 map bundles' keys opened on each of the three builds when staged on 28 and 29 November 2026; the check on the release files: <verify-keys-result>); the four maps of 0.4.0 also open on
+  0.6.2.0.48473 and 0.6.2.0.48767 (all 27 map bundles' keys opened on each of the three builds when staged on 28 and 29 November 2026, and the nine key files of the release unlocked on each of them again on 30 November 2026); the four maps of 0.4.0 also open on
   0.6.0.0.47752, whose resource files are the same; Iceberg, Chop Shop, Block, Fort and Skybridge were not checked
   there (your build is in the client log at startup, `Arena: found ...`); if an Arena update changes a map's resource files, that map
   will not load (the client log names the cause) until an updated ArenaMapPort package
@@ -398,8 +398,8 @@ own picture was never compared, and a destroyable lamp that is shot keeps its ar
 
 The game's own `errors.log` (in its `Logs` folder, not the BepInEx log) gets about ten harmless lines per raid on a ported map, such as
 `WeatherObstacle.Instance is null` or `Invalid windSettings`: these are the game's messages about a scene without the usual weather and
-season objects. The host checks of this release ran with developer mode on (it is off by default); a raid in the default mode with the release build:
-<player-mode-raid-result>.
+season objects. The host checks of this release ran with developer mode on (it is off by default); no raid in the default mode
+was run with the release build (the newest such raids are from October 2026).
 
 EFT's own sound bundle has no impact sounds for the Books and CardBoard
 prop types, so 39 Equator props (shoes, books, blue cups, a road cone, pizza boxes

@@ -155,7 +155,7 @@ runs in full. The map bundles are encrypted with a key derived from the Arena fi
 is built from, so they work only next to your own Arena files: a requirement, not copy
 protection (anyone with Arena can decrypt them; the art and audio shipped beside the bundles
 are not encrypted). The keys are built for Arena 0.6.1.0.48206 (the key files of Chop Shop, Block, Fort and Skybridge for 0.6.2.0.48473), and the key files of
-the six older maps were checked on 0.6.1.0.48206, 0.6.2.0.48473 and for 0.6.0 the newer hotfixes 0.6.2.0.48598 and 0.6.2.0.48767, byte-identical to 0.6.0's files (Block's on 0.6.1.0.48206, 0.6.2.0.48473 and 0.6.2.0.48767; Fort's and Skybridge's key files were checked on those three builds on 29 November 2026, and the check for this release's files is <verify-keys-result>; the older maps' key files are <keys-identical-to-0.7.0>); the four older maps also open on 0.6.0.0.47752; Iceberg, Chop Shop, Block, Fort and Skybridge were not checked there;
+the six older maps were checked on 0.6.1.0.48206, 0.6.2.0.48473 and for 0.6.0 the newer hotfixes 0.6.2.0.48598 and 0.6.2.0.48767, byte-identical to 0.6.0's files (Block's on 0.6.1.0.48206, 0.6.2.0.48473 and 0.6.2.0.48767; Fort's and Skybridge's key files were checked on those three builds on 29 November 2026, and this release's nine key files unlocked on each of the same three builds on 30 November 2026; the older maps' key files are byte-identical to 0.7.0's); the four older maps also open on 0.6.0.0.47752; Iceberg, Chop Shop, Block, Fort and Skybridge were not checked there;
 after an Arena update that changes a map's resource files, that map waits for an updated
 ArenaMapPort package with the key for that build; the other maps keep working.
 
@@ -176,9 +176,9 @@ Close EFT and the SPT server, then extract the whole release ZIP into your SPT d
 Merge both `BepInEx` and `SPT_Runtime`, then restart the server and game. The release's
 `.sha256` file lists the checksum of the ZIP.
 
-The ZIP is about <zip-size-gib> GiB (estimated 9.1 GiB). Upgrading from 0.7.0: extract the whole ZIP over the installation the same way
+The ZIP is about 9.1 GiB. Upgrading from 0.7.0: extract the whole ZIP over the installation the same way
 (keep `BepInEx/config`); it replaces both DLLs and adds Fort's and Skybridge's files and the area-light data files of seven maps, so take everything from
-the ZIP (replacing only the DLLs gives a missing-file warning). The files of the seven older maps' bundles and keys are <older-maps-identical-to-0.7.0>.
+the ZIP (replacing only the DLLs gives a missing-file warning). The seven older maps' bundles and key files are byte-identical to 0.7.0's.
 Upgrading from 0.6.0: extract the whole ZIP over the
 installation the same way (keep `BepInEx/config`); it replaces both DLLs and adds Block's files, the grass files of Bowl, Iceberg and Block and
 the overview files for Chop Shop and Block, so take everything from the ZIP (replacing only the DLLs gives a missing-file warning and no grass).
@@ -234,12 +234,12 @@ stays unchanged. Equator Day and the other eight maps are unaffected.
   notes explain how to skip a map's crowd.
 - Fort and Skybridge ran on the test host in raids with and without bots, with their gates held and released (the gate sounds were
   logged on the test host; separately, the author found the volume of the gate sounds fine, "tor-lautstärke passt", 30 November 2026,
-  naming no map), but have had fewer raids than the older maps, and the release build's own host run is
-  <release-host-run>. Their look beyond the quoted sentences, single sounds, the grass on them by eye, and any ArenaMode match are not
+  naming no map), but have had fewer raids than the older maps, and the release build's own host run
+  (developer mode on) covered each of the nine maps once without bots, Fort and Skybridge once with bots, and the hideout. Fort's and Skybridge's look beyond the quoted sentences, single sounds, the grass on them by eye, and any ArenaMode match are not
   checked.
 - Arena's area lights were never compared with Arena's own picture; a scope beyond a light's fade distance shows it off, and a shot lamp
-  keeps its light. The newest raids with the in-game developer mode off are older than the area lights; the release build's
-  player-mode check is <player-mode-check>.
+  keeps its light. The newest raids with the in-game developer mode off are older than the area lights; no raid with developer mode
+  off was run with the release build.
 - EFT's own `errors.log` (in the game's Logs folder) gets about ten harmless lines per raid on a ported map, EFT's messages about a
   scene without its usual weather and season objects.
 - Fika compatibility has not been verified.

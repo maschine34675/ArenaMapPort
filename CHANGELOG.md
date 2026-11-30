@@ -106,7 +106,9 @@ Full release note: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
 - Area lights: Arena's own picture was never compared; a scope beyond the fade distance (known deviation); a shot destroyable lamp keeps its area light;
   the lights on the six older maps were looked at by the developer at a few poses only; not checked: bots, a fight, a respawn, rain and fog with the
   lights, the fallback paths on a host, player mode, Fika.
-- The final audit's fixes (quieter log, the developer-mode gates) were not host-run at their commit; Air Pit's and Iceberg's ceilings were looked at from one
+- The final audit's fixes (quieter log, the developer-mode gates) ran on the test host only with developer mode on (the release build's run: the server's one line, the
+  test hold and the score-monitor demo in developer mode, no warning or error in the mod's log); that the developer switches stay off outside developer mode rests on
+  code review and unit tests, and no raid in the default mode was run with this release. Air Pit's and Iceberg's ceilings were looked at from one
   camera pose each by the developer, and the re-seed of an old saved Air Pit value is unit-tested only.
 - DynamicMaps 1.3.0 in game: the loader on Iceberg and Factory, the seven older overviews once each (0.7.0) and Fort and Skybridge (29 November). No native
   raid on DynamicMaps 1.2.1 since the loader changed (offline contract check only). Not tested: choosing a pack by hand and its persistence, the minimap and
@@ -114,7 +116,7 @@ Full release note: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
 - EFT's own `errors.log` (the game's `Logs` folder, not the BepInEx log) gets about ten harmless lines per raid on a ported map (EFT's messages about a
   scene without its usual singletons, for example `WeatherObstacle.Instance is null`, `Invalid windSettings`); none reaches the mod's log.
 - The key files of Fort and Skybridge have one wrap each (Arena 0.6.2.0.48473); all nine key files unlock on 0.6.1.0.48206, 0.6.2.0.48473 and
-  0.6.2.0.48767 on the development tree (27 of 27 bundles); the check on the release tree is recorded in the release note.
+  0.6.2.0.48767 (checked on the development tree on 28 and 29 November 2026 and again on the release files on 30 November 2026).
 - Still open from 0.7.0 and earlier: Block's single sounds, the grass sway at calm weather by eye and in a scope, a damaged grass bundle on a host, the
   rain drops on the screen on the maps other than Block, Equator and Fort, and the glasses, ripples and wet props in rain by eye on every map, the roar beds at their louder level, Iceberg's ambient sounds and lamp loops, Chop Shop's
   tribune decks and shutter collider, the unchecked spawn-row and exit items, Iceberg's sun shadows at Medium and High, Equator's puddle cache, the missing
