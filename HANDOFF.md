@@ -1,5 +1,14 @@
 # HANDOFF — dated working state
 
+## Time-of-day guard next to BEAQO 1.1, on `fix/beaqo-time-guard` - 2026-12-03
+
+**Request (user, 2026-12-03, in the ArenaMode session):** "ja, setz das in ArenaMapPort um" (the fix for the time-of-day collision with BEAQO 1.1). Record: [beaqo-time-guard.md](docs/progress/beaqo-time-guard.md).
+
+1. **State:** branch `fix/beaqo-time-guard` from `f240c5f`, worktree `D:\ArenaMapPort-BeaqoTimeGuard`, one commit; not merged, not deployed, not pushed. `feature/v1.0.0`, the build commit `b0a7c8a` and the cut ZIP are untouched.
+2. **What changes:** BEAQO's copy of our `InitWeather` prefix seeded today 12:00 for every one of our maps, so the server-time maps always started at noon and Equator could start at noon after a night selection. `TimeOfDayRepairs.PrefixPatch()` now orders our prefix after `com.sankese.CWMapPort` and at `Priority.Last`; the server-time branch drops a foreign resolver entry (Debug line). No key, default or text changes.
+3. **Verified offline:** client DllOnly build without staging; .NET 4,268 tests, 4,264 passed, 4 skipped, 0 failed; six hand mutants killed. **Not verified:** anything in the game with BEAQO installed.
+4. **Open, the user's decision:** into 1.0.0 (merge into `feature/v1.0.0`, new build commit, gates, host run, new cut) or 1.0.1 after the publication; the CHANGELOG line comes with that decision. The duplicate `BloomAndFlares.OnRenderImage` transpiler (a Warning line from whichever copy patches second) is described in the record and not changed.
+
 ## 1.0.0 PREPARED, NOT PUBLISHED - 2026-11-30
 
 **Request (user, 2026-11-30, the last sentence of the message with the answers to the lead's open points):** "ansonsten würde ich sagen ist das ganze release bereit". The lead takes it as the word to PREPARE 1.0.0, not as the publication word. Record: [release-preparation-20261130.md](docs/progress/release-preparation-20261130.md) (three builds, gates, host runs, the cut, what is not verified, the open steps).

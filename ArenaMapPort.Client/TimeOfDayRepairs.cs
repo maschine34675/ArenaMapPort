@@ -68,6 +68,10 @@ namespace ArenaMapPort.Client
     /// <c>Logs/&lt;session&gt;/*errors.log</c>, nothing reaches BepInEx). <see cref="Prefix"/> therefore takes
     /// <c>object</c>, type-tests it first and never lets an exception escape into EFT's load chain.
     /// See docs/progress/equator-profiles.md, "Regression: hideout loading".
+    ///
+    /// COEXISTENCE (2026-12-03, docs/progress/beaqo-time-guard.md): another mod may carry a copy of this
+    /// prefix that seeds <c>_specialTimeResolver</c> for our maps as well. <see cref="PrefixPatch"/> orders our
+    /// prefix after such copies, and the server-time branch of <see cref="Apply"/> drops a seed it finds.
     /// </summary>
     internal static class TimeOfDayRepairs
     {
@@ -80,6 +84,25 @@ namespace ArenaMapPort.Client
         static readonly FieldInfo SelectedDateTimeField =
             AccessTools.Field(typeof(BaseLocalGame<EftGamePlayerOwner>), "_selectedDateTime");
         internal static int? ActiveFixedHour { get; private set; }
+
+        // BEAQO 1.1 (BepInEx GUID and Harmony id com.sankese.CWMapPort) ships a copy of this prefix. The copy acts on every
+        // arena_* id but looks the map up in its own registry only, so for each of OUR maps it takes the legacy branch of Apply
+        // and, with its hidden TimeOfDay/Enabled at the default true, seeds _specialTimeResolver with today 12:00. InitWeather
+        // prefers that entry over its CURR/PAST branch (BaseLocalGame.cs:496-499), so our server-time maps started at noon in
+        // either order, and Equator did whenever BEAQO's prefix ran after ours (both sat at Harmony's default priority, where
+        // the one patched later runs later). Our prefix now runs after BEAQO's ("after") and after any other copy at a normal
+        // priority (Priority.Last): Equator's own 12:00/00:00 seed overwrites the foreign entry, and the server-time branch
+        // drops it (DropForeignStartTime).
+        internal const string BeaqoHarmonyId = "com.sankese.CWMapPort";
+
+        // The one definition of the InitWeather prefix: HarmonyPatches.InstallTimeOfDayFix installs it, the runtime tests
+        // patch through it as well.
+        internal static HarmonyMethod PrefixPatch() =>
+            new HarmonyMethod(AccessTools.Method(typeof(TimeOfDayRepairs), nameof(Prefix)))
+            {
+                after = new[] { BeaqoHarmonyId },
+                priority = Priority.Last,
+            };
 
         static ConfigEntry<bool> _enabled;
         static ConfigEntry<int> _fixedHour;
@@ -198,6 +221,7 @@ namespace ArenaMapPort.Client
                 // These are per-raid arguments only; never rewrite saved user configuration.
                 timeAndWeather.IsRandomTime = false;
                 timeAndWeather.IsRandomWeather = false;
+                DropForeignStartTime(game, location.Id);
                 Plugin.Log.LogDebug($"[TimeOfDay] {location.Id}: native server time and weather; " +
                     "legacy fixed-hour override bypassed, native weather initialization retained.");
                 return;
@@ -229,6 +253,18 @@ namespace ArenaMapPort.Client
             ActiveFixedHour = hour;
             Plugin.Log.LogDebug($"[TimeOfDay] {location.Id}: selected={selected} " +
                 $"start={hour:00}:00 fixedMenu={fixedMap != null}; native weather initialization retained.");
+        }
+
+        // Vanilla seeds only factory4_day/factory4_night and this class never seeds a server-time map, so an entry for one is
+        // another mod's fixed hour (BeaqoHarmonyId) and would pin the raid to it instead of the selected server time. The
+        // dictionary belongs to this raid's game instance: nothing saved changes.
+        static void DropForeignStartTime(BaseLocalGame<EftGamePlayerOwner> game, string mapId)
+        {
+            if (!(ResolverField?.GetValue(game) is Dictionary<string, DateTime> resolver)) return;
+            if (!resolver.TryGetValue(mapId, out var foreign)) return;
+            resolver.Remove(mapId);
+            Plugin.Log.LogDebug($"[TimeOfDay] {mapId}: dropped the start time {foreign:HH:mm} another mod set; " +
+                "the selected server time applies.");
         }
     }
 }

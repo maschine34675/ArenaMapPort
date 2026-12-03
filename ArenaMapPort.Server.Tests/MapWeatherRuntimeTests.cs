@@ -30,9 +30,8 @@ namespace ArenaMapPort.Server.Tests
             SetWeather(WeatherTestOverride.TestWeather.Clear);
             // The production target (HarmonyPatches.InstallTimeOfDayFix): the closed generic's own method. The
             // detour is shared by every reference-type instantiation, so the HideoutGame double below runs it too.
-            _harmony.Patch(AccessTools.DeclaredMethod(typeof(BaseLocalGame<EftGamePlayerOwner>), nameof(LocalGame.InitWeather),
-                    new[] { typeof(TimeAndWeatherSettings) }),
-                prefix: new HarmonyMethod(typeof(TimeOfDayRepairs), nameof(TimeOfDayRepairs.Prefix)));
+            // The production patch definition, with its ordering against BEAQO's copy (2026-12-03).
+            _harmony.Patch(InitWeatherTarget, prefix: TimeOfDayRepairs.PrefixPatch());
             _harmony.Patch(AccessTools.Method(typeof(WeatherController), nameof(WeatherController.SetWeatherNodes)),
                 postfix: new HarmonyMethod(typeof(WeatherTestOverride), nameof(WeatherTestOverride.Postfix)));
         }
@@ -43,6 +42,8 @@ namespace ArenaMapPort.Server.Tests
             _harmony.UnpatchSelf(); SceneManager.Scenes.Clear();
             Comfort.Common.Singleton<GameWorld>.Instance = null;
         }
+        static readonly System.Reflection.MethodInfo InitWeatherTarget = AccessTools.DeclaredMethod(
+            typeof(BaseLocalGame<EftGamePlayerOwner>), nameof(LocalGame.InitWeather), new[] { typeof(TimeAndWeatherSettings) });
         static void SetWeather(WeatherTestOverride.TestWeather weather) =>
             Plugin.Instance.Config.Get<WeatherTestOverride.TestWeather>("Weather (test)", "Weather").Value = weather;
         static void SetApplyOnServerTime(bool value) =>
@@ -202,6 +203,104 @@ namespace ArenaMapPort.Server.Tests
             Assert.Equal(start.AddSeconds(70), game.GameDateTime.Calculate());
             Assert.Equal(enabled, Plugin.Instance.Config.Get<bool>("TimeOfDay", "Enabled").Value);
             Assert.Equal(legacyHour, Plugin.Instance.Config.Get<int>("TimeOfDay", "ArenaFixedHour").Value);
+        }
+
+        // 2026-12-03, BEAQO 1.1 coexistence (TimeOfDayRepairs.BeaqoHarmonyId): its copy of the prefix seeds today 12:00 for
+        // every arena_* id outside its own registry. A seed already in the resolver when our prefix runs must not pin a
+        // server-time map: the selected advancing server time wins, on every released server-time map and both choices.
+        public static IEnumerable<object[]> ServerTimeMapChoices() =>
+            ArenaMapRegistry.All.Where(m => m.UsesServerTime)
+                .SelectMany(m => new[] { new object[] { m.Key, EDateTime.CURR }, new object[] { m.Key, EDateTime.PAST } });
+
+        [Theory]
+        [MemberData(nameof(ServerTimeMapChoices))]
+        public void AForeignStartTimeOnAServerTimeMapIsDropped(string key, EDateTime variant)
+        {
+            var game = Game(ReleasedMap(key), variant);
+            var foreign = game._backendDateTime.Calculate().Date.AddHours(12);
+            Assert.NotEqual(foreign, game._backendDateTime.Calculate().AddHours(variant == EDateTime.PAST ? 12 : 0)); // the case discriminates
+            game._specialTimeResolver[key] = foreign;
+            game.InitWeather(RandomSettings);
+            Assert.Equal(1, game.NativeInitializations);
+            Assert.Empty(game._specialTimeResolver);
+            Assert.Equal(game._backendDateTime.Calculate().AddHours(variant == EDateTime.PAST ? 12 : 0), game.GameDateTime.Calculate());
+            Assert.False(game.ActualSettings.IsRandomTime);
+            Assert.Null(TimeOfDayRepairs.ActiveFixedHour);
+            Assert.Empty(Plugin.Log.Errors);
+        }
+
+        // The legacy branch of BEAQO 1.1's copy (src/CWMapPort/CWMapPort.Client/TimeOfDayRepairs.cs, 2026-11-30): an arena_*
+        // id outside its own registry, its hidden Enabled at the default true, ArenaFixedHour 12.
+        public static void ForeignLegacySeed(object __instance, ref TimeAndWeatherSettings timeAndWeather)
+        {
+            if (!(__instance is BaseLocalGame<EftGamePlayerOwner> game) || game.Location?.Id?.StartsWith("arena_", StringComparison.Ordinal) != true) return;
+            timeAndWeather.IsRandomTime = false;
+            game._specialTimeResolver[game.Location.Id] = game._backendDateTime.Calculate().Date.AddHours(12);
+        }
+
+        // Harmony runs prefixes by priority, then in the order they were patched. BEAQO patches at the default priority, so
+        // before 2026-12-03 its seed won on Equator whenever it was patched after ours. Each row is one way a copy can be
+        // registered; "after" covers BEAQO's id at any priority, Priority.Last covers another copy at a normal one.
+        [Theory]
+        [InlineData("com.sankese.CWMapPort", false, Priority.Normal)]   // the shipped case: BEAQO patched after us
+        [InlineData("com.sankese.CWMapPort", true, Priority.Normal)]
+        [InlineData("com.sankese.CWMapPort", false, Priority.Last)]     // only "after" orders it
+        [InlineData("example.other-copy", false, Priority.Normal)]      // only Priority.Last orders it
+        public void OurPrefixRunsAfterAForeignCopyOfIt(string foreignId, bool foreignPatchedFirst, int foreignPriority)
+        {
+            var foreign = new Harmony(foreignId);
+            var seed = new HarmonyMethod(typeof(MapWeatherRuntimeTests), nameof(ForeignLegacySeed)) { priority = foreignPriority };
+            try
+            {
+                if (foreignPatchedFirst)
+                {
+                    _harmony.UnpatchSelf();
+                    foreign.Patch(InitWeatherTarget, prefix: seed);
+                    _harmony.Patch(InitWeatherTarget, prefix: TimeOfDayRepairs.PrefixPatch());
+                }
+                else foreign.Patch(InitWeatherTarget, prefix: seed);
+
+                var bay5 = Game(ReleasedMap("arena_bay5"), EDateTime.PAST);
+                bay5.InitWeather(RandomSettings);
+                Assert.Empty(bay5._specialTimeResolver);
+                Assert.Equal(bay5._backendDateTime.Calculate().AddHours(12), bay5.GameDateTime.Calculate()); // 16:18:53, not 12:00
+
+                var equator = Game(ArenaMapRegistry.Equator, EDateTime.PAST);
+                equator.InitWeather(RandomSettings);
+                Assert.Equal(0, equator.GameDateTime.Calculate().Hour);                                         // the selected night
+                Assert.Equal(0, TimeOfDayRepairs.ActiveFixedHour);
+                Assert.Equal(EquatorProfile.Night, EquatorProfiles.Current);
+                Assert.Empty(Plugin.Log.Errors);
+            }
+            finally
+            {
+                foreign.UnpatchSelf();
+            }
+        }
+
+        [Fact]
+        public void TheGameInstallsThePrefixThroughItsOrderedDefinition()
+        {
+            var patch = TimeOfDayRepairs.PrefixPatch();
+            Assert.Equal(nameof(TimeOfDayRepairs.Prefix), patch.method.Name);
+            Assert.Equal(new[] { "com.sankese.CWMapPort" }, patch.after);
+            Assert.Equal(Priority.Last, patch.priority);
+            string source = ClientSource("HarmonyPatches.cs");
+            int start = source.IndexOf("static void InstallTimeOfDayFix(", StringComparison.Ordinal);
+            Assert.True(start >= 0);
+            string body = source.Substring(start, source.IndexOf("\n        }\n", start, StringComparison.Ordinal) - start);
+            Assert.Contains("harmony.Patch(target, prefix: TimeOfDayRepairs.PrefixPatch());", body);
+            Assert.DoesNotContain("new HarmonyMethod", body);
+        }
+
+        static string ClientSource(string file)
+        {
+            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+            {
+                var path = Path.Combine(dir.FullName, "ArenaMapPort.Client", file);
+                if (File.Exists(path)) return File.ReadAllText(path).Replace("\r\n", "\n"); // the sources are CRLF on the build machine
+            }
+            throw new FileNotFoundException(file);
         }
 
         [Theory]

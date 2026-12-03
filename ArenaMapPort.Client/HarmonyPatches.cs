@@ -280,6 +280,7 @@ namespace ArenaMapPort.Client
         // The detour is shared by every reference-type instantiation of the generic (Mono compiles one
         // body), so it also runs for HideoutGame : BaseLocalGame<HideoutPlayerOwner> on each hideout
         // visit; TimeOfDayRepairs.Prefix type-tests its `object __instance` first (regression 2026-10-07).
+        // TimeOfDayRepairs.PrefixPatch orders the prefix after BEAQO's copy of it (TimeOfDayRepairs.BeaqoHarmonyId, 2026-12-03).
         static void InstallTimeOfDayFix(Harmony harmony)
         {
             var declaringType = typeof(BaseLocalGame<EftGamePlayerOwner>);
@@ -291,8 +292,7 @@ namespace ArenaMapPort.Client
                 return;
             }
 
-            var prefix = AccessTools.Method(typeof(TimeOfDayRepairs), nameof(TimeOfDayRepairs.Prefix));
-            harmony.Patch(target, prefix: new HarmonyMethod(prefix));
+            harmony.Patch(target, prefix: TimeOfDayRepairs.PrefixPatch());
             Plugin.Log.LogDebug("[Harmony] patched BaseLocalGame<EftGamePlayerOwner>.InitWeather");
         }
 
