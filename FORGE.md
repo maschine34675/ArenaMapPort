@@ -237,7 +237,7 @@ stays unchanged. Equator Day and the other eight maps are unaffected.
 - Fort and Skybridge ran on the test host in raids with and without bots, with their gates held and released (the gate sounds were
   logged on the test host; separately, the author found the volume of the gate sounds fine, "tor-lautstärke passt", 30 November 2026,
   naming no map), but have had fewer raids than the older maps, and the release build's own host run
-  (default mode, developer mode off) covered each of the nine maps once without bots, Fort and Skybridge once with bots, and the hideout. Fort's and Skybridge's look beyond the quoted sentences, single sounds, the grass on them by eye, and any ArenaMode match are not
+  (default mode, developer mode off) covered each of the nine maps once without bots, Fort once and Skybridge twice with bots, and the hideout. Fort's and Skybridge's look beyond the quoted sentences, single sounds, the grass on them by eye, and any ArenaMode match are not
   checked.
 - Arena's area lights were never compared with Arena's own picture; a scope beyond a light's fade distance shows it off, and a shot lamp
   keeps its light. Their look was checked with the in-game developer mode on; with it off (the default) they were built and

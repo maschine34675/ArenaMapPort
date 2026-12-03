@@ -512,3 +512,10 @@ The items this record still lists as open for 1.0.0 (the word for the release te
 version and the release texts are written, the release build `1.0.0+b0a7c8a` passed its gates, and Skybridge ran on it on GPU-2 on 2026-11-30 (developer mode
 on) once without bots with its overview opened and once with bots. The bot raid of all nine maps in one process was NOT repeated on the release build
 (only Fort and Skybridge had bots there). Nothing is published; the scan, the upload and the publication wait for the user's explicit word.
+
+## 2026-12-03 - The release build in the default mode
+
+The release build is `1.0.0+481c018` since 2026-12-03 (the BEAQO time-of-day fix was merged; the cut of `b0a7c8a` is superseded). Skybridge ran on it on
+GPU-2 that day with developer mode OFF: Fort once without bots (overview opened) and once with bots, Skybridge once without bots (overview opened) and
+twice with bots (scavs walking on both maps, a PMC pair in the second Skybridge raid), with no Warning or Error line of the mod. Details: [release-preparation-20261130.md](release-preparation-20261130.md),
+section "2026-12-03 - A fourth build". Nothing is published.

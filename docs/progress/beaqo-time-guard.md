@@ -91,3 +91,8 @@ are in the commit after the merge, which is the new build commit of 1.0.0: the c
 cut are made again ([release-preparation-20261130.md](release-preparation-20261130.md) gets the section for it). Every text says that the fix is unit-tested
 and was not run in the game with BEAQO installed. The second overlap stays unchanged: its Warning is known from reading the sources only, and a claim
 about what a player's log contains is checked against a real log before it becomes a change (the rule of 2026-11-30).
+
+The build commit is `481c018`. On its host run without BEAQO (GPU-2, 2026-12-03, default mode) HarmonyX patched `InitWeather` "with 1 prefixes", this
+mod's, through `PrefixPatch()`; each of the twelve raids logged its `[TimeOfDay]` line (Equator `selected=CURR start=12:00`, the eight server-time maps
+`native server time and weather`) and none logged `dropped the start time`: without a foreign copy nothing changes, as designed. The fix itself stays
+unverified in the game until BEAQO is installed beside the mod.

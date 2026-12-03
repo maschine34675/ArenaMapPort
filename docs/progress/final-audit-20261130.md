@@ -160,3 +160,13 @@ the test hold still holds and releases (`[SpawnGates] navmesh probe: every probe
 `released (developer test hold, 30.1 s after the raid timer started)`) and the monitor demo still claims (`[Monitors] claimed by 'developer-demo'`); nine
 plain raids, two raids with bots and the hideout with 2 Info lines and 0 Warning or Error lines of the mod. The full account of that run and of the run on
 the final build is in [release-preparation-20261130.md](release-preparation-20261130.md).
+
+## 2026-12-03 - The default mode on a host
+
+The audit's statements about the default mode rested on code reading, truth tables and source pins (no host could run it: GPU-2 shares its configuration
+folder with the author's PC). On 2026-12-03 the user wrote that the mod's configuration files were deleted; GPU-2's configuration folder held none, and the release build
+`1.0.0+481c018` ran there with developer mode off: four public settings, two Info lines at the start and no Warning or Error of the mod in nine plain raids, three bot raids and the
+hideout; no developer camera dump, no `[NoiseProbe]` and no `[BotSpawn]` line; F7, F8, F9 and F10 without any log line (their on-screen side was not looked at); six diagnostic Harmony
+patches fewer than in developer mode (the `BotSpawnProbe`). What that run could NOT show, because the host then held no developer archive: that a switch left on
+in an old developer configuration is ignored (the six groups of section B); that stays with the pins. Record:
+[release-preparation-20261130.md](release-preparation-20261130.md), section "2026-12-03 - A fourth build".

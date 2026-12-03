@@ -12,6 +12,8 @@ release with the note as its body and the checksum file as its only asset, tag `
 
 ## State in one table
 
+**Superseded on 2026-12-03:** the build commit, the DLLs, the host run and the cut of this table were replaced by the build `481c018` (the BEAQO time-of-day fix, a host run in the default mode, a new cut); the state is the table of the last section, "2026-12-03 - A fourth build". The sections 1 to 9 stay as the record of 30 November.
+
 | what | state |
 |---|---|
 | Build commit | `b0a7c8a` (`b0a7c8af1c6be871b1956b8dfc581c22094a5d66`), branch `feature/v1.0.0`: 17 commits after the tag `v0.7.0`, 16 ahead of `main` and none behind; `main` = `origin/main` = `3fc4202`, nothing pushed. Worktrees: this checkout and the other session's `D:/ArenaMapPort-HiredOpsBay5` (not touched) |
@@ -213,3 +215,176 @@ User items after that: the Forge entry, ArenaMode's entries for Fort and Skybrid
 mode bullet and the package README sentence ("no raid in the default mode was run with this release"). The last one is the packer's text and is inside the
 ZIP, so it means a new build commit, the gates, a host run and a new cut (section 4). A Warning or Error found in that raid is a code change with the
 same consequence. Restarting the server of `D:\SPT41vanilla` is the user's job.
+
+## 2026-12-03 - A fourth build: the BEAQO time-of-day fix and a host run in the default mode
+
+**The cut of `b0a7c8a` described above is superseded.** User, 2026-12-03: "ich habe jetzt mal die konfigurationsdateien von ArenaMapPort gelöscht, führe gerne
+einen tests ohne entwicklermodus durch. außerdem müsste der branch noch für 1.0.0 gemerged werden: fix/beaqo-time-guard". The lead reads the message as the answer to the offer
+of a raid without developer mode (the host's `BepInEx/config` held no `com.maschine.ArenaMapPort*.cfg` when the lead looked; where the author deleted the
+files is not stated, and the folder is shared with the author's PC as recorded on 30 November) and as the release placement of the other session's fix.
+It is not the publication word. **Nothing is published:** no scan, no upload, no tag, no merge into `main`, no push.
+
+### State in one table
+
+| what | state |
+|---|---|
+| Build commit | `481c018` (`481c0187ce4661ee1d4e83b4f6306e8f6c89cbc1`), branch `feature/v1.0.0`: `f240c5f` (the records above), `7b1f36f` (the fix, fast-forwarded from `fix/beaqo-time-guard`), `481c018` (the texts); 20 commits after the tag `v0.7.0`, 19 ahead of `main` (`3fc4202` = `origin/main`), none behind. Worktrees of other sessions, not touched: `D:/ArenaMapPort-BeaqoTimeGuard`, `D:/ArenaMapPort-HiredOpsBay5` |
+| DLLs | both `1.0.0+481c0187ce4661ee1d4e83b4f6306e8f6c89cbc1`; client 1,588,224 B, SHA-256 `ae47b709e3ed2e53058741166e7c072e9e48eedf1c6863aedf977215e9697e93`; server 197,632 B, SHA-256 `3c559f62322de33dfd946d453a12031f3f09de4c94d4168bf8996576dde704f7` |
+| Staged dist | 486 files; the 41 bundle and key files byte-identical to the staging of `b0a7c8a`, the 31 of the seven older maps byte-identical to the published 0.7.0 ZIP |
+| Gates on the build commit | client Release build without DllOnly and server build clean; .NET 4,268 of 4,268; `DISTRIBUTION_OK 9 maps 27 bundles 5 grass bundles 9 sidecars encrypted`; `PORT_VALIDATED` for both new maps; `VERIFY_KEYS 27 of 27`; the DynamicMaps contract, mutant and deploy checks; `git diff --check` clean; the full Python suite: `Ran 4327 tests in 3743.107s`, `OK (skipped=92)` |
+| Host run of the build commit | GPU-2, 16:06 to 16:33, **default mode** (developer mode off): nine plain raids, Fort once and Skybridge twice with bots, the hideout; 2 Info, 2,822 Debug, 0 Warning and 0 Error lines of the mod |
+| Cut | `work/releases/1.0.0/pixeldrain-481c018/maschine-ArenaMapPort-1.0.0.zip` (9,804,422,999 B, 9.13 GiB, 486 files and 4 generated entries), SHA-256 `8f38f429e1ad6526d1e54d09a899b755d4f52737ae051db3ae1c2674259ae36b`; extract-check and verify-only passed. The cut of `b0a7c8a` (`work/releases/1.0.0/pixeldrain-b0a7c8a`) stays on disk and is NOT the release |
+| Not done | VirusTotal scan, Pixeldrain upload, the links and dates of the release note, the publication commit, the merge into `main`, the tag, the push, the GitHub release: all on the user's explicit word |
+
+### The first look at the default mode (the old build `1.0.0+b0a7c8a`, 15:35 to 15:38)
+
+Before anything was changed, the game was started on GPU-2 as the author had left it: no `com.maschine.ArenaMapPort*.cfg` in the host's `BepInEx/config`.
+`uibridge_config` listed four settings (`Appearance/NaturalEquatorNight = false`, `General/ArenaInstallPath` empty, `General/DeveloperMode = false`,
+`General/ShowMapNotices = true`); the plugin wrote a new `com.maschine.ArenaMapPort.cfg` (1,560 B) and no developer archive. Startup: `15:35:41.450 [Arena]
+Escape from Tarkov: Arena 0.6.1.0.48206 ... verified)` and `15:35:42.764 Version 1.0.0 loaded. Maps: ... Arena: found 0.6.1.0.48206.` (no "Developer mode
+enabled" clause). One plain Block raid: 2 Info and 354 Debug lines of the mod, no Warning, no Unity Log warning, no developer camera dump (11 in the
+developer-mode run of 30 November), no `[NoiseProbe]` line, the overview drawn, and no log line after F7, F8 and F10 were pressed. Log copy
+`work/tmp/v1-release2/host/pm-smoke-b0a7c8a.log` (ignored).
+
+### The fix and the texts
+
+- `fix/beaqo-time-guard` (`7b1f36f`, written in another session; record [beaqo-time-guard.md](beaqo-time-guard.md)) was one commit on top of `f240c5f` and
+  was fast-forwarded: `TimeOfDayRepairs.PrefixPatch()` orders this mod's `InitWeather` prefix after BEAQO's copy of it (`after`, `Priority.Last`), and the
+  server-time branch drops a foreign start time. Unit-tested (21 new cases, six hand mutants); **not run in the game with BEAQO installed** (BEAQO is not on
+  GPU-2). .NET on the merged tree in the main checkout: 4,268 of 4,268, none skipped.
+- The texts of the build commit `481c018`: the fix in the CHANGELOG ("Fixed"), the release note, README, FORGE and the package README text; the sentences
+  about the release build's host run rewritten for a run in the default mode; the second overlap with BEAQO (both mods transpile the muzzle-flare mask; by
+  reading the sources the copy that patches second would log one Warning; not seen in a log) as a known limitation in the CHANGELOG and the release note,
+  unchanged in code (the rule of 30 November: a claim about what a player's log contains is checked against a real log before it becomes a change).
+- Reviewed before the commit by four read-only reviewers (the fix's code against the EFT decompile and the real host logs, its tests, text facts,
+  consistency). No code defect: `InitWeather` has this mod's prefix as its only patch on the test host, so running last changes nothing there, and without
+  BEAQO the drop finds nothing. Corrected in the texts: the mod has FOUR diagnostic hotkeys (F7 to F10; the smoke had pressed three), "every host run from
+  10 October" was false (the raids of 10 October were player-mode raids), "a fresh configuration" (the smoke run had already recreated the file with
+  defaults), the unhedged Warning sentence, and README's "drops its noon entry" (Equator overwrites instead).
+
+### Gates on `481c018` (VM, 15:49 to 16:03; the Python suite 16:03 to 17:06)
+
+| gate | result |
+|---|---|
+| Client Release build without DllOnly | 0 warnings, 0 errors; nine `OK stage ... (0 written)` |
+| Server Release build | 0 warnings, 0 errors |
+| DLL identity | both DLLs carry `1.0.0+481c0187ce4661ee1d4e83b4f6306e8f6c89cbc1`; the hashes on GPU-2's disk are the ones in the table |
+| Staged bundles and keys | the SHA-256 list of the 41 files is identical to the list of the `b0a7c8a` staging |
+| .NET | `Bestanden! Fehler: 0, erfolgreich: 4268, übersprungen: 0, gesamt: 4268` |
+| Text pins (before the commit) | the five modules of section 5 above: `Ran 248 tests`, `OK` |
+| `validate_distribution.py` | `DLL_VERSIONS_OK 1.0.0 client/server source, project and staged binaries`; the descriptor check; `validate_bundle_names` OK for 27 bundles; `DISTRIBUTION_OK 9 maps 27 bundles 5 grass bundles 9 sidecars encrypted` |
+| `validate_port.py --distribution` | `PORT_VALIDATED` for `arena_prison` and `arena_railwaystation` |
+| `test_unity_log_scan.ps1`, `git diff --check` | `UNITY_LOG_TESTS_OK 8 cases`; clean |
+| Comparison with the 0.7.0 ZIP | `identical 31, different 0, missing 0` |
+| `verify-keys` | `VERIFY_KEYS 27 of 27`: nine key files on Arena 0.6.2.0.48473, 0.6.1.0.48206 and 0.6.2.0.48767 |
+| `tools/verify-dynamicmaps.ps1`, `test_dynamicmaps_deploy.ps1` | 34 of 34, `DYNAMICMAPS_REAL_CONTRACTS_PASSED`, `DYNAMICMAPS_SOURCE_MUTANTS_REJECTED`, `DYNAMICMAPS_MAPPORT_VERIFIED`; `DYNAMICMAPS_DEPLOY_TESTS_PASSED 194 cases` |
+| Full Python suite | `Ran 4327 tests in 3743.107s`, `OK (skipped=92)`, unittest exit 0, with the whole output kept; on the frozen commit: HEAD `481c018` at the start (16:03:13) and at the end (17:06:00), tree clean. The host run and the cut ran beside it (the cut only reads `dist/`) |
+
+The saved outputs are under ignored `work/tmp/v1-release2/gates/`.
+
+### The release build on the test host in the default mode (GPU-2, 16:06 to 16:33)
+
+Deploy: dry run `0 new, 2 to overwrite, 484 already identical`, deploy with `-Confirm`, `gpu-run deploy-wait --server --game`: `2 file(s) identical on the
+host after 2 s · server stopped · game restarted · build 17/17 identical`. EFT instance `947ff9e2` (16:06:32 by UiBridge's status; the BepInEx log session begins at 16:06:22), no other session. The configuration
+was the file the plugin had written at 15:35 with its defaults: four public settings, `DeveloperMode = false`; after the run the host's config folder still
+held `com.maschine.ArenaMapPort.cfg` only (no developer archive). DynamicMaps 1.3.0.
+
+- **Start.** Server: `16:06:10.017 [ArenaMapPort] 9 maps are available in location selection: Arena: Equator, Arena: Bay 5, Arena: Air Pit, Arena: Bowl,
+  Arena: Iceberg, Arena: Chop Shop, Arena: Block, Arena: Fort, Arena: Skybridge`; no warning line of the server names the mod. Client: `16:06:30.305 [Arena]
+  Escape from Tarkov: Arena 0.6.1.0.48206 ... (registry; 15,351 files, 76.1 GB verified)` and `16:06:31.588 Version 1.0.0 loaded. Maps: ... Arena: found
+  0.6.1.0.48206.` HarmonyX patched `InitWeather` "with 1 prefixes", this mod's, through the new definition.
+- **Nine plain PMC raids without bots in one process**, each through the normal selection flow, the inventory's MAP tab opened once, left through an exit:
+  Block, Equator, Bay5, Air Pit, Bowl, Iceberg, Chop Shop, Fort, Skybridge (twelve `[NavMesh] added navmesh` lines with the three bot raids). All nine
+  overviews drew with the player arrow (stills `z-map-*` and `contact-sheet-481c018.jpg` under ignored `analysis/screenshots/release-100-20261203/`);
+  `MapSelectDropdown._mapDefs.Count` 20.
+- **The four diagnostic hotkeys.** In the Block raid F7, F8, F9 and F10 were pressed 25 s after the start; the mod's newest log line before and four seconds
+  after is the same one (`16:08:01.892 [SpecularCap] ...`): no probe, readback or dump line.
+- **Fort with bots** (16:21): one scav, followed for 15 s, walked at least 38.6 m and up to the upper level; two pmcBEAR requested through the test hook did
+  not appear in the 50 s the raid still ran (as on 30 November; not diagnosed, the hook is best effort).
+- **Skybridge with bots, first raid** (16:23): a scav was registered 27 s after the NavMesh line, stood for 15 s and then walked at least 21.7 m in 20 s; a
+  second scav joined; the two requested pmcBEAR did not appear in 100 s, and no PMC squad of the map came either.
+- **Skybridge with bots, second raid** (16:29 to 16:32, without the `spawnBot` hook; the clock hook and godmode were set as in the other raids), made
+  because four PMCs had been there after 30 s on 30 November: a pmcUSEC pair was on the map when the lead first looked, about a minute after the raid's
+  start; it did not move for about 37 s and then walked at least 27.1 m and 5.8 m, both with SAIN's combat layer for a third of the window. The map's `base.json` gives each of its four PMC squads a 50 percent chance per raid, so a raid without one is expected about one time in
+  sixteen; the first raid's absence is read as that chance, not as an effect of the mode. What the default mode leaves out for bots is the developer-only
+  `BotSpawnProbe`: 38 `[Harmony] patched` lines against 44 in the developer-mode run (36 and 42 distinct targets), the six missing ones its logging prefix
+  and postfixes (`BotOwner.Create`, `BotSpawner.ActivateBotCallback`, `BotSpawner.TryToSpawnInZoneInner`, `BotZone.Init`,
+  `BotsController.ActivateBotsByWave`, `SpawnSystem.SelectAISpawnPoints`), which only log; the patrol-way and core-point repair lines appear once per raid
+  in both runs.
+- **The hideout** (16:26, before the second Skybridge bot raid): its screen was reached 9.2 s after the click and left again.
+- **Log of the whole process.** Mod lines: 2 Info, 2,822 Debug, 0 Warning, 0 Error. No Warning or Error line of any source names ArenaMapPort; 0
+  DynamicMaps warning lines. Unity Log: 21 Warning lines: the 4 LODGroup lines of Equator's `refrigerator_drink`, the 4 of the hideout's
+  `light_CellPlafonds_holder`, 1 `Can not play a disabled audio source`, and 12 lines of the missing-script family (four name an object
+  `extractor_smoke`, eight name none) at 16:29:48, while the second Skybridge bot raid loaded. The family appeared in both raids of the two days in which a
+  PMC squad was present and in none of the raids with scavs only: a coincidence with PMC bots, cause not established; not the mod's objects. ArenaMode,
+  installed on the host, printed its advisory line `Arena whitelist: maschine-ArenaMapPort: version 1.0.0 differs from reviewed 0.7.0` (its whitelist pin is
+  a user item); no ArenaMode match was run. Other sources at
+  Warning: 3 FixPluginTypesSerialization and 4 HarmonyX lines about other mods' patches. Developer output absent: 0 camera dumps, 0 `[NoiseProbe]` lines,
+  0 `[BotSpawn]` lines.
+- **Per feature, from the same log (the test host's BepInEx log keeps Debug):** area lights built and released on the seven maps (nine builds, nine
+  `leftovers=0 cleanupFailures=0 keywords=restored`; rows/built Equator 2/2, Air Pit 39/39, Bowl 30/30, Iceberg 11/11, Chop Shop 29/29, Block 15/15,
+  Skybridge 160/159); grass built eight times on the five grass maps with eight `[GrassWind]` pairs; flares on the six flare maps (Fort
+  `boundOriginals=94 repeatedPath=47 unboundRepeated=0`); Air Pit `cap=2.60 ... 4 capped`; Iceberg `local cap 'SpawnChandeliers' 2.60: objects=2/2
+  renderers=8 slots=8 lowered=8`; mirrored acoustic volumes Iceberg 10, Fort 2; twelve decal teardown lines with `0 command buffer(s) already released by
+  EFT, 0 failed`; 24 `[Exfil] authored exit` lines; one `[TimeOfDay]` line per raid (Equator `selected=CURR start=12:00`, the eight server-time maps `native
+  server time and weather`) and no `dropped the start time` line (no BEAQO).
+- **End state:** EFT at the main menu, the lead's control lease released, the test hook's godmode ended with each bot raid, no configuration value set by
+  the lead; the host's config folder holds `com.maschine.ArenaMapPort.cfg` only.
+
+The sentences of README, FORGE, the CHANGELOG and the package README about "the release build's host run" describe this run.
+
+### The cut
+
+`python tools/release/make_release_zips.py --single --out work/releases/1.0.0/pixeldrain-481c018 --extract-check <empty scratch dir>` from the clean tree at
+`481c018` (16:33:17 to 16:35:42; log `work/releases/1.0.0-make-481c018.log`, ignored):
+
+- `writing single ZIP (full): 486 files, 9,848,371,966 raw bytes`
+- `maschine-ArenaMapPort-1.0.0.zip  9,804,422,999 B  8f38f429e1ad6526d1e54d09a899b755d4f52737ae051db3ae1c2674259ae36b` (9.13 GiB; 349 B more than the
+  superseded cut; the plan's estimate of 9,804,398,918 B was 24,081 B low)
+- `verified single ZIP: maschine-ArenaMapPort-1.0.0.zip`, `extract-check OK: 486 files identical to dist, 4 generated entries ignored`, `RELEASE_ZIPS_BUILT`
+- then `--verify-only work/releases/1.0.0/pixeldrain-481c018` (without `--single`): `RELEASE_ZIPS_VERIFIED 1.0.0 (single ZIP)` at 16:36:06.
+
+The ZIP has 490 entries. Its manifest names `source_commit` `481c0187ce4661ee1d4e83b4f6306e8f6c89cbc1`, the commit both DLL versions name; the two DLL
+entries have the SHA-256 values of the table (read from the ZIP), and the generated README.txt carries the reviewed sentences about the default mode
+and about BEAQO. The extract-check scratch copy was removed afterwards. Both cut folders exist under `work/releases/1.0.0/`: `pixeldrain-481c018` is the
+release candidate, `pixeldrain-b0a7c8a` is superseded and is never uploaded.
+
+### What is not verified (changes against section 8)
+
+- **Settled:** a run with developer mode off on the release build (this section).
+- **Still open:** that a developer switch left on in an OLD developer configuration stays off in the default mode: code review, truth tables and source pins
+  only, because the test host held no developer archive (and the lead does not create one).
+- **Not covered by a run on a default configuration:** an upgrade over an existing 0.7.0 configuration file or over an existing developer archive (the
+  compaction and archive step of the first default-mode start), and the MOVE branch of the one-time default migrations (the emission, ambient, bloom,
+  reaction-bed and hall revisions): the host held no saved values, so these stay with their unit tests, and their behaviour on the non-saving archive is
+  code reading (AGENTS.md, "Emission cap": an archived Air Pit cap of 0 would become 2.6 at every start there).
+- **Not covered:** an installation from the ZIP itself over a 0.7.0 install (the host received `dist/` through the deploy script, two changed files; the
+  ZIP was extract-checked against `dist/`); a clean player machine (the host loads 43 plugins, ArenaMode, SAIN and the other session's prototype
+  `maschine-HiredOpsMapPort` among them); a raid on an Arena build other than 0.6.1.0.48206 (the two 0.6.2 builds have the key check only).
+- **New and open:** the BEAQO fix in the game (BEAQO 1.1 installed beside this mod: a Bay5 raid at a selected time starts at that time and logs the Debug
+  line once), the ordering of the two prefixes by the game's HarmonyX 2.9.0 (the tests run 2.16.1), and the second overlap (the muzzle-flare mask Warning).
+- The developer-mode tools (test hold, score demo) were run on `1.0.0+b0a7c8a`, not on `481c018`; the two builds differ in `TimeOfDayRepairs.cs`, four
+  lines of `HarmonyPatches.cs` and texts.
+- No bot raid on the seven older maps with either release build; no fight, night or rain on them; the other items of section 8.
+
+### Open, only on the user's explicit word
+
+The steps of section 9; read every `b0a7c8a`, "the hashes above" and the cut folder there as the build `481c018`, the DLL hashes of this section's table
+and `work/releases/1.0.0/pixeldrain-481c018`. In order, each only on the publication word:
+
+1. Compare the SHA-256 of the two staged DLLs with the table (run NO client or server build before the upload, DllOnly included: it would overwrite the
+   staged DLLs and their commit suffix), then `python tools/release/scan_virustotal.py --version 1.0.0`.
+2. `python tools/release/make_release_zips.py --verify-only work/releases/1.0.0/pixeldrain-481c018` (without `--single`; expect `RELEASE_ZIPS_VERIFIED
+   1.0.0 (single ZIP)`), then `python tools/release/upload_pixeldrain.py --version 1.0.0 --release-dir work/releases/1.0.0/pixeldrain-481c018 --timeout 300`,
+   with its dry run first. Never the folder `pixeldrain-b0a7c8a`; removing that superseded folder is the user's word.
+3. The release note: `grep -nE '<[a-z-]+>|TBD-AT-PUBLICATION' docs/releases/v1.0.0.md` (ten placeholders: the date, four links, the scan date and four
+   VirusTotal fields; the checklist comment goes), the CHANGELOG heading's date, the contract paragraph of `docs/dist-manifest.md`; then the text pin
+   tests. The publication commit touches texts and records only.
+4. Fast-forward `main` (no `v1.0.0` tag exists locally or on the remote as of 2026-12-03), tag `v1.0.0` on the publication commit, push `main` and the
+   tag, the GitHub release with the note as its body and the `.sha256` as its only asset; then the records ("After the publication commit").
+
+The release note's placeholders for the cut and the runs are filled in the records commit that carries this section. User items: the publication word; the Forge
+entry; ArenaMode's entries for Fort and Skybridge and its whitelist pin; the stale body of the v0.5.0 GitHub release; an in-game check next to BEAQO 1.1 when
+it is installed; whether to tell BEAQO's author about the copied prefix (the fix's record, "For Sankese"); the other session's branch `fix/beaqo-time-guard`
+and its worktree `D:\ArenaMapPort-BeaqoTimeGuard` (merged, not removed by this session); developer mode, which is off on GPU-2 since the configuration files are
+gone (and wherever else they were removed) until it is switched on again.

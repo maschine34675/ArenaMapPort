@@ -113,7 +113,7 @@ Full release note: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
   lights, the fallback paths on a host, their look in the default mode (there they were built and removed without a fault on the release build's host run,
   by the log), Fika.
 - The final audit's fixes (quieter log, the developer-mode gates): the release build's host run was made in the default mode (developer mode off, a default
-  configuration without developer settings: the server's one line, no warning or error in the mod's log, the diagnostic hotkeys inert); the developer-mode tools (the test hold, the
+  configuration without developer settings: the server's one line, no warning or error in the mod's log, no log line from the four diagnostic hotkeys); the developer-mode tools (the test hold, the
   score-monitor demo) were run on an earlier build of this release with developer mode on; that a developer switch left on in an old developer configuration
   stays off in the default mode rests on code review and unit tests (the test host held no such old configuration). Air Pit's and Iceberg's ceilings were looked at from one
   camera pose each by the developer, and the re-seed of an old saved Air Pit value is unit-tested only.
