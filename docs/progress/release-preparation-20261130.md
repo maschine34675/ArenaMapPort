@@ -408,3 +408,25 @@ User, 2026-12-03 (evening), in answer to the report of the renewed preparation: 
   links, the scan date and the four VirusTotal fields), the CHANGELOG heading `1.0.0 - 2026-12-03`, the manifest's contract (published), AGENTS.md,
   HANDOFF.md, the index, the plan and the map records. The merge into `main`, the tag `v1.0.0` on this commit, the push and the GitHub release follow it;
   what they produced is in the next section.
+
+## 2026-12-03 - After the publication commit
+
+- **The last check before the commit:** three read-only reviewers read the publication texts (the note's links, hashes, sizes and dates against the upload
+  and scan records; the whole note as a player would read it; the records). No blocker and no wrong value; four labelling gaps in the records were closed.
+  Text pin tests on the publication tree: `Ran 248 tests`, `OK`. Pixeldrain's own file info was read back before the commit: name
+  `maschine-ArenaMapPort-1.0.0.zip`, size 9,804,422,999, SHA-256 `8f38f429e1ad6526d1e54d09a899b755d4f52737ae051db3ae1c2674259ae36b`; the uploaded checksum file
+  holds that hash and name; the list holds both files.
+- **The publication commit** is `30ceede` ("Release 1.0.0: Fort and Skybridge, Arena's area lights, the nine maps that ship"), 21 commits ahead of
+  `origin/main` `3fc4202` and none behind.
+- **Merge:** `git fetch . feature/v1.0.0:main` (a fast-forward, `3fc4202..30ceede`), then `git checkout main`. **Tag:** annotated `v1.0.0` on `30ceede`
+  (tagger maschine34675, message "ArenaMapPort 1.0.0: Fort and Skybridge, Arena's area lights, the nine maps that ship"). **Push:** `git push origin main`
+  (`3fc4202..30ceede  main -> main`) and `git push origin v1.0.0` (`[new tag]`); `origin/main` = `30ceede` afterwards.
+- **GitHub release:** `gh release create v1.0.0 --verify-tag --title "ArenaMapPort 1.0.0" --notes-file <the note without its title line> --latest
+  <the .sha256>`: https://github.com/maschine34675/ArenaMapPort/releases/tag/v1.0.0, published 2026-12-03T17:19:48Z, Latest, not a draft, not a
+  prerelease; its only asset is `maschine-ArenaMapPort-1.0.0.sha256` (98 B); the body read back begins with "3 December 2026. Fort and Skybridge".
+- **State afterwards:** work continues on `main`; this section is the commit after the tag. The local branch `feature/v1.0.0` still points at `30ceede`
+  (merged; no word to delete it). `work/releases/1.0.0/` holds the published cut `pixeldrain-481c018` with its upload record and the superseded folder
+  `pixeldrain-b0a7c8a` (never uploaded). GPU-2 carries the published DLLs since the deploy of the preparation; nothing was deployed to `D:\SPT41vanilla`.
+  0.3.0 to 0.7.0 stay online.
+- **Left to the user:** the Forge entry; ArenaMode's entries for Fort and Skybridge and its whitelist pin; the stale body of the v0.5.0 GitHub release; an
+  in-game check next to BEAQO 1.1; `feature/v1.0.0` and the superseded cut folder; developer mode on GPU-2.
