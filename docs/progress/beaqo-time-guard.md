@@ -3,7 +3,8 @@
 BEAQO 1.1 (Sankese's map pack, BepInEx GUID and Harmony id `com.sankese.CWMapPort`, source gitlab.com/Sankese/BEAQO-1.1) carries a copy of our
 `TimeOfDayRepairs` prefix on `InitWeather`. With both mods installed, our server-time maps started at 12:00 whatever time was selected, and Equator
 started at 12:00 whenever BEAQO's prefix ran after ours. This record holds the finding, the fix on branch `fix/beaqo-time-guard`, its checks and what
-is open. **Nothing is merged, deployed or pushed, and the cut of 1.0.0 is untouched.**
+is open. **Nothing is merged, deployed or pushed, and the cut of 1.0.0 is untouched.** (State when this record was written; the branch was merged into 1.0.0 later
+the same day, see the last section.)
 
 **Whose word this rests on.** The collision came up in the ArenaMode session while BEAQO 1.1 was put on ArenaMode's default whitelist (ArenaMode
 record `docs/reports/2026-11/BEAQO-11-REVIEW-20261130.md`). The lead explained it and offered the fix in ArenaMapPort; the user, 2026-12-03:
@@ -80,3 +81,13 @@ record `docs/reports/2026-11/BEAQO-11-REVIEW-20261130.md`). The lead explained i
   (once per session, when our copy patches). A fix would recognise a call site another copy already rewrote and log at Debug instead.
 - **For Sankese** (only if the user wants to write): the copy of `TimeOfDayRepairs` acts on every `arena_*` id; gating it on BEAQO's own registry
   would end the collision from his side.
+
+## 2026-12-03 - Merged into 1.0.0
+
+User, 2026-12-03 (the ArenaMapPort session): "außerdem müsste der branch noch für 1.0.0 gemerged werden: fix/beaqo-time-guard". The branch (`7b1f36f`) was
+fast-forwarded into `feature/v1.0.0`; the release placement of the section "Open" is thereby decided (1.0.0, not 1.0.1). The CHANGELOG entry, the release
+note's bullet, one sentence each in README, FORGE and the package README text and the known limitation about the second overlap (the muzzle-flare mask)
+are in the commit after the merge, which is the new build commit of 1.0.0: the cut of `b0a7c8a` is superseded, and the build, the gates, the host run and the
+cut are made again ([release-preparation-20261130.md](release-preparation-20261130.md) gets the section for it). Every text says that the fix is unit-tested
+and was not run in the game with BEAQO installed. The second overlap stays unchanged: its Warning is known from reading the sources only, and a claim
+about what a player's log contains is checked against a real log before it becomes a change (the rule of 2026-11-30).

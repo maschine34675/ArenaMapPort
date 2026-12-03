@@ -106,7 +106,7 @@ player or bot stood in one; no effect on sound is known); the teardown of Block'
 in the log in 0.7.0; no effect on picture or sound is known); the lamp flares bind lamps by position where a name repeats (needed for Fort; the other maps
 bind as before); the log no longer carries a warning for the known missing impact sounds of books and
 cardboard; developer test and comparison switches are ignored outside developer mode even when an old developer configuration has them on; and the server prints one line
-for the registered maps instead of one per map. No public setting changed. On the test host the developer ran the release build with developer mode on: each of the nine maps once without bots, Fort and Skybridge once with bots, and the hideout; the server printed its one line, the developer-mode test hold and the score-monitor demo worked, and the mod's own log held no warning or error. Outside developer mode these changes were not run: that the developer switches stay off there rests on code review and unit tests.
+for the registered maps instead of one per map. No public setting changed. With the map pack BEAQO 1.1 installed beside this mod, the maps with server time started at noon whatever time was selected, and Equator could start at noon after a night selection (BEAQO carries a copy of this mod's time-of-day code that also acted on these maps); this mod's code now runs after that copy, so its noon entry no longer wins. This fix is unit-tested and was not run in the game with BEAQO installed. On the test host the developer ran the release build in the default mode (developer mode off, a default configuration without developer settings): each of the nine maps once without bots, Fort and Skybridge once with bots, and the hideout; the server printed its one line, the diagnostic hotkeys of developer mode did nothing, and the mod's own log held no warning or error. The developer-mode tools (the test hold of the gates, the score-monitor demo) were run on an earlier build of this release with developer mode on. That a developer switch left on in an old developer configuration stays off in the default mode rests on code review and unit tests: the test host held no such old configuration.
 
 Chop Shop is new in 0.6.0 (Arena's `Arena_AutoService`, shown in the game as "Arena: Chop Shop").
 Its ambient sound mix is a computed start value; the author listened to the map on
@@ -398,8 +398,8 @@ own picture was never compared, and a destroyable lamp that is shot keeps its ar
 
 The game's own `errors.log` (in its `Logs` folder, not the BepInEx log) gets about ten harmless lines per raid on a ported map, such as
 `WeatherObstacle.Instance is null` or `Invalid windSettings`: these are the game's messages about a scene without the usual weather and
-season objects. The host checks of this release ran with developer mode on (it is off by default); no raid in the default mode
-was run with the release build (the newest such raids are from October 2026).
+season objects. The release build's host run was made in the default mode (developer mode off);
+the earlier host checks of this release ran with developer mode on.
 
 EFT's own sound bundle has no impact sounds for the Books and CardBoard
 prop types, so 39 Equator props (shoes, books, blue cups, a road cone, pizza boxes

@@ -1,6 +1,8 @@
 # HANDOFF — dated working state
 
-## Time-of-day guard next to BEAQO 1.1, on `fix/beaqo-time-guard` - 2026-12-03
+## Time-of-day guard next to BEAQO 1.1: MERGED into 1.0.0, the cut of `b0a7c8a` is superseded - 2026-12-03
+
+**Request (user, 2026-12-03, this session):** "ich habe jetzt mal die konfigurationsdateien von ArenaMapPort gelöscht, führe gerne einen tests ohne entwicklermodus durch. außerdem müsste der branch noch für 1.0.0 gemerged werden: fix/beaqo-time-guard". Done since: `fix/beaqo-time-guard` (`7b1f36f`) is fast-forwarded into `feature/v1.0.0`; the commit after it carries the CHANGELOG entry and the player texts and is the NEW build commit (the client DLL changed, so the build, the gates, the host run and the cut are made again; the host run in the default mode, the author having removed the mod's configuration files on GPU-2). The block "1.0.0 PREPARED, NOT PUBLISHED - 2026-11-30" below describes the superseded cut of `b0a7c8a` until the records commit that follows the new cut. Items 1 and 4 of this block describe the state before the merge. Nothing is published.
 
 **Request (user, 2026-12-03, in the ArenaMode session):** "ja, setz das in ArenaMapPort um" (the fix for the time-of-day collision with BEAQO 1.1). Record: [beaqo-time-guard.md](docs/progress/beaqo-time-guard.md).
 

@@ -80,6 +80,11 @@ Full release note: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
 - **Render order of glass and cutouts on Fort and Skybridge** (found on the first host round; Air Pit already had this rule, now extended to both): a
   transparent shader recorded at the opaque queue gets its shader default back, so Skybridge's roof panes are no longer drawn dark and opaque. The six older
   maps other than Air Pit keep their recorded queue.
+- **The selected raid time next to BEAQO 1.1** (Sankese's map pack, `com.sankese.CWMapPort`): with both mods installed, the maps with server time started
+  at noon whatever time was selected, and Equator could start at noon after a night selection. BEAQO carries a copy of this mod's `InitWeather` prefix that
+  seeds a noon start time for every `arena_*` map. This mod's prefix now runs after that copy (and after any other copy at a normal priority) and, on a
+  server-time map, drops the foreign start time (one Debug line, for example `[TimeOfDay] arena_bay5: dropped the start time ...`). Unit-tested (21 cases, six hand
+  mutants); not run in the game with BEAQO installed.
 
 ### Changed (internal)
 
@@ -96,8 +101,8 @@ Full release note: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
 ### Known limitations
 
 - Fort and Skybridge: raids with and without bots, held gates, the hideout and all nine maps with bots in one process on the test host in development
-  states (28 to 29 November), no warning from this mod; every host run since 10 October 2026 ran with developer mode on, and the newest player-mode host
-  evidence is from 10 October 2026 (a startup log of 21 October, client 0.3.0). Not checked for Fort: single sounds by ear, rain, decals and ballistics by hit,
+  states (28 to 29 November), no warning from this mod; the host runs of this release up to 30 November 2026 ran with developer mode on, and the release
+  build's own host run was made in the default mode (developer mode off). Not checked for Fort: single sounds by ear, rain, decals and ballistics by hit,
   the border walls by contact, `born-11` beside the terrace fence, the grass by eye in wind and under foot, the sea from other sides and at night, the
   frame cost with the limiter lifted, the flares by eye lamp by lamp and at night, rain under ivy, a missing grass bundle, ArenaMode. Not checked for
   Skybridge: single sounds by ear, Skybridge by day and at dusk, rain under the platform roof, the train roofs and the 95 to 97 grass clumps without support,
@@ -105,11 +110,17 @@ Full release note: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
   the barbed wire by contact, bots at every row, ArenaMode.
 - Area lights: Arena's own picture was never compared; a scope beyond the fade distance (known deviation); a shot destroyable lamp keeps its area light;
   the lights on the six older maps were looked at by the developer at a few poses only; not checked: bots, a fight, a respawn, rain and fog with the
-  lights, the fallback paths on a host, player mode, Fika.
-- The final audit's fixes (quieter log, the developer-mode gates) ran on the test host only with developer mode on (the release build's run: the server's one line, the
-  test hold and the score-monitor demo in developer mode, no warning or error in the mod's log); that the developer switches stay off outside developer mode rests on
-  code review and unit tests, and no raid in the default mode was run with this release. Air Pit's and Iceberg's ceilings were looked at from one
+  lights, the fallback paths on a host, their look in the default mode (there they were built and removed without a fault on the release build's host run,
+  by the log), Fika.
+- The final audit's fixes (quieter log, the developer-mode gates): the release build's host run was made in the default mode (developer mode off, a default
+  configuration without developer settings: the server's one line, no warning or error in the mod's log, the diagnostic hotkeys inert); the developer-mode tools (the test hold, the
+  score-monitor demo) were run on an earlier build of this release with developer mode on; that a developer switch left on in an old developer configuration
+  stays off in the default mode rests on code review and unit tests (the test host held no such old configuration). Air Pit's and Iceberg's ceilings were looked at from one
   camera pose each by the developer, and the re-seed of an old saved Air Pit value is unit-tested only.
+- BEAQO 1.1 beside this mod: the time-of-day fix is unit-tested only (BEAQO was not installed on the test host). A second overlap is known from reading both
+  sources and is unchanged: both mods patch the muzzle-flare mask of the bloom effect with the same code, and by that reading the copy that patches second finds
+  nothing left to patch and would log one Warning (`[Flare] expected one native flare seed, found 0; muzzle exclusion disabled`; in this mod's log when BEAQO
+  patched first). Not seen in a log, and the picture should not change (not run).
 - DynamicMaps 1.3.0 in game: the loader on Iceberg and Factory, the seven older overviews once each (0.7.0) and Fort and Skybridge (29 November). No native
   raid on DynamicMaps 1.2.1 since the loader changed (offline contract check only). Not tested: choosing a pack by hand and its persistence, the minimap and
   peek views, ArenaMode and Domination, a forced load failure.

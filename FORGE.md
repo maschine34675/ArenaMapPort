@@ -80,7 +80,9 @@ are, "alle anderen passen"). The developer looked at the released maps' lights f
 
 Fixes that touch the older maps: the projection decals of Block no longer throw an error line at the end of some raids,
 and Iceberg no longer logs a warning line when you stand in some of its sound volumes (neither had a known effect on
-picture or sound).
+picture or sound). With the map pack BEAQO 1.1 installed beside this mod, the selected raid time is respected: BEAQO's copy of
+this mod's time-of-day code made the maps with server time start at noon, and could do the same to Equator after a night
+selection (the fix is unit-tested and was not run in the game with BEAQO installed).
 
 Block is new in 0.7.0 (Arena's `Arena_Yard`). The author looked at the map and listened to it on 21 November 2026,
 night included, and approved it ("sieht gut aus, auch nachts, ist dann halt wie die anderen maps im außenbereich
@@ -235,11 +237,11 @@ stays unchanged. Equator Day and the other eight maps are unaffected.
 - Fort and Skybridge ran on the test host in raids with and without bots, with their gates held and released (the gate sounds were
   logged on the test host; separately, the author found the volume of the gate sounds fine, "tor-lautstärke passt", 30 November 2026,
   naming no map), but have had fewer raids than the older maps, and the release build's own host run
-  (developer mode on) covered each of the nine maps once without bots, Fort and Skybridge once with bots, and the hideout. Fort's and Skybridge's look beyond the quoted sentences, single sounds, the grass on them by eye, and any ArenaMode match are not
+  (default mode, developer mode off) covered each of the nine maps once without bots, Fort and Skybridge once with bots, and the hideout. Fort's and Skybridge's look beyond the quoted sentences, single sounds, the grass on them by eye, and any ArenaMode match are not
   checked.
 - Arena's area lights were never compared with Arena's own picture; a scope beyond a light's fade distance shows it off, and a shot lamp
-  keeps its light. The newest raids with the in-game developer mode off are older than the area lights; no raid with developer mode
-  off was run with the release build.
+  keeps its light. Their look was checked with the in-game developer mode on; with it off (the default) they were built and
+  removed without a fault on the release build's host run, by the log.
 - EFT's own `errors.log` (in the game's Logs folder) gets about ten harmless lines per raid on a ported map, EFT's messages about a
   scene without its usual weather and season objects.
 - Fika compatibility has not been verified.

@@ -883,7 +883,9 @@ class BuildTests(FakeRepoCase):
                 # upgrade rule, log hygiene and the known limitation about the game's own log
                 self.assertIn("Upgrading from 0.7.0: no file has to be deleted by hand; extract the whole ZIP over the old files", readme)
                 self.assertIn("The game's own errors.log (the game's Logs folder, not the BepInEx log) shows about ten harmless lines per raid on a ported map", readme)
-                self.assertIn("the newest raids in player mode on record are from October 2026", readme)
+                self.assertIn("release build's host run of the nine maps was made in the default mode (developer mode off)", readme)
+                self.assertIn("With the map pack BEAQO 1.1 installed beside this mod, the selected raid time is respected", readme)
+                self.assertIn("that fix is unit-tested and was not run in the game with BEAQO installed", readme)
                 self.assertLess(readme.index("Upgrading from 0.7.0"), readme.index("Included locations:"))
 
     def test_selection_artwork_is_byte_identical_and_core_only(self):
