@@ -532,3 +532,9 @@ The release build is `1.0.0+481c018` since 2026-12-03 (the BEAQO time-of-day fix
 GPU-2 that day with developer mode OFF: Fort once without bots (overview opened) and once with bots, Skybridge once without bots (overview opened) and
 twice with bots (scavs walking on both maps, a PMC pair in the second Skybridge raid), with no Warning or Error line of the mod. Details: [release-preparation-20261130.md](release-preparation-20261130.md),
 section "2026-12-03 - A fourth build". Nothing is published.
+
+## 2026-12-03 - Released with 1.0.0
+
+Fort is released: 1.0.0 was published on 2026-12-03 on the user's word (build `481c018`; links, scan and the publication steps in
+[release-preparation-20261130.md](release-preparation-20261130.md), sections "2026-12-03 - Published" and "After the publication commit"). What this
+record lists as not checked stays not checked.

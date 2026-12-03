@@ -3,7 +3,8 @@
 The first release with Fort (`arena_prison`) and Skybridge (`arena_railwaystation`), maps eight and nine: the nine maps that ship. This record holds what the
 preparation of 2026-11-30 did after the final audit ([final-audit-20261130.md](final-audit-20261130.md)): the version and the texts, three builds with their
 gates and host runs, the cut, and what is still open. **Nothing is published:** no VirusTotal scan, no upload, no tag, no merge, no push, no GitHub call;
-0.7.0 stays the published release. Publication waits for the user's explicit word.
+0.7.0 stays the published release. Publication waits for the user's explicit word. (State of 30 November. 1.0.0 was published on 2026-12-03: see the
+sections of that date at the end, "A fourth build", "Published" and "After the publication commit".)
 
 **Whose word this step rests on.** User, 2026-11-30 (the last sentence of the message quoted in the audit record): "ansonsten würde ich sagen ist das ganze
 release bereit". The LEAD takes it as the word to PREPARE 1.0.0 (umbrella S10, S11, S12 and the cut of S13); it is not the publication word, and nothing here
@@ -388,3 +389,22 @@ entry; ArenaMode's entries for Fort and Skybridge and its whitelist pin; the sta
 it is installed; whether to tell BEAQO's author about the copied prefix (the fix's record, "For Sankese"); the other session's branch `fix/beaqo-time-guard`
 and its worktree `D:\ArenaMapPort-BeaqoTimeGuard` (merged, not removed by this session); developer mode, which is off on GPU-2 since the configuration files are
 gone (and wherever else they were removed) until it is switched on again.
+
+## 2026-12-03 - Published
+
+User, 2026-12-03 (evening), in answer to the report of the renewed preparation: "go, veröffentlichen. branch und worktree können gelöscht werden". This is the publication word for 1.0.0 and the word to delete the merged branch `fix/beaqo-time-guard` with its worktree.
+
+- **Before anything:** tree clean at `7d45f52`; the two staged DLLs have the SHA-256 values of the table above; no build was run after the cut.
+- **Scan** (`python tools/release/scan_virustotal.py --version 1.0.0`, 17:38 to 17:44; record `work/releases/1.0.0/virustotal.json`, ignored): both DLLs
+  were unknown to VirusTotal and were uploaded by the tool; client 0 malicious, 0 suspicious of 73 engines (2026-12-03T16:38:06Z), server 0 malicious, 0 suspicious of 73 engines (2026-12-03T16:43:32Z); `VIRUSTOTAL_SCAN_CLEAN 1.0.0`.
+- **Verify and upload:** `make_release_zips.py --verify-only work/releases/1.0.0/pixeldrain-481c018`: `RELEASE_ZIPS_VERIFIED 1.0.0 (single ZIP)`; the
+  upload tool's dry run, then `upload_pixeldrain.py --version 1.0.0 --release-dir work/releases/1.0.0/pixeldrain-481c018 --timeout 300` (log
+  `work/releases/1.0.0-upload-481c018.log`, record `pixeldrain.json` in the cut folder, uploaded 2026-12-03T17:12:20Z): list https://pixeldrain.com/l/qZkNzwUj, ZIP https://pixeldrain.com/u/KJEH6YHv (direct
+  https://pixeldrain.com/api/file/KJEH6YHv?download), checksum file https://pixeldrain.com/u/5zCRBnwG. The superseded folder `pixeldrain-b0a7c8a` was not uploaded and is still on disk.
+- **Clean-up on the user's word:** the worktree `D:\ArenaMapPort-BeaqoTimeGuard` was clean, its branch an ancestor of `feature/v1.0.0`, and no process ran
+  from it; `git worktree remove`, then `git branch -d fix/beaqo-time-guard` (was `7b1f36f`). The other session's worktree `D:\ArenaMapPort-HiredOpsBay5` is
+  untouched.
+- **The publication commit** (texts and records only): the release note without its checklist comment and with its ten placeholders filled (date, four
+  links, the scan date and the four VirusTotal fields), the CHANGELOG heading `1.0.0 - 2026-12-03`, the manifest's contract (published), AGENTS.md,
+  HANDOFF.md, the index, the plan and the map records. The merge into `main`, the tag `v1.0.0` on this commit, the push and the GitHub release follow it;
+  what they produced is in the next section.

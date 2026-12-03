@@ -238,6 +238,8 @@ offers a map is its decision; no ArenaMode match was run from this project on Ch
 
 *Status 2026-12-03 (the user's word of that day: the default-mode test and the merge of `fix/beaqo-time-guard` into 1.0.0):* the fix is merged, the build commit is `481c018`, S12 was repeated on it with the host run in the default mode, and the cut of S13 was made again (`work/releases/1.0.0/pixeldrain-481c018/maschine-ArenaMapPort-1.0.0.zip`, 9,804,422,999 B); the cut of `b0a7c8a` is superseded. The scan, the upload and S14 still wait for the user's explicit publication word.
 
+*Status 2026-12-03 (evening; the user's word: "go, veröffentlichen. branch und worktree können gelöscht werden"):* S13 (scan, upload) and S14 (the publication commit, the fast-forward of `main`, tag `v1.0.0`, the push, the GitHub release) are done; 1.0.0 is PUBLISHED. Of S15 the merged branch `fix/beaqo-time-guard` and its worktree are removed; `feature/v1.0.0` stays until the user says otherwise. Open user items: HANDOFF.md, top block.
+
 **S11. Version 1.0.0 sites.** Depends on: S10.
 `ArenaMapPort.Client.csproj:23`, `ArenaMapPort.Server.csproj:35`, `Plugin.cs:30` (`PluginVersion`), `ModMetadata.cs:15`, and the stale-control literal `tools/tests/test_dll_versions.py:32`; then
 `validate_dll_versions.ps1` -> `DLL_VERSIONS_OK 1.0.0`. The packer reads the version from the agreeing csproj values. No code compares the plugin version, the status contract stays schema 1, SPT `~4.1.5`

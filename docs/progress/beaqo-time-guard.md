@@ -96,3 +96,6 @@ The build commit is `481c018`. On its host run without BEAQO (GPU-2, 2026-12-03,
 mod's, through `PrefixPatch()`; each of the twelve raids logged its `[TimeOfDay]` line (Equator `selected=CURR start=12:00`, the eight server-time maps
 `native server time and weather`) and none logged `dropped the start time`: without a foreign copy nothing changes, as designed. The fix itself stays
 unverified in the game until BEAQO is installed beside the mod.
+
+Released with 1.0.0 on 2026-12-03 (the user's word that evening). The branch `fix/beaqo-time-guard` and its worktree were removed on the same word. The
+in-game check next to BEAQO 1.1 and the second overlap stay open as described above.

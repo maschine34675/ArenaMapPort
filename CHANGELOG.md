@@ -6,7 +6,7 @@ oldest version that is still downloadable.
 Dates are ISO dates (the newest entry may read "unreleased" while a version is prepared). Each entry links its full release note (download links, checksums, install and upgrade steps),
 and the settings text is in the [README](README.md).
 
-## 1.0.0 - unreleased
+## 1.0.0 - 2026-12-03
 
 Full release note: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
 

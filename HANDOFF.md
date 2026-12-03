@@ -1,6 +1,16 @@
 # HANDOFF — dated working state
 
-## 1.0.0 PREPARED on build `481c018`, NOT PUBLISHED - 2026-12-03
+## 1.0.0 PUBLISHED - 2026-12-03
+
+**Request (user, 2026-12-03, evening):** "go, veröffentlichen. branch und worktree können gelöscht werden". Record: [release-preparation-20261130.md](docs/progress/release-preparation-20261130.md), sections "2026-12-03 - Published" and "After the publication commit".
+
+1. **Published:** Pixeldrain list https://pixeldrain.com/l/qZkNzwUj, ZIP https://pixeldrain.com/u/KJEH6YHv (direct https://pixeldrain.com/api/file/KJEH6YHv?download), checksum https://pixeldrain.com/u/5zCRBnwG. Tag `v1.0.0` on the publication commit, `main` fast-forwarded and pushed, GitHub release "ArenaMapPort 1.0.0" (https://github.com/maschine34675/ArenaMapPort/releases/tag/v1.0.0) with the note as its body and the `.sha256` as its only asset. Build commit `481c018`; the ZIP is 9,804,422,999 B (486 files and 4 generated entries), SHA-256 `8f38f429e1ad6526d1e54d09a899b755d4f52737ae051db3ae1c2674259ae36b`; VirusTotal 0 of 73 for both DLLs.
+2. **Cleaned up on the user's word:** the merged branch `fix/beaqo-time-guard` and its worktree `D:\ArenaMapPort-BeaqoTimeGuard`. Not touched: the other session's worktree `D:\ArenaMapPort-HiredOpsBay5`; the local branch `feature/v1.0.0` (merged, no word to delete it); the superseded cut folder `work/releases/1.0.0/pixeldrain-b0a7c8a`. Work continues on `main`.
+3. **What 1.0.0 was verified with, and what not:** the block below (the preparation of the same build): every gate, a host run in the default mode; not verified: the BEAQO fix in the game, an old developer configuration's switches in the default mode, an upgrade over an existing 0.7.0 configuration, bots on the seven older maps with the release build, ArenaMode matches on Chop Shop, Block, Fort and Skybridge, DynamicMaps 1.2.1 in game, Fika.
+4. **User items:** the Forge entry; ArenaMode's entries for Fort and Skybridge and its whitelist pin (it prints `version 1.0.0 differs from reviewed 0.7.0`); the stale body of the v0.5.0 GitHub release; an in-game check next to BEAQO 1.1 and the possible `[Flare]` Warning there; whether to write to BEAQO's author; `feature/v1.0.0` and the superseded cut folder; developer mode on GPU-2 (off since the configuration files are gone); Labs Replica as a later candidate; the Unity Hub sign-in before any Unity build after 2026-12-21.
+5. **Next work, if any:** a 1.0.1 would start from `main`; the release recipe with its lessons is PLAN-1.0.0 section 5 and the first two paragraphs of AGENTS.md "Release configuration" (the build-commit rule of the packer; a default-mode run needs the author to remove the configuration files; never demote a log line from a reading).
+
+## 1.0.0 PREPARED on build `481c018` - 2026-12-03 (history: published the same evening, the block above)
 
 **Request (user, 2026-12-03):** "ich habe jetzt mal die konfigurationsdateien von ArenaMapPort gelöscht, führe gerne einen tests ohne entwicklermodus durch. außerdem müsste der branch noch für 1.0.0 gemerged werden: fix/beaqo-time-guard". Both are done; it is not the publication word. Record: [release-preparation-20261130.md](docs/progress/release-preparation-20261130.md), section "2026-12-03 - A fourth build".
 
@@ -13,7 +23,7 @@
 
 The blocks below are history: the BEAQO block describes the branch and its merge, the block of 2026-11-30 the superseded cut of `b0a7c8a`.
 
-## Time-of-day guard next to BEAQO 1.1: MERGED into 1.0.0, the cut of `b0a7c8a` is superseded - 2026-12-03
+## Time-of-day guard next to BEAQO 1.1: MERGED into 1.0.0, the cut of `b0a7c8a` is superseded - 2026-12-03 (history: released with 1.0.0)
 
 **Request (user, 2026-12-03, this session):** "ich habe jetzt mal die konfigurationsdateien von ArenaMapPort gelöscht, führe gerne einen tests ohne entwicklermodus durch. außerdem müsste der branch noch für 1.0.0 gemerged werden: fix/beaqo-time-guard". Done since: `fix/beaqo-time-guard` (`7b1f36f`) is fast-forwarded into `feature/v1.0.0`; the commit after it carries the CHANGELOG entry and the player texts and is the NEW build commit (the client DLL changed, so the build, the gates, the host run and the cut are made again; the host run in the default mode, the author having removed the mod's configuration files on GPU-2). The block "1.0.0 PREPARED, NOT PUBLISHED - 2026-11-30" below describes the superseded cut of `b0a7c8a`; the state after the new cut is the block above. Items 1 and 4 of this block describe the state before the merge. Nothing is published.
 
