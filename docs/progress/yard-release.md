@@ -660,3 +660,10 @@ ArenaMode's Block entry (plan item 28) and its whitelist pin are the user's; not
 ## 2026-11-29 - After the release: a teardown Error at the end of some Block raids (fixed for 1.0.0)
 
 Found on GPU-2 while the 1.0.0 maps were host-run: at the end of two Block raids of 2026-11-29 (01:11 and 03:25) the Unity Log carried `ArgumentNullException ... _unity_self` from `NativeDecalRepairs+Runner.StopRenderer`, and Block's `[NativeDecals] ... renderer removed` line was missing. The same code shipped with 0.7.0, so a released install can log that Error at the end of a Block raid, depending on load timing (a race with EFT's own decal buffer rebuild; no effect on what is drawn is known). Earlier host checks filtered the log by the mod's source and did not see it. Finding, cause, fix and host run: [native-decals.md](native-decals.md), section "Teardown error at the end of some Block raids"; it belongs into the 1.0.0 changelog.
+
+## 2026-12-12 - Correction: the classification pass is not "nothing to do" on Block
+
+The bullet "Cost seen in the first raid of the day" (section of 2026-11-21) calls the `[IndoorSurface] map=arena_yard enabled=False meshes=0 ... elapsedMs=1084`
+pass one "with nothing to do there". It has work to do: `enabled=False` names only Bay5's mixed-mesh surface repair, and the line after it in the same logs reads
+`[IndoorFloorSmoothness] map=arena_yard classified: floorLike=909 indoor=389 materialClones=745` (389 renderers with halved gloss on cloned materials). The cost
+of that pass (one GPU stall per cover sample) and its fix are in [indoor-cover-snapshot.md](indoor-cover-snapshot.md).

@@ -932,7 +932,14 @@ the log; the user uses it to point at things.
 - IndoorFloorSmoothness classification freeze (pre-existing, seen again 2026-10-29): `IndoorFloorSmoothnessRepairs.Classify` runs on the main thread
   about 10 s into every raid and blocks it for 2-3 s on Air Pit and Bowl (GPU-2 log of 14:34: 2,593 ms Air Pit, 3,130 ms Bowl; 21:04-21:05 on `52c8a28`: 1,815 and 2,936 ms; older logs 1,755-3,006 ms).
   It is logged at Debug as `[IndoorSurface] map=... elapsedMs=`. It is not the crowd and not a regression of a given build; a candidate for a worker or
-  a time-sliced scan, and the first thing to rule out when a raid shows a hitch about 10 s after its start.
+  a time-sliced scan, and the first thing to rule out when a raid shows a hitch about 10 s after its start. **Cause found 2026-12-12**
+  ([indoor-cover-snapshot.md](docs/progress/indoor-cover-snapshot.md); offline, NOT host-run yet): every map but Bay5 read each cover sample with its own 1x1
+  `ReadPixels` of the 4096 x 4096 depth photo (`TrySampleDepthAtWorldPoint`), 25 GPU stalls per floor-like renderer (Fort 12,575, 0.6 to 1.3 s in ArenaMode's
+  team assembly; about 1.6 to 1.9 ms per floor-like renderer on every map, Bay5 with its one snapshot 0.5 to 0.7). `Classify` now samples one
+  `CaptureDepthSnapshot` on every map and keeps the per-texel read only as the fallback when no snapshot can be taken; the `classified:` line ends with
+  `cover=snapshot|texel snapshotMs=N`. `enabled=False` on the `[IndoorSurface]` line names only Bay5's surface repair: the whole-renderer classification
+  runs on every rig map and changes materials there (Fort 269 renderers, Block 389), so it is never "nothing to do". Never sample a render texture per
+  point in a loop; one readback, then CPU samples. The scene walk, the material clones and the photo re-render stay in that one frame.
 - UnityFS blocks (2026-10-29, [equator-noise-bundle-block.md](docs/progress/equator-noise-bundle-block.md); cause found offline from the user's NoiseProbe
   captures, fix host-verified by numbers on GPU-2 on 2026-10-30, not listened to): a block whose compression flag is set but whose csize == usize is played RAW by Unity's player (inferred from the
   data, R2 0.92, not read from Unity's source), so the LZ4 token stream reaches whatever reads that range. In Equator's scenes bundle it was block 6657 of

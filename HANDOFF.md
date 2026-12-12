@@ -1,5 +1,13 @@
 # HANDOFF — dated working state
 
+## Indoor floor classification hitch fixed offline - 2026-12-12 (NOT host-run, NOT merged)
+
+**Request:** ArenaMode measured on GPU-2 (2026-12-11, Fort, Team Deathmatch 10v10) that the longest frame of every team assembly (28 of 28) is this mod's `[IndoorSurface] ... elapsedMs=` pass, 0.6 to 1.3 s in one frame 4 to 5 s after the match start. The owner saw the plan and answered "Yes, implement". Record: [indoor-cover-snapshot.md](docs/progress/indoor-cover-snapshot.md).
+
+1. **Cause:** `IndoorFloorSmoothnessRepairs.Classify` read every cover sample with its own 1x1 `ReadPixels` of the depth photo on every map but Bay5: 25 GPU stalls per floor-like renderer (Fort 12,575). All rig maps pay it (about 1.6 to 1.9 ms per floor-like renderer; Air Pit 2.7 s, Bowl about 3 s). The pass is NOT a no-op where it logs `enabled=False` (that is only Bay5's surface repair): it re-glosses 269 renderers on Fort.
+2. **Fix (branch `claude/youthful-haslett-52e03f`, worktree `.claude/worktrees/youthful-haslett-52e03f`, local commit only):** `Classify` samples one `CaptureDepthSnapshot` on every map (Bay5 has done so since September); the per-texel read stays as the fallback when no snapshot can be taken; the `classified:` line ends with `cover=snapshot|texel snapshotMs=N`; the `[IndoorSurface]` line is unchanged. Five source pins (`IndoorCoverSnapshotSourcePinTests`); .NET 4,273 of 4,273; client builds clean.
+3. **Open, on the owner's word:** merge into `main`, a client Release build in the main checkout, `deploy-to-spt.ps1 -DllOnly`, and the host check of the record (nine plain raids: the `classified:` integers unchanged per map with `cover=snapshot`, `elapsedMs` down; optionally a one-off uncommitted A/B of both reads); then ArenaMode's Fort burst rows again. A 1.0.1 release would carry it; nothing is released.
+
 ## 1.0.0 PUBLISHED - 2026-12-03
 
 **Request (user, 2026-12-03, evening):** "go, veröffentlichen. branch und worktree können gelöscht werden". Record: [release-preparation-20261130.md](docs/progress/release-preparation-20261130.md), sections "2026-12-03 - Published" and "After the publication commit".

@@ -31,6 +31,11 @@ namespace ArenaMapPort.Client
     /// Bay5's IndoorSurfaceRepair additionally separates covered upward floor portions of mixed
     /// building meshes, with independent linear reflection/smoothness controls. See
     /// docs/progress/bay5-indoor-materials.md for the native comparison and boundary limitations.
+    ///
+    /// Cost (2026-12-12, docs/progress/indoor-cover-snapshot.md): the pass runs in ONE frame a few seconds
+    /// after the raid started. Its cover samples read one CPU copy of the depth photo on every map
+    /// (<see cref="RainCoverRepairs.CaptureDepthSnapshot"/>); until then only Bay5 did, and every other map
+    /// stalled the GPU once per sample (0.6 to 2.7 s in that frame, by the map's floor-like renderer count).
     /// </summary>
     internal static class IndoorFloorSmoothnessRepairs
     {
@@ -285,6 +290,7 @@ namespace ArenaMapPort.Client
             var floorDetails = new List<MeshRenderer>();
             Texture2D scratch = null;
             RainCoverRepairs.DepthSnapshot roof = null;
+            long snapshotMs = -1;
             try
             {
                 scratch = new Texture2D(1, 1, TextureFormat.RFloat, false, true);
@@ -294,11 +300,30 @@ namespace ArenaMapPort.Client
                 float multiplier = WeatherRig.IndoorFloorSmoothnessForCurrentMap();
                 float reflection = WeatherRig.IndoorReflectionStrengthForCurrentMap(); // §20.2
                 bool surfaceRepair = WeatherRig.IndoorSurfaceRepairForCurrentMap();
+                // 2026-12-12 (docs/progress/indoor-cover-snapshot.md): ONE CPU copy of the depth photo for every map,
+                // not only for Bay5's surface repair. Without it every cover sample of the whole-renderer path was its
+                // own 1x1 ReadPixels from the GPU (TrySampleDepthAtWorldPoint): 25 GPU stalls per floor-like renderer,
+                // 12,575 on Fort, 0.6 to 1.3 s in this one frame (2.7 s on Air Pit). The snapshot is read at the same
+                // texel through the same WorldXZToTexel / RainUnderRoofModel functions, so every covered count stays
+                // the same. When no snapshot can be taken, the whole-renderer path keeps the per-texel reads (the old
+                // behaviour, slow but unchanged in result); the surface repair still waits for a photo as before.
+                var snapshotTimer = System.Diagnostics.Stopwatch.StartNew();
                 if (surfaceRepair)
                 {
                     roof = RainCoverRepairs.CaptureDepthSnapshot(map);
                     if (roof == null) return; // retry after the donor has a valid, bounded depth photo
                 }
+                else
+                {
+                    try { roof = RainCoverRepairs.CaptureDepthSnapshot(map); }
+                    catch (Exception e)
+                    {
+                        roof = null;
+                        Plugin.Log.LogWarning($"[IndoorFloorSmoothness] map={map.Key} depth snapshot failed " +
+                            $"({e.GetType().Name}: {e.Message}); sampling the photo texel by texel instead (one long frame).");
+                    }
+                }
+                snapshotMs = snapshotTimer.ElapsedMilliseconds;
                 // Cache actual coordinates (no rounding across roof edges); shared LOD floor topology
                 // then reuses the readback while different-height floors compare their own roof clearance.
                 var roofSamples = new Dictionary<(float x, float z), (bool found, float height)>();
@@ -513,7 +538,8 @@ namespace ArenaMapPort.Client
             Plugin.Log.LogDebug($"[IndoorFloorSmoothness] map={map.Key} classified: floorLike={floorLike} " +
                 $"indoor={indoor} materialClones={clones} multiplier={WeatherRig.IndoorFloorSmoothnessForCurrentMap():0.00} " +
                 $"reflection={WeatherRig.IndoorReflectionStrengthForCurrentMap():0.00} " +
-                $"coverPercent={WeatherRig.IndoorCoverPercentForCurrentMap()} grid={CoverGrid}x{CoverGrid}");
+                $"coverPercent={WeatherRig.IndoorCoverPercentForCurrentMap()} grid={CoverGrid}x{CoverGrid} " +
+                $"cover={(roof != null ? "snapshot" : "texel")} snapshotMs={snapshotMs}");
             if (DeveloperOptions.Enabled && indoor > 0)
             {
                 Plugin.Log.LogDebug($"[IndoorFloorSmoothness] map={map.Key} indoor renderer(s) " +

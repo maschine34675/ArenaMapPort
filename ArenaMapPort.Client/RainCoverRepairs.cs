@@ -1464,9 +1464,11 @@ namespace ArenaMapPort.Client
             finally { RenderTexture.active = previous; }
         }
 
-        // §19 — the shared entry point IndoorFloorSmoothnessRepairs' classifier calls. Caller owns
-        // `scratch` (reused across a whole 3x3-per-renderer classification pass, unlike BuildDepthReadback's
-        // own single-call scratch below) so a floor-like-renderer scan doesn't allocate/destroy a Texture2D
+        // §19 — the per-texel read IndoorFloorSmoothnessRepairs' classifier used for every cover sample until
+        // 2026-12-12. Each call is a 1x1 ReadPixels, i.e. one GPU stall: the classifier now samples
+        // CaptureDepthSnapshot and reaches this only as its fallback when no snapshot can be taken
+        // (docs/progress/indoor-cover-snapshot.md). Caller owns `scratch` (reused across a whole pass, unlike
+        // BuildDepthReadback's own single-call scratch below) so a scan doesn't allocate/destroy a Texture2D
         // per sample.
         internal static bool TrySampleDepthAtWorldPoint(ArenaMapDescriptor map, Texture2D scratch,
             float worldX, float worldZ, out bool nothingPhotographed, out float height)
