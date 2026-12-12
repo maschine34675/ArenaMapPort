@@ -94,3 +94,59 @@ the 506 material clones, still in one frame, plus the unchanged photo re-render.
 **Correction to [yard-release.md](yard-release.md)** (its "Cost seen in the first raid of the day" bullet of 2026-11-21 says the pass had
 "nothing to do there"): it does. The same logs read `[IndoorFloorSmoothness] map=arena_yard classified: floorLike=909 indoor=389
 materialClones=745`; `enabled=False` is only the Bay5 surface repair.
+
+## 2026-12-12 (evening) - Host check on GPU-2: same result on all nine maps, the pass 126 to 372 ms
+
+Owner's word: "Yes, run host check". `main` (local, NOT pushed) was fast-forwarded to `59da19a`; a client Release build with
+`ArenaMapPortDllOnly=true` in the main checkout (0 warnings, 0 errors; staged client DLL SHA-256 `09159003...62b8e1`) went to the host with
+`deploy-to-spt.ps1 -SptRoot 'D:\SPT41' -DllOnly -DllTarget Client` (dry run first; the server DLL was not touched). Two rounds, each nine plain PMC
+raids without bots in ONE EFT process (`gpu-run raid --mode pmc --map <map> --bots none --perf 12`, then `gpu-run leave`), in the order
+Equator, Bay5, Air Pit, Bowl, Iceberg, Chop Shop, Block, Fort, Skybridge.
+
+**Round 1, strict equality (17:52 to 18:04, EFT instance started 17:51):** an UNCOMMITTED A/B build of the worktree (built with the no-stage
+targets, copied into `dist/` and deployed the same way; SHA-256 `d6b8c351...4c2ca2`): in `CountCoveredSamples`, whenever the snapshot was used,
+the same point was ALSO read per texel with `TrySampleDepthAtWorldPoint`, and the classified line got
+`ab: samples=N mismatches=M coveredDiffers=R texelMs=T` (a mismatch: a different `sampled` or `nothing` flag, or a height whose 32 bits differ;
+`coveredDiffers`: renderers whose covered count differs; `texelMs`: the time of the per-texel reads alone). The A/B code was reverted with
+`git checkout` right after the round and never committed.
+
+**Round 2, the committed build (18:06 to 18:18, EFT restarted with `gpu-run deploy-wait --game`, `17/17 identical`):** `dist/` and the host
+got the build of `59da19a` back (the saved copy, byte-identical, `09159003...`).
+
+| Map | classified (both rounds, identical) | A/B samples | mismatches | coveredDiffers | per-texel reads (A/B `texelMs`) | `elapsedMs` now | `snapshotMs` now | perf window max now (A/B round) |
+|---|---|---|---|---|---|---|---|---|
+| Equator | floorLike=652 indoor=1122 materialClones=1618 | 16,300 | 0 | 0 | 722 | 163 | 30 | 447.3 ms* (960.4) |
+| Bay5 | floorLike=1043 indoor=618 materialClones=1022, meshes=32 triangles=21046 | 26,075 | 0 | 0 | 1,185 (not paid before either) | 372 | 28 | 456.2 ms (1,674.0) |
+| Air Pit | floorLike=1446 indoor=1369 materialClones=3020 | 36,150 | 0 | 0 | 1,644 | 180 | 41 | 23.5 ms** (1,966.7) |
+| Bowl | floorLike=1776 indoor=1088 materialClones=2149 | 44,400 | 0 | 0 | 3,191 | 195 | 37 | 321.5 ms (3,572.2) |
+| Iceberg | floorLike=832 indoor=648 materialClones=1161 | 20,800 | 0 | 0 | 1,482 | 161 | 43 | 246.9 ms (1,749.2) |
+| Chop Shop | floorLike=730 indoor=658 materialClones=1359 | 18,250 | 0 | 0 | 1,084 | 139 | 38 | 201.6 ms (1,309.7) |
+| Block | floorLike=909 indoor=389 materialClones=745 | 22,725 | 0 | 0 | 1,574 | 136 | 41 | 212.5 ms (1,809.1) |
+| Fort | floorLike=503 indoor=269 materialClones=506 | 12,575 | 0 | 0 | 858 | 126 | 44 | 10.8 ms** (1,050.8) |
+| Skybridge | floorLike=1057 indoor=819 materialClones=1704 | 26,425 | 0 | 0 | 1,652 | 153 | 47 | 209.0 ms (1,893.1) |
+
+Every line of round 2 ends with `cover=snapshot`; no `snapshot failed` line in either round. The perf window is `gpu-run`'s frames from 3 to 15 s
+after the raid timer started; the pass runs about 3 to 4 s after it, so the window holds it in most raids. Where it does, the window's maximum
+is the pass plus 52 to 126 ms (the photo re-render and the rest of that frame), the same overhead in both rounds.
+- `*` Equator: 447 ms is more than its pass (163 + about 60 ms): another frame in the same window, not identified (in round 1 it hid behind
+  the 960 ms pass).
+- `**` Air Pit and Fort: the window missed the pass in round 2 (it fell just before the window's start), so their frame lengths are not
+  measured by `--perf`; `elapsedMs` is.
+
+**What this shows.**
+1. The snapshot read is bit-identical to the per-texel read at every sampled point of all nine maps (223,700 points). The classified
+   integers are the same in both rounds and match the older host logs where those exist for the current packages (Fort, Iceberg, Block,
+   Skybridge, Air Pit). Equator and Bay5 differ from their September lines (`649/607/1103`, `1035/610/1008`): those came from older
+   packages and builds, and round 1 settles both maps here.
+2. The pass is 126 to 195 ms on the seven maps whose cost was the per-texel read, against 858 to 3,191 ms of per-texel reads in the same
+   pass (Fort 126 ms; its pre-fix median in the host logs was 935 ms, ArenaMode's 28 matches 627 to 1,277). The snapshot copy itself is
+   28 to 47 ms. Bay5 did not change (it used the snapshot before; 372 ms now, 564 to 755 in September with an older package).
+3. Clean: both processes show 0 Warning and 0 Error lines from the mod, and none from any source naming ArenaMapPort (`uibridge_log file=true
+   level=warning contains=ArenaMapPort` for round 2, `gpu-run log --session previous` for round 1). Per raid, `gpu-run` reports
+   `warnings 0; errors 0` (Equator: `warnings 0 from mods, 4 Unity Log`).
+
+**Not checked:** ArenaMode's team assembly (the owner's Fort burst rows, item 3 of the recipe above); Air Pit's and Fort's frame length by
+`--perf`; Equator's other 447 ms frame; developer mode (its extra reject and name lists were off); bots; Fika.
+
+**State after the check:** GPU-2 (and the `D:\SPT41` mirror) runs the client build of `59da19a`, and `dist/` in the main checkout holds it:
+it is no longer the released `1.0.0+481c018` client DLL. The server DLL is the released one. Nothing was pushed.

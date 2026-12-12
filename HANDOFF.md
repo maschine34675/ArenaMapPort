@@ -1,12 +1,13 @@
 # HANDOFF — dated working state
 
-## Indoor floor classification hitch fixed offline - 2026-12-12 (NOT host-run, NOT merged)
+## Indoor floor classification hitch fixed and host-checked - 2026-12-12 (local `main`, NOT pushed)
 
 **Request:** ArenaMode measured on GPU-2 (2026-12-11, Fort, Team Deathmatch 10v10) that the longest frame of every team assembly (28 of 28) is this mod's `[IndoorSurface] ... elapsedMs=` pass, 0.6 to 1.3 s in one frame 4 to 5 s after the match start. The owner saw the plan and answered "Yes, implement". Record: [indoor-cover-snapshot.md](docs/progress/indoor-cover-snapshot.md).
 
 1. **Cause:** `IndoorFloorSmoothnessRepairs.Classify` read every cover sample with its own 1x1 `ReadPixels` of the depth photo on every map but Bay5: 25 GPU stalls per floor-like renderer (Fort 12,575). All rig maps pay it (about 1.6 to 1.9 ms per floor-like renderer; Air Pit 2.7 s, Bowl about 3 s). The pass is NOT a no-op where it logs `enabled=False` (that is only Bay5's surface repair): it re-glosses 269 renderers on Fort.
 2. **Fix (branch `claude/youthful-haslett-52e03f`, worktree `.claude/worktrees/youthful-haslett-52e03f`, local commit only):** `Classify` samples one `CaptureDepthSnapshot` on every map (Bay5 has done so since September); the per-texel read stays as the fallback when no snapshot can be taken; the `classified:` line ends with `cover=snapshot|texel snapshotMs=N`; the `[IndoorSurface]` line is unchanged. Five source pins (`IndoorCoverSnapshotSourcePinTests`); .NET 4,273 of 4,273; client builds clean.
-3. **Open, on the owner's word:** merge into `main`, a client Release build in the main checkout, `deploy-to-spt.ps1 -DllOnly`, and the host check of the record (nine plain raids: the `classified:` integers unchanged per map with `cover=snapshot`, `elapsedMs` down; optionally a one-off uncommitted A/B of both reads); then ArenaMode's Fort burst rows again. A 1.0.1 release would carry it; nothing is released.
+3. **Host check done (owner: "Yes, run host check"; record section "2026-12-12 (evening)"):** `main` fast-forwarded to `59da19a` (local, NOT pushed), client built DllOnly in the main checkout and deployed with `-DllOnly -DllTarget Client`. Round 1, an UNCOMMITTED A/B build that read every sample both ways: 0 mismatches in 223,700 points on all nine maps, the same `classified:` integers. Round 2, the committed build: the same integers, `cover=snapshot`, the pass 126 to 195 ms on the seven formerly per-texel maps (Fort 126, was a median of 935; Bowl 195, its per-texel reads alone 3,191), Bay5 unchanged at 372; snapshot copy 28 to 47 ms; 0 Warning and 0 Error lines of the mod in 18 raids.
+4. **State:** GPU-2 and `dist/` hold the client build of `59da19a`, not the released `1.0.0+481c018` client DLL (the server DLL is the released one). **Open, on the owner's word:** push `main`; ArenaMode's Fort burst rows again (the assembly's "max frame"); a 1.0.1 release would carry it; nothing is released.
 
 ## 1.0.0 PUBLISHED - 2026-12-03
 

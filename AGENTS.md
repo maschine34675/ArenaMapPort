@@ -933,7 +933,7 @@ the log; the user uses it to point at things.
   about 10 s into every raid and blocks it for 2-3 s on Air Pit and Bowl (GPU-2 log of 14:34: 2,593 ms Air Pit, 3,130 ms Bowl; 21:04-21:05 on `52c8a28`: 1,815 and 2,936 ms; older logs 1,755-3,006 ms).
   It is logged at Debug as `[IndoorSurface] map=... elapsedMs=`. It is not the crowd and not a regression of a given build; a candidate for a worker or
   a time-sliced scan, and the first thing to rule out when a raid shows a hitch about 10 s after its start. **Cause found 2026-12-12**
-  ([indoor-cover-snapshot.md](docs/progress/indoor-cover-snapshot.md); offline, NOT host-run yet): every map but Bay5 read each cover sample with its own 1x1
+  ([indoor-cover-snapshot.md](docs/progress/indoor-cover-snapshot.md); host-checked on GPU-2 the same evening: an A/B build read 223,700 points both ways on the nine maps with 0 mismatches, and the committed build runs the pass in 126 to 195 ms where it was per-texel, Bay5 unchanged at 372; ArenaMode's assembly not re-measured): every map but Bay5 read each cover sample with its own 1x1
   `ReadPixels` of the 4096 x 4096 depth photo (`TrySampleDepthAtWorldPoint`), 25 GPU stalls per floor-like renderer (Fort 12,575, 0.6 to 1.3 s in ArenaMode's
   team assembly; about 1.6 to 1.9 ms per floor-like renderer on every map, Bay5 with its one snapshot 0.5 to 0.7). `Classify` now samples one
   `CaptureDepthSnapshot` on every map and keeps the per-texel read only as the fallback when no snapshot can be taken; the `classified:` line ends with
