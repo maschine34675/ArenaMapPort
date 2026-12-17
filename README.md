@@ -29,7 +29,7 @@ Equator and Bay5 also have restored dust. Equator, Bay5, Bowl, Chop Shop, Fort a
 lamp flares; Air Pit, Iceberg and Block do not. Bay5 includes its harbor background and
 water, and Iceberg and Fort their seas. Bowl, Iceberg, Block, Fort and Skybridge show Arena's own grass (below).
 
-**1.0.1** is a small update to 1.0.0: two fixes and one precaution; the distribution files differ from 1.0.0 in the two DLLs only. For everybody: in 1.0.0 and every release
+**1.0.1** is a small update to 1.0.0: two fixes, one precaution and key files for Arena 0.6.3.0.49246. The distribution has the same 486 files as 1.0.0; the two DLLs and four key files differ and 480 files are identical. For everybody: in 1.0.0 and every release
 before it, the picture froze once for one long frame, about 0.6 to 3 seconds depending on the map, a few seconds after a raid started (Bay5 never had the long freeze; its pass already read one copy and takes about 0.4 s). One pass of the mod
 read its samples one by one from the graphics card; it now reads them from one copy of the image the mod renders to find out what lies under a roof (the depth photo), and the pass took 126 to 195 ms on the other eight maps when it was measured on the test
 host on 12 December 2026. A short hitch remains, and the picture is unchanged (the same floors are picked).
@@ -46,12 +46,19 @@ settings, not measured). Without the winter event and such a mod, the zone numbe
 The precaution: three bot behaviours that belong only to the boss Knight and his two followers and need building entrance data that no ported map has are kept off on a ported
 map; no ported map spawns those bots by itself, and this was read from the game's code and not run in the game with one of them.
 
+The key files: Arena's update 0.6.3.0.49246 added one scene to the game, which renumbered the resource files of every later scene, and changed the size of three of the files
+the keys are derived from. With 1.0.0's key files on that Arena build, Air Pit, Iceberg, Block and Skybridge do not load (the raid does not start and the map message asks for a newer
+release (for Skybridge the message names an unreadable file instead); read from the code, not run); Equator, Bay5, Bowl, Chop Shop and Fort are not affected. In 1.0.1 the key files of those four maps carry one more entry for Arena 0.6.3.0.49246
+after their older entries, so players on Arena 0.6.1 or 0.6.2 notice nothing of it; the bundles and the other five key files are the same as in 1.0.0. The nine key files unlocked on
+Arena 0.6.1.0.48206, 0.6.2.0.48473 and one installation of 0.6.3.0.49246, and with that installation as the only key source all 15 bundle files of the four maps opened through the
+shipped key files (checked on 17 December 2026).
+
 The release build's host run (default mode, developer mode off, SAIN 4.5.1 installed, the server in its winter season with the Christmas event) covered one raid on each of the
-nine maps, with the indoor floor pass reading the depth photo once and taking under half a second on each, a position inside a building reading a number above 0 and one in the open reading 0 on the five maps
+nine maps (the test host's Arena is 0.6.1.0.48206), with the indoor floor pass reading the depth photo once and taking under half a second on each, a position inside a building reading a number above 0 and one in the open reading 0 on the five maps
 (Arena's own numbers on the other four), Fort with bots and snowfall (the frost came outdoors, ended indoors and stayed away, and SAIN's indoor flag read true for a bot in a room
 and false for a bot in the open), one raid on vanilla Factory and the hideout, with no warning or error from the mod. Not covered: the freeze fix compared with 1.0.0 on the release
 build (its before and after numbers are those of 12 December) and frame times on it, the precaution with one of those bots, an ArenaMode match, an installation from the ZIP over
-1.0.0, the DynamicMaps overviews and the developer-mode tools (unchanged since 1.0.0), and Fika. The author asked for these changes and has not looked at them.
+1.0.0, a game start or raid on Arena 0.6.3 (no raid was run on that build; one installation was checked), the DynamicMaps overviews and the developer-mode tools (unchanged since 1.0.0), and Fika. The author asked for the two fixes and has not looked at 1.0.1.
 The [1.0.1 release notes](docs/releases/v1.0.1.md) have the detail; the maps below are described as of 1.0.0.
 
 Fort and Skybridge are new in 1.0.0 (Arena's `Arena_Prison` and the `Arena_Train` family, shown in the
@@ -218,13 +225,13 @@ the gondola overshoots its open pose a little, as Arena's does. The gates of For
   work only next to your own Arena files; this is a requirement, not copy protection (anyone
   with Arena can decrypt them), and the art and audio files shipped beside the bundles are not
   encrypted). The keys in this release are built for Arena 0.6.1.0.48206 (the key files of Chop Shop, Block, Fort and Skybridge for
-  0.6.2.0.48473), and the key files of the six older maps were checked on 0.6.1.0.48206, 0.6.2.0.48473 and, for 0.6.0, the
+  0.6.2.0.48473; since 1.0.1 the key files of Air Pit, Iceberg, Block and Skybridge also carry an entry for Arena 0.6.3.0.49246), and the key files of the six older maps were checked on 0.6.1.0.48206, 0.6.2.0.48473 and, for 0.6.0, the
   newer hotfixes 0.6.2.0.48598 and 0.6.2.0.48767 (these files are byte-identical to 0.6.0's); the key files of Block, Fort and Skybridge were checked on 0.6.1.0.48206,
-  0.6.2.0.48473 and 0.6.2.0.48767 (all 27 map bundles' keys opened on each of the three builds when staged on 28 and 29 November 2026, and the nine key files of the release unlocked on each of them again on 30 November 2026); the four maps of 0.4.0 also open on
+  0.6.2.0.48473 and 0.6.2.0.48767 (all 27 map bundles' keys opened on each of the three builds when staged on 28 and 29 November 2026, and the nine key files of release 1.0.0 unlocked on each of them again on 30 November 2026); for 1.0.1 the nine key files were checked on 0.6.1.0.48206, 0.6.2.0.48473 and one installation of 0.6.3.0.49246 (no game start or raid was run on 0.6.3; 0.6.2.0.48767 was not at hand again, and 1.0.1's key files keep every entry of 1.0.0's); the four maps of 0.4.0 also open on
   0.6.0.0.47752, whose resource files are the same; Iceberg, Chop Shop, Block, Fort and Skybridge were not checked
   there (your build is in the client log at startup, `Arena: found ...`); if an Arena update changes a map's resource files, that map
   will not load (the client log names the cause) until an updated ArenaMapPort package
-  carries the key for your build; the other maps keep working.
+  carries the key for your build (Arena 0.6.3.0.49246 did that to four maps, and 1.0.1 carries their keys); the other maps keep working.
 - **ArenaMode** is the intended gameplay companion and is installed separately.
   It is not required to load the maps.
 - **DynamicMaps** is optional; the loader is written for **1.2.1 and 1.3.0**. On the test host with 1.3.0 the seven older overviews were opened in a raid for 0.7.0 and the overviews of Fort (five positions) and Skybridge (four positions) on 29 November 2026; 1.2.1 was checked offline against its DLL since the loader changed in 0.7.0 and not run in game again. See the [1.3 compatibility record](docs/progress/dynamicmaps-130.md) and [Block's overview record](docs/progress/yard-dynamicmaps.md) for the exact scope.

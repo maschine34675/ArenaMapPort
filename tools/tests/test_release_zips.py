@@ -889,7 +889,7 @@ class BuildTests(FakeRepoCase):
                 self.assertLess(readme.index("Upgrading from 0.7.0"), readme.index("Included locations:"))
 
     def test_the_readme_of_1_0_1_names_the_indoor_zone_numbers_the_guard_and_what_was_not_checked(self):
-        # 1.0.1 (2026-12-17): same files as 1.0.0, two DLLs differ. The paragraph names no developer key and no commit hash, says what was read from
+        # 1.0.1 (2026-12-17): same 486 files as 1.0.0; the two DLLs and four key files differ. The paragraph names no developer key and no commit hash, says what was read from
         # code and not run, and claims nothing of the author but the request for the fix.
         for single in (False, True):
             parts = release.partition_single(self.scan(), self.spec) if single else self.partition()
@@ -897,7 +897,7 @@ class BuildTests(FakeRepoCase):
             with self.subTest(single=single):
                 self.assertIn("Upgrading from 1.0.0: close EFT and the SPT server, then extract the whole ZIP over the old files; no file has to be deleted", readme)
                 self.assertLess(readme.index("Upgrading from 1.0.0"), readme.index("Upgrading from 0.7.0"))
-                self.assertIn("1.0.1 is a small update: a shorter freeze after raid start, indoor zone numbers on five maps and a precaution for three bot behaviours", readme)
+                self.assertIn("1.0.1 is a small update: a shorter freeze after raid start, indoor zone numbers on five maps, a precaution for three bot behaviours and key files for Arena 0.6.3.0.49246", readme)
                 self.assertIn("Indoor zone numbers (new in 1.0.1)", readme)
                 self.assertIn("Arena's data numbers no zone on Fort, Iceberg, Bowl, Block and Chop Shop", readme)
                 self.assertIn("(Fort 3, Iceberg 2, Bowl 8, Block 9, Chop Shop 1); Equator, Bay5, Air Pit and Skybridge keep Arena's own numbers", readme)
@@ -908,13 +908,44 @@ class BuildTests(FakeRepoCase):
                 self.assertIn("(read from the game's code and not run with one of those bots; no ported map spawns them)", readme)
                 self.assertIn("SAIN's indoor flag read true for a bot in a room and false for a bot in the open", readme)
                 self.assertNotIn("for bots in rooms", readme)
-                self.assertIn("Not checked: the Knight precaution with one of those bots, other AI mods, an ArenaMode match, an installation over 1.0.0, Fika. The author asked for these changes and has not looked at them.", readme)
+                self.assertIn("Not checked: the Knight precaution with one of those bots, other AI mods, an ArenaMode match, an installation over 1.0.0, a game start or raid on Arena 0.6.3, Fika. The author asked for the two fixes and has not looked at 1.0.1.", readme)
                 self.assertNotIn("has not seen", readme)
                 self.assertLess(readme.index("Shorter freeze after raid start (new in 1.0.1)"), readme.index("Indoor zone numbers (new in 1.0.1)"))
                 self.assertLess(readme.index("Area lights (new in 1.0.0)"), readme.index("Indoor zone numbers (new in 1.0.1)"))
                 self.assertLess(readme.index("Indoor zone numbers (new in 1.0.1)"), readme.index("Optional DynamicMaps integration"))
                 self.assertNotIn("IndoorZoneIds", readme)
                 self.assertNotIn("copy protection", readme.replace("not copy protection", ""))
+
+    def test_the_readme_of_1_0_1_says_four_key_files_differ_and_what_was_checked_on_arena_0_6_3(self):
+        # 1.0.1 (2026-12-17): the key files of Air Pit, Iceberg, Block and Skybridge carry a wrap for Arena 0.6.3.0.49246. The package README says the
+        # same story as README.md: which maps, what was checked on how many installations, that no raid ran there, and no longer claims
+        # "only the two DLLs differ" or "no key changes". No commit hash, no developer key.
+        for single in (False, True):
+            parts = release.partition_single(self.scan(), self.spec) if single else self.partition()
+            readme = re.sub(r"\s+", " ", release.readme_text(self.spec, parts))
+            with self.subTest(single=single):
+                self.assertIn("the client DLL, the server mod's DLL, the key files of Air Pit, Iceberg, Block and Skybridge (and the manifest parts/full.json) differ from 1.0.0's; no bundle, data file or setting changes", readme)
+                self.assertNotIn("no key, bundle or setting changes", readme)
+                self.assertNotIn("only the two DLLs differ", readme)
+                self.assertNotIn("DLLs only", readme)
+                self.assertIn("Key files for Arena 0.6.3 (new in 1.0.1)", readme)
+                paragraph = readme[readme.index("Key files for Arena 0.6.3 (new in 1.0.1)"):readme.index("Optional DynamicMaps integration")]
+                self.assertIn("Air Pit, Iceberg, Block and Skybridge do not load", paragraph)
+                self.assertIn("(the raid does not start and the map message asks for a newer release, for Skybridge it names an unreadable file instead; read from the code, not run)", paragraph)
+                self.assertIn("Equator, Bay5, Bowl, Chop Shop and Fort are not affected", paragraph)
+                self.assertIn("one more entry for Arena 0.6.3.0.49246 after the older ones", paragraph)
+                self.assertIn("the nine key files unlock on Arena 0.6.1.0.48206, 0.6.2.0.48473 and one installation of 0.6.3.0.49246", paragraph)
+                self.assertIn("all 15 bundle files of the four maps opened through the shipped key files", paragraph)
+                self.assertIn("Not checked: a game start or a raid on Arena 0.6.3, other installations or later 0.6.3 builds", paragraph)
+                self.assertIn("Arena 0.6.2.0.48767, which was not at hand again", paragraph)
+                self.assertNotIn("copy protection", paragraph)
+                self.assertNotIn("protect", paragraph)
+                self.assertNotIn("the author asked for the key", paragraph.lower())
+                self.assertIsNone(re.search(r"\b[0-9a-f]{7,40}\b", paragraph), paragraph)
+                self.assertLess(readme.index("Indoor zone numbers (new in 1.0.1)"), readme.index("Key files for Arena 0.6.3 (new in 1.0.1)"))
+                self.assertIn("the key files of Air Pit, Iceberg, Block and Skybridge also carry an entry for Arena 0.6.3.0.49246", readme)
+                self.assertIn("For 1.0.1 the nine key files were checked on 0.6.1.0.48206, 0.6.2.0.48473 and one installation of 0.6.3.0.49246 (no raid was run on 0.6.3)", readme)
+                self.assertIn("for 1.0.0 they were checked for all nine maps on 0.6.1.0.48206, 0.6.2.0.48473 and 0.6.2.0.48767", readme)
 
     def test_the_readme_of_1_0_1_names_the_shorter_freeze_with_its_numbers_and_what_remains(self):
         # 1.0.1 (2026-12-17): the second fix. The paragraph says what a player saw (one long frame), where it never happened (Bay5), that a short
@@ -2830,6 +2861,60 @@ class RealRepoTests(unittest.TestCase):
             text = (REPO / name).read_text(encoding="utf-8")
             with self.subTest(file=name):
                 self.assertIn(release.KEYS_BUILT_FOR, text)
+
+    def test_the_texts_of_1_0_1_say_two_dlls_and_four_key_files_differ_and_claim_no_raid_on_arena_0_6_3(self):
+        """1.0.1 (2026-12-17): the key files of Air Pit, Iceberg, Block and Skybridge carry a wrap for Arena 0.6.3.0.49246, so the distribution differs
+        from 1.0.0 in the two DLLs AND those four key files (480 of 486 files identical). Every text that states the contents of 1.0.1 tells that,
+        names the four maps, says one installation and no raid on 0.6.3, and none keeps a phrase that is false now."""
+        spec = release.load_spec(REPO)
+        if spec.version != "1.0.1":
+            self.skipTest("the 1.0.1 texts are pinned for version 1.0.1")
+        changelog = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
+        start = changelog.index("## 1.0.1 - ")
+        section = changelog[start:changelog.index("\n## 1.0.0 - ", start)]
+        texts = {
+            "README.md": (REPO / "README.md").read_text(encoding="utf-8"),
+            "FORGE.md": (REPO / "FORGE.md").read_text(encoding="utf-8"),
+            "CHANGELOG.md 1.0.1": section,
+            "docs/releases/v1.0.1.md": (REPO / "docs/releases/v1.0.1.md").read_text(encoding="utf-8"),
+        }
+        for name, raw in texts.items():
+            text = re.sub(r"\s+", " ", raw)
+            with self.subTest(file=name):
+                self.assertIn("Air Pit, Iceberg, Block and Skybridge", text)
+                self.assertIn("0.6.3.0.49246", text)
+                self.assertIn("one installation of 0.6.3.0.49246", text)
+                self.assertIn("480", text)
+                for stale in ("only the two DLLs differ", "differ from 1.0.0 in the two DLLs only", "DLLs only", "No key or setting changes", "no key or setting changes",
+                              "no key, bundle or setting changes", "key files of 1.0.0, which 1.0.1 does not change", "484 of the 486"):
+                    self.assertNotIn(stale, text)
+                self.assertNotIn("copy protection", text.replace("not copy protection", ""))
+                self.assertNotIn("protects", text)
+                self.assertNotIn("the author asked for the key", text.lower())
+        forge = re.sub(r"\s+", " ", texts["FORGE.md"])
+        for stale in ("older maps' key files are byte-identical to 0.7.0's", "bundles and key files are byte-identical to 0.7.0's"):
+            self.assertNotIn(stale, forge)
+        for name in ("README.md", "FORGE.md"):
+            text = re.sub(r"\s+", " ", texts[name])
+            with self.subTest(file=name, rule="no commit hash and no developer key"):
+                self.assertNotIn("key-sources.0.6.3", text)
+                self.assertNotIn("IndoorZoneIds", text)
+                self.assertNotIn("8913dad", text)
+                self.assertNotIn("efe17cb", text)
+        note = re.sub(r"\s+", " ", texts["docs/releases/v1.0.1.md"])
+        self.assertIn("No game start and no raid was run on Arena 0.6.3", note.replace("**", ""))
+        self.assertIn("the key files for Arena 0.6.3 were asked for by nobody", note)
+        self.assertIn("OPENED 15 of 15 bundles through the shipped key files on Arena 0.6.3.0.49246", note)
+        self.assertIn("VERIFY_KEYS 27 of 27", note)
+        self.assertIn("<final-gates>", note)
+        self.assertIn("<final-raids>", note)
+        manifest = re.sub(r"\s+", " ", (REPO / "docs/dist-manifest.md").read_text(encoding="utf-8"))
+        contract = manifest[manifest.index("## Release 1.0.1 contract"):]
+        self.assertIn("**the two DLLs and four key files differ**", contract)
+        self.assertIn("480 identical, 6 differ", contract)
+        self.assertNotIn("**only the two DLLs differ**", contract)
+        self.assertNotIn("no key file changes", contract)
+        self.assertIn("the same 486 files; the two DLLs and four key files differ", manifest[:600])
 
     def test_the_gate_rule_reads_the_same_in_the_player_texts_and_names_no_developer_key(self):
         """README.md and FORGE.md carry the shared GATE_RULE sentence (the generated package README is pinned in

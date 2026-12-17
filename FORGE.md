@@ -51,7 +51,7 @@ all nine maps (its room data is invented; since 0.6.0 the big halls ring weaker 
 about 2.5 s instead of about 6.5 s at 1500 Hz in the main halls of Equator and Air Pit; approved by the author's ear on 14 November 2026) and can be switched off per map with DeveloperMode
 enabled (enable it and restart EFT).
 
-**1.0.1** is a small update to 1.0.0 (two fixes, one precaution; the distribution files differ from 1.0.0 in the two DLLs only). For everybody: until 1.0.0 the picture froze once
+**1.0.1** is a small update to 1.0.0 (two fixes, one precaution and key files for Arena 0.6.3.0.49246; the distribution has the same 486 files; the two DLLs and four key files differ and 480 files are identical). For everybody: until 1.0.0 the picture froze once
 for one long frame (about 0.6 to 3 seconds, depending on the map) a few seconds after a raid started, on every map but Bay5 (Bay5 never had the long freeze; its pass already read one copy and takes about 0.4 s); one pass of the mod read its samples one by one from the
 graphics card and now reads one copy of the image the mod renders to find out what lies under a roof (the depth photo). Measured on the test host on 12 December 2026 the pass took 126 to 195 ms on those eight maps; a short hitch remains, the picture is unchanged.
 The second fix concerns two special cases. On Fort, Iceberg, Bowl, Block and Chop Shop Arena's data gives the indoor zones of the buildings no number, so for everything that asks the
@@ -62,8 +62,11 @@ in play), which treat rooms there as indoors; the bots' sight does not change (b
 precaution keeps three bot behaviours of the boss Knight and his two followers, which need building entrance data that no ported map has, off on a ported map (read from
 the game's code, not run with one of those bots; no ported map spawns them). The release build's host run (default mode, SAIN 4.5.1, winter season) covered one raid on
 each of the nine maps (the floor pass read one copy and took under half a second on each), Fort with bots and snowfall (frost ended indoors and stayed away; SAIN's indoor flag true for a bot in a room, false for one in the open), one
-raid on vanilla Factory and the hideout, with no warning or error from the mod. Not covered: the freeze fix compared with 1.0.0 on the release build, an ArenaMode match, an installation over 1.0.0, Fika. The author asked
-for these changes and has not looked at them. The rest of this page describes the maps as of 1.0.0.
+raid on vanilla Factory and the hideout, with no warning or error from the mod (the test host's Arena is 0.6.1.0.48206). The key files: Arena's update 0.6.3.0.49246 added one scene, which renumbered the resource files of every
+later scene, and changed the size of three of the files the keys use; with 1.0.0's key files on that build Air Pit, Iceberg, Block and Skybridge do not load (read from the code, not run), and 1.0.1's key files of those four
+maps carry one more entry for it after the older ones (nothing changes on Arena 0.6.1 or 0.6.2; the bundles are unchanged). The nine key files unlocked on Arena 0.6.1.0.48206, 0.6.2.0.48473 and one installation of 0.6.3.0.49246,
+and all 15 bundle files of the four maps opened through the shipped key files on that installation (17 December 2026). Not covered: the freeze fix compared with 1.0.0 on the release build, an ArenaMode match, an installation
+over 1.0.0, a game start or raid on Arena 0.6.3, Fika. The author asked for the two fixes and has not looked at 1.0.1. The rest of this page describes the maps as of 1.0.0.
 
 Fort and Skybridge are new in 1.0.0. The author looked at Fort by day and at night and found it fine ("Fort bei
 Tag & Nacht passt, nachts etwas dunkel aber stimmig, ist nunmal spärlich beleuchtet"; the sentence covers its look as a
@@ -170,10 +173,10 @@ folder in `General / ArenaInstallPath` (client) and in
 runs in full. The map bundles are encrypted with a key derived from the Arena files each map
 is built from, so they work only next to your own Arena files: a requirement, not copy
 protection (anyone with Arena can decrypt them; the art and audio shipped beside the bundles
-are not encrypted). The keys are built for Arena 0.6.1.0.48206 (the key files of Chop Shop, Block, Fort and Skybridge for 0.6.2.0.48473), and the key files of
-the six older maps were checked on 0.6.1.0.48206, 0.6.2.0.48473 and for 0.6.0 the newer hotfixes 0.6.2.0.48598 and 0.6.2.0.48767, byte-identical to 0.6.0's files (Block's on 0.6.1.0.48206, 0.6.2.0.48473 and 0.6.2.0.48767; Fort's and Skybridge's key files were checked on those three builds on 29 November 2026, and this release's nine key files unlocked on each of the same three builds on 30 November 2026; the older maps' key files are byte-identical to 0.7.0's); the four older maps also open on 0.6.0.0.47752; Iceberg, Chop Shop, Block, Fort and Skybridge were not checked there;
+are not encrypted). The keys are built for Arena 0.6.1.0.48206 (the key files of Chop Shop, Block, Fort and Skybridge for 0.6.2.0.48473; since 1.0.1 those of Air Pit, Iceberg, Block and Skybridge also carry an entry for Arena 0.6.3.0.49246), and the key files of
+the six older maps were checked on 0.6.1.0.48206, 0.6.2.0.48473 and for 0.6.0 the newer hotfixes 0.6.2.0.48598 and 0.6.2.0.48767, byte-identical to 0.6.0's files (Block's on 0.6.1.0.48206, 0.6.2.0.48473 and 0.6.2.0.48767; Fort's and Skybridge's key files were checked on those three builds on 29 November 2026, and 1.0.0's nine key files unlocked on each of the same three builds on 30 November 2026, and 1.0.1's on 0.6.1.0.48206, 0.6.2.0.48473 and one installation of 0.6.3.0.49246 on 17 December 2026 (no game start or raid on 0.6.3); the key files of Equator, Bay5, Bowl and Chop Shop are byte-identical to 0.7.0's); the four older maps also open on 0.6.0.0.47752; Iceberg, Chop Shop, Block, Fort and Skybridge were not checked there;
 after an Arena update that changes a map's resource files, that map waits for an updated
-ArenaMapPort package with the key for that build; the other maps keep working.
+ArenaMapPort package with the key for that build (Arena 0.6.3.0.49246 did that to four maps, and 1.0.1 carries their keys); the other maps keep working.
 
 Designed for **ArenaMode**, installed separately. ArenaMapPort provides the
 maps; ArenaMode provides its match rules and respawns. No loot or scav raids
@@ -192,10 +195,10 @@ Close EFT and the SPT server, then extract the whole release ZIP into your SPT d
 Merge both `BepInEx` and `SPT_Runtime`, then restart the server and game. The release's
 `.sha256` file lists the checksum of the ZIP.
 
-The ZIP is about 9.1 GiB. Upgrading from 1.0.0: extract the whole ZIP over the installation the same way (keep `BepInEx/config`); it replaces both DLLs
-and the manifest, nothing has to be deleted and no setting changes. Upgrading from 0.7.0: extract the whole ZIP over the installation the same way
+The ZIP is about 9.1 GiB. Upgrading from 1.0.0: extract the whole ZIP over the installation the same way (keep `BepInEx/config`); it replaces both DLLs,
+the key files of Air Pit, Iceberg, Block and Skybridge and the manifest, nothing has to be deleted and no setting changes. Upgrading from 0.7.0: extract the whole ZIP over the installation the same way
 (keep `BepInEx/config`); it replaces both DLLs and adds Fort's and Skybridge's files and the area-light data files of seven maps, so take everything from
-the ZIP (replacing only the DLLs gives a missing-file warning). The seven older maps' bundles and key files are byte-identical to 0.7.0's.
+the ZIP (replacing only the DLLs gives a missing-file warning). The seven older maps' bundles are byte-identical to 0.7.0's, and so are the key files of Equator, Bay5, Bowl and Chop Shop (those of Air Pit, Iceberg and Block carry the added entry for Arena 0.6.3.0.49246).
 Upgrading from 0.6.0: extract the whole ZIP over the
 installation the same way (keep `BepInEx/config`); it replaces both DLLs and adds Block's files, the grass files of Bowl, Iceberg and Block and
 the overview files for Chop Shop and Block, so take everything from the ZIP (replacing only the DLLs gives a missing-file warning and no grass).

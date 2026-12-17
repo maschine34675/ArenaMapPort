@@ -143,3 +143,5 @@ floor pass (`cover=snapshot`, under half a second on each of the nine maps). The
 build and to be repeated: the SHA-256 comparison of the 486 staged files with the published 1.0.0 ZIP (484 identical, 2 differ: the two DLLs).
 One more correction of the same round: on the superseded build only one bot carried a SAIN component, so the player texts say SAIN's flag read true for "a bot in a room"
 (singular); the development build's four bots above are a different run.
+
+2026-12-17 (evening) correction: the comparison above ("484 identical, 2 differ: the two DLLs") describes the superseded build 94c06c5 only. For the release the distribution differs from 1.0.0 in the two DLLs and four key files (Air Pit, Iceberg, Block, Skybridge: one more wrap for Arena 0.6.3.0.49246; 480 of 486 files identical), see [arena-update-20261217.md](arena-update-20261217.md); the zone code is unchanged by that.

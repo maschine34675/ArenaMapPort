@@ -202,18 +202,30 @@ and `validate_distribution.py`.
 
 ## Results of the lead's steps
 
-- `keys` output of arena_airpit: LEAD-RESULT-PENDING
-- `keys` output of arena_iceberg: LEAD-RESULT-PENDING
-- `keys` output of arena_yard: LEAD-RESULT-PENDING
-- `keys` output of arena_railwaystation: LEAD-RESULT-PENDING
-- the repeat of the four commands (nothing changes): LEAD-RESULT-PENDING
-- comparison of every dist file with the 1.0.0 manifest: LEAD-RESULT-PENDING
-- `verify-keys` of the nine key files on Arena 0.6.1.0.48206, 0.6.2.0.48473 and 0.6.3.0.49246: LEAD-RESULT-PENDING
-- `validate_distribution.py`: LEAD-RESULT-PENDING
+Run by the lead on 2026-12-17, 17:00 to 17:09, on the build VM; raw outputs under the ignored `work/tmp/arena-063/lead/` (`keys-run.txt`, `verify-keys-after.txt`,
+`compare-after.txt`, `validate-distribution-after.txt`, `open-bundles-063.txt`). A safety copy of the key store (9 files) was made first. The tool's lines, quoted:
+
+- `keys` of arena_airpit, pass 1 (17:00): `OK keys arena_airpit: new wrap for Arena 0.6.3.0.49246, 3 wrap(s) in the file (written) and 1 retired level-file wrap(s) kept in the store, 7 files, 6,906,912 of 603,532,272 B sampled, self-check unlocks with wrap 2, 161 ms, crypto: CNG`
+- `keys` of arena_iceberg: `OK keys arena_iceberg: new wrap for Arena 0.6.3.0.49246, 3 wrap(s) in the file (written), 4 files, 3,224,800 of 573,150,752 B sampled, self-check unlocks with wrap 2, 96 ms, crypto: CNG`
+- `keys` of arena_yard: `OK keys arena_yard: new wrap for Arena 0.6.3.0.49246, 2 wrap(s) in the file (written), 3 files, 3,145,728 of 583,937,664 B sampled, self-check unlocks with wrap 1, 98 ms, crypto: CNG`
+- `keys` of arena_railwaystation: `OK keys arena_railwaystation: new wrap for Arena 0.6.3.0.49246, 2 wrap(s) in the file (written), 4 files, 3,598,752 of 345,816,576 B sampled, self-check unlocks with wrap 1, 112 ms, crypto: CNG`
+- The repeat of the four commands (pass 2): four times `OK keys <map>: wrap present for Arena 0.6.3.0.49246, N wrap(s) in the file (unchanged)` (3, 3, 2, 2 wraps); every key file was byte-identical after pass 2 to after pass 1.
+- Key file sizes before and after: arena_airpit.json 2,124 to 3,154 B, arena_iceberg.json 1,567 to 2,318, arena_yard.json 717 to 1,372, arena_railwaystation.json 825 to 1,578; the five others unchanged
+  (arena_equator 1,373, arena_bay5 2,308, arena_bowl 2,302, arena_autoservice 720, arena_prison 811). The key store got four appended wraps; no content key was created, rotated or changed and no bundle was touched.
+- Structure check against the key files inside the published 1.0.0 ZIP: in all nine files the old `wraps` list is an unchanged PREFIX of the new one and no other field differs. The wraps now (`built_for`, in file order): Equator, Bay5 and Bowl 0.6.1.0.48206, 0.6.2.0.48473;
+  Air Pit and Iceberg 0.6.1.0.48206, 0.6.2.0.48473, 0.6.3.0.49246; Chop Shop and Fort 0.6.2.0.48473; Block and Skybridge 0.6.2.0.48473, 0.6.3.0.49246.
+- Comparison of every dist file with the manifest of the published 1.0.0 ZIP (`compare-after.txt`, with the DLLs of the first prepared build `8913dad`): `identical 480 differ 6 only in 1.0.0 0 only in dist 0`, the six being the client DLL (1,588,224 to 1,593,856 B), the server DLL
+  (197,632 B in both) and the four key files; `COMPARE_OK only the two DLLs and the four key files differ`. All 32 bundle files and the five other key files are identical. Repeated on the release build commit (the two DLLs change again).
+- `verify-keys` of the nine key files (`verify-keys-after.txt`): `VERIFY_KEYS 27 of 27`: 9 of 9 on the build VM (Arena 0.6.2.0.48473), 9 of 9 on the test host's installation (0.6.1.0.48206), 9 of 9 on MASCHINE11's installation (0.6.3.0.49246). On 0.6.3 the four maps unlock with their new
+  wrap (`arena_airpit: wrap 2 (built for 0.6.3.0.49246) unlocks the store's content key against Arena 0.6.3.0.49246`, arena_iceberg wrap 2, arena_yard wrap 1, arena_railwaystation wrap 1, counted from 0) and the five others with wrap 0, as before. Before the change the same run gave 23 of 27 (5 of 9 on 0.6.3).
+- `validate_distribution.py` (17:05): exit 0, `DISTRIBUTION_OK 9 maps 27 bundles 5 grass bundles 9 sidecars encrypted` (also `DLL_VERSIONS_OK 1.0.1 ...`, `[validate_bundle_names] OK -- 27 bundle(s)`).
+- The 15-bundle check (`open-bundles-063.txt`, 17:06 to 17:09): the player's path offline. With the key tool, the shipped key file and the Arena 0.6.3.0.49246 installation as the only key source (no key store), all 15 staged bundle files of the four maps
+  (Air Pit 3, Iceberg 4, Block 4, Skybridge 4) authenticated their header, verified every chunk and decrypted to the expected format start (`UnityFS` for scenes, NavMesh and preset bundles, `AMGP` for the three grass bundles): `OPENED 15 of 15 bundles through the shipped key files on Arena 0.6.3.0.49246`.
 
 ## What is not verified
 
-- No raid on Arena 0.6.3, and no raid of any ported map with the new key files (every statement about what a player sees is read from the code).
+- No game start and no raid on Arena 0.6.3, and no raid of any ported map with the new key files on that build (every statement about what a player sees is read from the code; the key tool's check uses the same derivation code the client uses).
+- Arena 0.6.2.0.48767 and 0.6.2.0.48598 are not at hand any more (the PC that held 0.6.2.0.48767 on 3 December now runs 0.6.3). 1.0.0's key files were checked on 0.6.2.0.48767 for 1.0.0; the new key files keep every 1.0.0 wrap unchanged as a prefix and were not run there again.
 - Only ONE installation of Arena 0.6.3.0.49246 was checked. Whether later 0.6.3.x builds move the files again is unknown.
 - The extractors and plans against 0.6.3. A survey of the tracked plans' records against the 0.6.3 BuildSettings found drift: airpit 2 of 13 records,
   autoservice 4 of 11, iceberg 12 of 12, prison 4 of 13, railwaystation 12 of 12, yard 9 of 13, bowl 0 of 13; several extractors also carry hard-coded

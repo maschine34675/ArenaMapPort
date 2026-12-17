@@ -10,8 +10,9 @@ and the settings text is in the [README](README.md).
 
 Full release note: [docs/releases/v1.0.1.md](docs/releases/v1.0.1.md).
 
-1.0.1 is a small update to 1.0.0: two fixes and one precaution. The distribution has the same 486 files as 1.0.0; only the two DLLs differ (compared by SHA-256 with the
-published 1.0.0 ZIP: every other file is identical; checked once on a superseded build, repeated on the release build before the cut).
+1.0.1 is a small update to 1.0.0: two fixes, one precaution and key files for Arena 0.6.3.0.49246. The distribution has the same 486 files as 1.0.0; the two DLLs and four key
+files differ (compared by SHA-256 with the published 1.0.0 ZIP: 480 files identical, 6 differ; measured once on the staged files of 17 December with the DLLs of the first prepared
+build, repeated on the release build before the cut).
 
 ### Fixed
 
@@ -47,6 +48,20 @@ published 1.0.0 ZIP: every other file is identical; checked once on a superseded
 
 ### Changed
 
+- **Key files for Arena 0.6.3.0.49246 (Air Pit, Iceberg, Block, Skybridge).** Arena's update 0.6.3.0.49246 added one scene to the game, which renumbered the resource files of every
+  later scene, and changed the size of three of the files the keys are derived from. With the key files of 1.0.0 on that Arena build, Air Pit, Iceberg, Block and Skybridge do not
+  load (the raid does not start and the map message asks for a newer release (for Skybridge it names an unreadable file instead, ref `KEY_UNREADABLE` against `KEY_UPDATED` for the other three); read from the code, not run, and from one real client log of 1.0.0 on that build that shows the
+  installation check passing and all nine maps offered, no raid started); Equator, Bay5, Bowl, Chop Shop and Fort are not affected. The key files of those four maps now carry one
+  more entry for Arena 0.6.3.0.49246 after their older entries; nothing changes on Arena 0.6.1 or 0.6.2. The release checks of 17 December found the problem and the key files were
+  updated in the same preparation; they were not a request, and the author has not looked at them. Checked on 17 December 2026: `verify-keys` of the nine key files 27 of 27 on Arena
+  0.6.1.0.48206, 0.6.2.0.48473 and one installation of 0.6.3.0.49246 (23 of 27 before the change, 5 of 9 on 0.6.3), and with that installation as the only key source all 15 bundle files
+  of the four maps (Air Pit 3, Iceberg 4, Block 4, Skybridge 4) opened through the shipped key files. Made on the staged files before the release build; repeated on the release build.
+  **Not checked:** a game start or a raid on Arena 0.6.3 (the test host runs 0.6.1.0.48206, the build machine 0.6.2.0.48473), any second installation or later 0.6.3 build (if a later
+  Arena update moves the files again, the affected maps wait for an updated key file), and Arena 0.6.2.0.48767, which was not at hand again (1.0.0's files were checked on it; 1.0.1's keep every entry of
+  1.0.0's). For developers: the insertion is one scene at BuildSettings index 135 (`Arena_Woods_TeamFight_DesignStuff`; 388 to 389 scenes, so the resource files of every scene from 135 on are numbered one higher), and
+  three listed files changed size (`Arena_Yard` 635,475,616 to 576,712,224 bytes, `Arena_Yard_TeamFight` 1,321,888 to 4,244,512, `Arena_Sanatorium` 467,380,832 to 480,061,552). The wraps come from a second
+  key-source table, `tools/bundle/key-sources.0.6.3.json` (`tools/bundle/key-sources.json` is unchanged), added with the tool's `keys` command; in all four files the 1.0.0 wraps are an unchanged prefix of the
+  new list, no bundle was re-encrypted and no content key changed. Record: [docs/progress/arena-update-20261217.md](docs/progress/arena-update-20261217.md).
 - **Three bot behaviours stay off on a ported map (a precaution).** Three vanilla brain layers (Enemy Building, Assault Building and the no-target variant of the
   first) belong only to the boss Knight and his two followers (Big Pipe, Birdeye). They switch on when the enemy stands in a numbered zone and then need
   building entrance data that no ported map has, so they would fail every tick. On a ported map they now stay off and those three bots use their other behaviour
@@ -61,6 +76,7 @@ published 1.0.0 ZIP: every other file is identical; checked once on a superseded
   `EnvironmentRepairs.EnsureEnvironmentPrefix`; unit tests `IndoorZoneIdTests` (the model, real-data pins over the nine
   accepted packages, source pins).
 - The version is 1.0.1 in both project files, `Plugin.PluginVersion` and `ModMetadata`. The server mod changed only in its version number.
+- New tracked table `tools/bundle/key-sources.0.6.3.json` and its test `tools/tests/test_key_sources_arena_063.py`; no compiled file changed for the key files.
 
 ### Known limitations
 
@@ -68,20 +84,20 @@ published 1.0.0 ZIP: every other file is identical; checked once on a superseded
   raid on each of the nine maps (the zone line of each map and, on each of them, the indoor floor pass reading the depth photo once (`cover=snapshot`) and taking under half a second; on Fort, Iceberg, Bowl, Block and Chop Shop a position inside a building read a number above 0 and a
   position in the open read 0; on Bay5 and Air Pit Arena's own numbers inside and 0 outside; Equator and Skybridge Arena's 10), Fort with bots and snowfall (the
   frost came outdoors, ended indoors and stayed away; SAIN's indoor flag read true for a bot in a room and false for a bot in the open; the bots moved and fought), one
-  raid on vanilla Factory and the hideout, with no Warning and no Error line of the mod and no line naming the mod in the Unity log.
-- Not in that run: the building-layer precaution with Knight or a follower; how SAIN's bots behave differently (read from its code) and any other AI mod; the
+  raid on vanilla Factory and the hideout, with no Warning and no Error line of the mod and no line naming the mod in the Unity log. The test host's Arena is 0.6.1.0.48206.
+- Not in that run: a game start or raid on Arena 0.6.3 (see the key-file item above: one installation, checked with the key tool only); the building-layer precaution with Knight or a follower; how SAIN's bots behave differently (read from its code) and any other AI mod; the
   DynamicMaps overviews and the developer-mode tools (unchanged since 1.0.0, not opened again); bots on the eight other maps with this build; an ArenaMode match
   (so ArenaMode's own re-measurement of its team assembly is open); an installation from the ZIP over 1.0.0; the developer key switched off on a host; Fika. The freeze fix was not compared with
   1.0.0 again on the release build (the before and after numbers above are those of 12 December on `59da19a`), and frame times were not measured on the release build, only the pass's own time from the log.
-  The author asked for these changes and has not looked at them.
+  The author asked for the two fixes (not for the key files) and has not looked at 1.0.1.
 - Everything the 1.0.0 entry lists as not verified stays so, the BEAQO items among them.
 
 ### Compatibility
 
-- SPT 4.1.6 / EFT 0.16.9.5-40743; server range remains `~4.1.5`. Requirements, supported versions, the nine maps and the key files are as in 1.0.0.
+- SPT 4.1.6 / EFT 0.16.9.5-40743; server range remains `~4.1.5`. Requirements, supported versions and the nine maps are as in 1.0.0; the key files are 1.0.0's except those of Air Pit, Iceberg, Block and Skybridge, which carry one more entry (above).
 - One ZIP on Pixeldrain as for 1.0.0 (the GitHub release carries the notes, the links and the checksum file). Upgrade from 1.0.0: with EFT and the SPT server closed,
-  extract the whole ZIP over the installation (it replaces the client and the server DLL and the `parts/full.json` manifest; bundles, key files and data files are byte-identical
-  to 1.0.0's); nothing has to be deleted, no key or setting changes, no new player settings. Client and server must be updated together.
+  extract the whole ZIP over the installation (it replaces the client and the server DLL, the four key files and the `parts/full.json` manifest; bundles, data files and the other five key files are byte-identical
+  to 1.0.0's); nothing has to be deleted, no setting changes, no new player settings. Client and server must be updated together.
 
 ## 1.0.0 - 2026-12-03
 

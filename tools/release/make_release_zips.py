@@ -11,7 +11,7 @@ Two layouts, one classification, one verifier:
               reactions (359 files), about 5.9 GiB for 0.6.0 with Chop Shop (396 files), about 7.3 GiB for 0.7.0 with Block
               and three grass bundles (424 files with Block's overview pair, 422 in the initial plan; the plan's figure, the real size comes at the cut), about
               9.1 GiB for 1.0.0 with Fort and Skybridge, five grass bundles and the area-light data files (486 files in the plan of 2026-11-30; the real size
-              comes at the cut; 1.0.1 has the same 486 files, only the two DLLs differ); hosted on Pixeldrain, not GitHub)
+              comes at the cut; 1.0.1 has the same 486 files; the two DLLs and four key files differ); hosted on Pixeldrain, not GitHub)
       maschine-ArenaMapPort-<version>.zip     EVERY dist file, the generated README.txt and
                                               THIRD-PARTY-NOTICES.txt entries, and the manifest
                                               BepInEx/plugins/maschine-ArenaMapPort/parts/full.json
@@ -696,15 +696,20 @@ KEYS_BUILT_FOR = "0.6.1.0.48206"
 # 0.6.2.0.48473 and 0.6.2.0.48767 (verify-keys, 27 of 27 on 2026-11-29; to be repeated on the release tree before the cut, PLAN-1.0.0
 # S6/S12: a different result changes this sentence), the six older maps (for 0.6.0) also on 0.6.2.0.48598 (2026-11-13), the four maps of
 # 0.4.0 on 0.6.0.0.47752 (identical resource files); Block, Fort and Skybridge are not checked on 0.6.2.0.48598 nor on 0.6.0, Iceberg and
-# Chop Shop not on 0.6.0. A later check is added to this sentence, README.md, FORGE.md, the release note and CHANGELOG.md together, with the pins.
+# Chop Shop not on 0.6.0. 1.0.1 (2026-12-17): the key files of Air Pit, Iceberg, Block and Skybridge carry one more wrap, for Arena 0.6.3.0.49246
+# (appended after the old ones; docs/progress/arena-update-20261217.md); the nine key files were checked (verify-keys, 27 of 27) on 0.6.1.0.48206,
+# 0.6.2.0.48473 and ONE installation of 0.6.3.0.49246, no raid on 0.6.3; 0.6.2.0.48767 is the 1.0.0 check only. KEYS_BUILT_FOR stays 0.6.1.0.48206.
+# A later check is added to this sentence, README.md, FORGE.md, the release note and CHANGELOG.md together, with the pins.
 ENCRYPTION_TEXT = (
     "Encrypted bundles: the map bundles in bundles/ (scenes, materials, textures, NavMesh; Bowl, Iceberg, Block, Fort and\n"
     "Skybridge have a fourth one for their grass) are encrypted with a key\n"
     "that your PC derives from the Arena resource files each map is built from (the texture and mesh data of its\n"
     "scenes; a fixed sample of a few MB is read when the map is first used and never sent anywhere; keys/<map>.json\n"
     "lists the files by path and size only). They work only next to your own Arena files. The keys in this release\n"
-    f"are built for Arena {KEYS_BUILT_FOR} (the key files of Chop Shop, Block, Fort and Skybridge for 0.6.2.0.48473) and were checked\n"
-    "for all nine maps on 0.6.1.0.48206, 0.6.2.0.48473 and 0.6.2.0.48767; the six older maps were also checked on the hotfix\n"
+    f"are built for Arena {KEYS_BUILT_FOR} (the key files of Chop Shop, Block, Fort and Skybridge for 0.6.2.0.48473; the key files of Air Pit,\n"
+    "Iceberg, Block and Skybridge also carry an entry for Arena 0.6.3.0.49246, see \"Key files for Arena 0.6.3\" below). For 1.0.1 the nine key files were checked on\n"
+    "0.6.1.0.48206, 0.6.2.0.48473 and one installation of 0.6.3.0.49246 (no raid was run on 0.6.3); for 1.0.0 they were checked for all nine maps on\n"
+    "0.6.1.0.48206, 0.6.2.0.48473 and 0.6.2.0.48767; the six older maps were also checked on the hotfix\n"
     "0.6.2.0.48598 when release 0.6.0 was made (Block, Fort and Skybridge were not checked there); the four\n"
     "maps of 0.4.0 were also checked against 0.6.0.0.47752, whose resource files are identical (Iceberg, Chop Shop,\n"
     "Block, Fort and Skybridge were not checked there; your build is in the client log at startup, \"Arena: found ...\"); if an Arena\n"
@@ -787,8 +792,8 @@ def readme_text(spec: ReleaseSpec, parts) -> str:
             "running server keeps its DLL locked); keep BepInEx/config. The keys folder\n"
             "(BepInEx/plugins/maschine-ArenaMapPort/keys) belongs to the bundles next to it: a missing or damaged key\n"
             "file is reported as an error in the client log, and the maps do not load.\n\n"
-            "Upgrading from 1.0.0: close EFT and the SPT server, then extract the whole ZIP over the old files; no file has to be deleted, and only the client DLL and\n"
-            "the server mod's DLL (and the manifest parts/full.json) differ from 1.0.0's; no key, bundle or setting changes. 1.0.1 is a small update: a shorter freeze after raid start, indoor zone numbers on five maps and a precaution for three bot behaviours; see the paragraphs \"Shorter freeze after raid start\" and \"Indoor zone numbers\" below.\n\n"
+            "Upgrading from 1.0.0: close EFT and the SPT server, then extract the whole ZIP over the old files; no file has to be deleted, and the client DLL,\n"
+            "the server mod's DLL, the key files of Air Pit, Iceberg, Block and Skybridge (and the manifest parts/full.json) differ from 1.0.0's; no bundle, data file or setting changes. 1.0.1 is a small update: a shorter freeze after raid start, indoor zone numbers on five maps, a precaution for three bot behaviours and key files for Arena 0.6.3.0.49246; see the paragraphs \"Shorter freeze after raid start\", \"Indoor zone numbers\" and \"Key files for Arena 0.6.3\" below.\n\n"
             "Upgrading from 0.7.0: no file has to be deleted by hand; extract the whole ZIP over the old files (the client DLL, the server\n"
             "mod's DLL and its locales folder, the keys folder and the server database must all come from this release).\n\n"
             "If the maps do not show up: the game shows a message at the main menu that ends with a ref code, for\n"
@@ -904,8 +909,17 @@ def readme_text(spec: ReleaseSpec, parts) -> str:
             "bot behaviours of the boss Knight and his two followers are kept off on a ported map (read from the game's code and not run with one of those bots; no ported map spawns them). The\n"
             "release build's host run (default mode, SAIN 4.5.1, winter season) covered one raid on each of the nine maps (the floor pass read that image once and took under half a second on each), Fort with bots and\n"
             "snowfall (the frost ended indoors; SAIN's indoor flag read true for a bot in a room and false for a bot in the open), Factory and the hideout, with no warning or error from\n"
-            "the mod. Not checked: the Knight precaution with one of those bots, other AI mods, an ArenaMode match, an installation over 1.0.0,\n"
-            "Fika. The author asked for these changes and has not looked at them.\n\n"
+            "the mod (the test host's Arena is 0.6.1.0.48206). Not checked: the Knight precaution with one of those bots, other AI mods, an ArenaMode match, an installation over 1.0.0,\n"
+            "a game start or raid on Arena 0.6.3, Fika. The author asked for the two fixes and has not looked at 1.0.1.\n\n"
+            "Key files for Arena 0.6.3 (new in 1.0.1): Arena's update 0.6.3.0.49246 added one scene to the game, which renumbered the resource files of every\n"
+            "later scene, and changed the size of three of the files the keys are derived from. With the key files of 1.0.0 on that Arena build, Air Pit,\n"
+            "Iceberg, Block and Skybridge do not load (the raid does not start and the map message asks for a newer release, for Skybridge it names an unreadable file instead; read from the code, not run);\n"
+            "Equator, Bay5, Bowl, Chop Shop and Fort are not affected. The key files of Air Pit, Iceberg, Block and Skybridge in 1.0.1 carry one more entry\n"
+            "for Arena 0.6.3.0.49246 after the older ones, so nothing changes on Arena 0.6.1 or 0.6.2; the bundles and the other five key files are the same\n"
+            "as in 1.0.0. Checked on 17 December 2026: the nine key files unlock on Arena 0.6.1.0.48206, 0.6.2.0.48473 and one installation of 0.6.3.0.49246, and\n"
+            "with that installation as the only key source all 15 bundle files of the four maps opened through the shipped key files. Not checked: a game start\n"
+            "or a raid on Arena 0.6.3, other installations or later 0.6.3 builds (if a later Arena update moves the files again, the affected maps wait for an\n"
+            "updated key file), and Arena 0.6.2.0.48767, which was not at hand again (the key files of 1.0.1 keep every entry of 1.0.0's).\n\n"
             "Optional DynamicMaps integration: overview maps for all nine maps, Equator, Bay5, Air Pit, Bowl, Iceberg,\n"
             "Chop Shop, Block, Fort and Skybridge live in this plugin's own dynamicmaps folder and are registered automatically when\n"
             "DynamicMaps is installed. The loader supports 1.2.1 and 1.3.0. All nine overviews were opened in game on the\n"
