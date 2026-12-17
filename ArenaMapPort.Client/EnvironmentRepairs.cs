@@ -113,6 +113,9 @@ namespace ArenaMapPort.Client
                                     "Equator/Bay5 author their own real one instead, see RainCoverImporter.cs)");
             }
 
+            // Release 1.0.1: number the map's indoor zones by building (a map on which Arena numbers none); once per raid, never throws.
+            IndoorZoneIdRepairs.Apply();
+
             if (!Singleton<ObservedCullingManager>.Instantiated)
             {
                 new GameObject("ObservedCullingManager(ArenaFallback)").AddComponent<ObservedCullingManager>();

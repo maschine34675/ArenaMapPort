@@ -835,7 +835,7 @@ class BuildTests(FakeRepoCase):
                 self.assertNotIn("Block has no overview", readme)
                 self.assertNotIn("skips the integration", overview)
                 # the player text names no developer key and no setting for grass or rain
-                for word in ("GrassDrawing", "GrassArt", "GrassUpload", "RainUnderRoofCheck", "NativeGrass", "LevelBorderWalls"):
+                for word in ("GrassDrawing", "GrassArt", "GrassUpload", "RainUnderRoofCheck", "NativeGrass", "LevelBorderWalls", "IndoorZoneIds"):
                     self.assertNotIn(word, readme)
                 self.assertNotIn("Map (arena_", readme)
                 for word in ("EmissionCap", "AreaLights", "AreaLightIntensity", "AreaLightFade", "LampDefaultsRevision", "GlobalLightIntensityMultiplier", "Lighting (arena_"):

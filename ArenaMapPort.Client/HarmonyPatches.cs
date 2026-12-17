@@ -47,8 +47,10 @@ namespace ArenaMapPort.Client
             InstallSpatialAudioOcclusionGuard(harmony);
             InstallSpatialAudioInteractiveOcclusionGuard(harmony);
             EnsureEnvironmentPrefix.BindConfig(); // [Environment] EnableCullingManagerFallback
+            IndoorZoneIdRepairs.BindConfig();     // [Map (<key>)] IndoorZoneIds — applied from the Player.Init prefix below, only a map on which Arena numbers no zone (release 1.0.1)
             LightCullingProbe.Install();          // [Diagnostics] LightCullingProbeHotkey (F7, read-only, PLAN-TWO-MAPS item 7)
             InstallEnsureEnvironment(harmony);
+            InstallBuildingLayerGuard(harmony);
             InstallEffectsControllerFrostbite(harmony);
             InstallAIVoxelesDataGuard(harmony);
             InstallAIStationaryControllerEnsure(harmony);
@@ -522,6 +524,25 @@ namespace ArenaMapPort.Client
             var prefix = AccessTools.Method(typeof(EnsureEnvironmentPrefix), "Prefix");
             harmony.Patch(target, prefix: new HarmonyMethod(prefix));
             Plugin.Log.LogDebug("[Harmony] patched Player.Init (impl-raidstart-repairs 2)");
+        }
+
+        // Release 1.0.1 - the three building brain layers stay off on a ported map (BuildingLayerGuard.cs).
+        // Each class declares its own public override bool ShallUseNow(). Verified: D:/SPT41/Development/_decompiled/
+        // ControlBuildingLayer.cs:103, AssaultBuildingLayer.cs:15, ControlBuildingNoTargetLayer.cs:17.
+        static void InstallBuildingLayerGuard(Harmony harmony)
+        {
+            var prefix = AccessTools.Method(typeof(BuildingLayerGuard), "Prefix");
+            foreach (var type in new[] { typeof(ControlBuildingLayer), typeof(AssaultBuildingLayer), typeof(ControlBuildingNoTargetLayer) })
+            {
+                var target = AccessTools.DeclaredMethod(type, "ShallUseNow");
+                if (!Verify(target, type, "ShallUseNow"))
+                {
+                    continue;
+                }
+
+                harmony.Patch(target, prefix: new HarmonyMethod(prefix));
+                Plugin.Log.LogDebug($"[Harmony] patched {type.Name}.ShallUseNow (release 1.0.1)");
+            }
         }
 
         // impl-raidstart-repairs item (3) — EffectsController.Awake(), public void.
