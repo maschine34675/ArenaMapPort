@@ -2906,8 +2906,12 @@ class RealRepoTests(unittest.TestCase):
         self.assertIn("the key files for Arena 0.6.3 were asked for by nobody", note)
         self.assertIn("OPENED 15 of 15 bundles through the shipped key files on Arena 0.6.3.0.49246", note)
         self.assertIn("VERIFY_KEYS 27 of 27", note)
-        self.assertIn("<final-gates>", note)
-        self.assertIn("<final-raids>", note)
+        # Both were placeholders until the release build's gates and host run existed (17 December 2026); they are filled since the
+        # records commit of the preparation, and the publication placeholders (<zip-bytes>, <build-commit>, ...) stay until publication.
+        self.assertNotIn("<final-gates>", note.split("-->", 1)[1])
+        self.assertNotIn("<final-raids>", note.split("-->", 1)[1])
+        self.assertIn("<build-commit>", note)
+        self.assertIn("<zip-sha256>", note)
         manifest = re.sub(r"\s+", " ", (REPO / "docs/dist-manifest.md").read_text(encoding="utf-8"))
         contract = manifest[manifest.index("## Release 1.0.1 contract"):]
         self.assertIn("**the two DLLs and four key files differ**", contract)

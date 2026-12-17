@@ -238,3 +238,18 @@ Run by the lead on 2026-12-17, 17:00 to 17:09, on the build VM; raw outputs unde
 Pass `-p:ArenaMapPortKeySources=<repository>\tools\bundle\key-sources.0.6.3.json` to a client Release build WITHOUT DllOnly so the staging step uses that
 table (and only then). Before that the installed-Arena tests (`tools/tests/test_*_scene_indices.py`, `KeySourcesTests`) and the extractors' scene indices
 need their own update for the new build, because they pin 0.6.2's indices. A table is never used with another build's installation.
+
+## Repeated on the release build `4a43e68`
+
+The checks of the section "Results of the lead's steps" were repeated on the build commit of release 1.0.1, 2026-12-17, 17:38 to 17:54 (raw outputs under the ignored `work/tmp/release-101/b3/`; full record [release-preparation-20261217.md](release-preparation-20261217.md)):
+
+- The staging step of the client Release build (which reads the key store) wrote the nine key files byte-identical to what the `keys` command had written at 17:00 (`KEY_FILES_UNCHANGED_BY_THE_BUILD (9 files)`); the wraps of the store come out in the same order.
+- Every staged file against the manifest of the published 1.0.0 ZIP, now with the release build's DLLs: `identical 480 differ 6 only in 1.0.0 0 only in dist 0`, `COMPARE_OK only the two DLLs and the four key files differ`.
+- `verify-keys`: `VERIFY_KEYS 27 of 27`, 9 of 9 each on Arena 0.6.2.0.48473 (the build VM), 0.6.1.0.48206 (the test host's installation) and 0.6.3.0.49246 (MASCHINE11's installation).
+- `tools/tests/test_key_sources_arena_063.py` with `ARENAMAPPORT_ARENA_063_DATA` set to that installation: `Ran 15 tests in 1.437s`, `OK`.
+- The client's own resolver: the xunit class `CryptoRealDataTests` with `ARENAMAPPORT_SECOND_ARENA` set to that installation (`KeyResolver.ResolveFile` over the staged key files): passed, `9 of 9 maps checked against 2 installation(s)`.
+- The player's path through the tool: `OPENED 15 of 15 bundles through the shipped key files on Arena 0.6.3.0.49246`.
+- `validate_distribution.py`: `DLL_VERSIONS_OK 1.0.1`, `DISTRIBUTION_OK 9 maps 27 bundles 5 grass bundles 9 sidecars encrypted`.
+- On the test host (Arena 0.6.1.0.48206) the nine maps loaded with these key files: Equator, Bay5, Air Pit, Bowl and Iceberg through their wraps built for 0.6.1.0.48206, Chop Shop, Block, Fort and Skybridge through their wraps built for 0.6.2.0.48473 (their sampled files are identical on 0.6.1). That run does not exercise the appended 0.6.3 wraps.
+
+Still true: **no game start and no raid on Arena 0.6.3.0.49246** with these key files; the key tool and the client's resolver code ran against ONE installation. The user's off-VM backup of the key store predates the four appended wraps (the content keys are unchanged, so it still restores every key; the wraps can be re-made with the `keys` command); refreshing it is a user item.

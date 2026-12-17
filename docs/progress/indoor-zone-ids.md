@@ -145,3 +145,44 @@ One more correction of the same round: on the superseded build only one bot carr
 (singular); the development build's four bots above are a different run.
 
 2026-12-17 (evening) correction: the comparison above ("484 identical, 2 differ: the two DLLs") describes the superseded build 94c06c5 only. For the release the distribution differs from 1.0.0 in the two DLLs and four key files (Air Pit, Iceberg, Block, Skybridge: one more wrap for Arena 0.6.3.0.49246; 480 of 486 files identical), see [arena-update-20261217.md](arena-update-20261217.md); the zone code is unchanged by that.
+
+## 2026-12-17 (evening) - The release build `4a43e68` on the host
+
+The release build of 1.0.1 (both DLLs `1.0.1+4a43e68`, the code of this record unchanged since `817632d` and of the freeze fix since `59da19a`) ran on GPU-2 in the default mode (the plugin's four public settings, developer mode off), SAIN 4.5.1, the
+server in its winter season with the Christmas event, the host's Arena 0.6.1.0.48206, 17:58 to 18:15, ONE EFT process. The full run, the gates and the cut are in [release-preparation-20261217.md](release-preparation-20261217.md); this section holds the readings that belong to the zone numbers.
+The author has looked at none of it.
+
+**Fort with bots, one raid, AI amount High (started about 17:59:10, left 18:01:52; no hand-triggered spawn).**
+
+- 17:59:03.702 `[IndoorZones] map=arena_prison zones=45: numbered 45 zone(s) in 3 group(s), ids 1..3 (Arena numbers none; merge gap 2 m)`.
+- 17:59:31.534 `[IndoorSurface] map=arena_prison ... elapsedMs=113` and `[IndoorFloorSmoothness] ... classified: floorLike=503 indoor=269 materialClones=506 ... cover=snapshot snapshotMs=27`.
+- Test weather rain 0.8, clouds 1 (winter: snowfall); the player on godmode. The player at the south spawn (-0.9, -0.46, -107.86): number 2, IsInside true, Environment Indoor, frost radius 1.0 (none) at 18:00:07.8.
+- SAIN's flag (`SAIN.Components.BotComponent` -> `Memory.Location.IsIndoors`) next to the game's number and Environment, four SAIN bots (the PMC squad), all read in one frame each time. Three readings:
+  - 17:59:46.4, 14.9 s after the floor pass: all four in the open, false / number 0 / Outdoor, at (-14.40, -0.42, -84.35), (-20.69, 1.44, -80.76), (-15.20, -0.41, -85.92) and (-10.67, -0.42, -89.00); one of them ("J0nathan550") had read true / 1 / Indoor 11.7 s earlier at (-34.20, 0.75, -70.55).
+  - 18:00:00.9: "blkdnm" true / 1 / Indoor at (-39.87, 1.09, -69.64); "stella" false / 0 / Outdoor at (-16.29, -0.40, -85.11); "J0nathan550" true / 1 / Indoor at (-35.27, 0.77, -69.84); "IdiotTurtle" true / **2** / Indoor at (-10.48, -0.41, -101.20), the south building: two buildings, two numbers, in the same frame.
+  - 18:01:44.6: "blkdnm" false / 0 / Outdoor at (-36.73, 2.01, -36.97); the other three true / 1 / Indoor, "IdiotTurtle" now in the middle building at (-3.96, 4.31, -53.04) with number 1: a bot that walked from one building through the open into another carries the new building's number.
+- Frost: teleport to the courtyard (-19.5, 2.1, -37.2): number 0, Outdoor; frost radius 0.676 after 16.0 s and 0.325 (the full frame) about 21 s after the teleport (18:00:30.6); still `fort-101c-outdoors-snow-frost` (the icy frame over the picture). Teleport into the middle building (5.4, 4.2, -45.8): number 1 and radius 1.0 (no frost) 10.0 s after the wait began; it stayed 1.0 with number 1 for 40.1 s of snowfall (4,507 frames, 354 reads; 18:00:48 to 18:01:28).
+- Bots, 20 s observation (ended 18:01:11.8): ten bots alive; five moved (a scav 30 m with `SAIN : Combat Layer` 100 percent, the four PMCs 17.4 to 48.5 m of path, SAIN Combat and Squad layers), five scavs stood and turned in the game's `AssaultHaveEnemy` / `AssaultEnemyFar` layers. Two bot deaths by 18:01:30 (`last death: Игорь Консольщик by IdiotTurtle (MP-133, LeftLeg, 18.4 m), 1 earlier`). 108.1 fps with ten bots, longest frame 109.8 ms in the last 10 s (limiter on).
+
+**The other eight maps and vanilla Factory** (scenario `indoor-zones-release2.json`, 18:02:18 to 18:12:30, one plain raid without bots each, `ok 71 steps, 19 expectations`; the host in the default mode). Per map the zone line, the floor pass, then the player teleported to a spawn row inside a zone box and to one clear of every box; each state held for 20 frames:
+
+| Map | Zone line (time) | Floor pass `elapsedMs` / `snapshotMs` | Inside | Outside |
+|---|---|---|---|---|
+| Fort | 17:59:03.702 `numbered 45 zone(s) in 3 group(s), ids 1..3` | 113 / 27 | see above | see above |
+| Iceberg | 18:02:39.963 `numbered 23 zone(s) in 2 group(s), ids 1..2` | 157 / 41 | (19.0, 5.0, -89.1): 1, Indoor | (95.3, 0.8, -89.6): 0, Outdoor |
+| Bowl | 18:03:45.828 `numbered 10 zone(s) in 8 group(s), ids 1..8` | 202 / 45 | (-3.3, 1.8, -32.0): 5, Indoor | (50.2, 0.1, -3.2): 0, Outdoor |
+| Block | 18:04:52.776 `numbered 9 zone(s) in 9 group(s), ids 1..9` | 138 / 41 | (6.7, 7.5, 71.6): 7, Indoor | (-62.0, 6.2, 54.3): 0, Outdoor |
+| Chop Shop | 18:05:58.958 `numbered 1 zone(s) in 1 group(s), ids 1..1` | 147 / 45 | (-396.0, -3.7, 484.0): 1, Indoor | (-338.5, -3.7, 490.5): 0, Outdoor |
+| Bay5 | 18:07:06.888 `left as authored (Arena numbers 13 of 30 zone(s))` | 397 / 29 | (130.0, -3.8, 3.7): 116, Indoor | (55.2, -3.9, 53.0): 0, Outdoor |
+| Air Pit | 18:08:13.724 `left as authored (Arena numbers 1 of 2 zone(s))` | 173 / 30 | (-18.1, 0.0, -10.4): 10, Indoor | (-14.7, 0.1, -59.3): 0, Outdoor |
+| Equator | 18:09:21.458 `left as authored (Arena numbers 1 of 1 zone(s))` | 179 / 31 | at the spawn: 10, Indoor | not read |
+| Skybridge | 18:10:27.229 `left as authored (Arena numbers 1 of 1 zone(s))` | 150 / 45 | at the spawn: 10, Indoor | not read |
+
+All nine floor passes under 500 ms (113 to 202 ms on eight maps, 397 on Bay5, which always read one copy). Factory logged no `[IndoorZones]` line. Over the whole process: the mod 2 Info, 2,179 Debug, 0 Warning and 0 Error lines; no line naming the mod in the "Unity Log" source.
+
+**One Error line of another mod, and a correction.** At 18:01:03.642, in the Fort raid above and at one of the raid's own scav waves, `acidphantasm-botplacementsystem` logged `TryToSpawnInZonePatch EXCEPTION: ArgumentOutOfRangeException` in its `GetNewValidBotZone`.
+Read from that mod's code: it caps the scavs per bot zone and takes another zone from a list that only its patch of the game's non-wave spawn system fills; the ported maps use the wave system with one zone, so the list is empty, the lookup throws, the mod logs it and the game's own spawn goes on. It is not this mod's code, not a change of 1.0.1 and
+by that reading independent of the zone numbers (no run without them) and it happens with 1.0.0 too (not run there). **Correction:** the record of the first prepared build `8913dad` (the facts of that run and the release note's "Earlier" bullet) said that five such lines at 16:09 and 16:12 came at the two hand-triggered test spawns and called the hook the cause. The five lines did
+coincide with those two spawns, but the release build's raid used no hand-triggered spawn and still logged one, so the hook is not needed to produce such a line. Details and counts (11:07 session 1, 16:03 session 5, 17:57 session 1): [release-preparation-20261217.md](release-preparation-20261217.md), section 8.
+
+Not checked in this run: the building-layer guard with Knight or a follower; SAIN's behaviour beyond the flag and the number; bots on the eight other maps; the developer key switched off on a host.
