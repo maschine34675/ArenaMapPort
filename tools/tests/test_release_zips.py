@@ -897,6 +897,7 @@ class BuildTests(FakeRepoCase):
             with self.subTest(single=single):
                 self.assertIn("Upgrading from 1.0.0: close EFT and the SPT server, then extract the whole ZIP over the old files; no file has to be deleted", readme)
                 self.assertLess(readme.index("Upgrading from 1.0.0"), readme.index("Upgrading from 0.7.0"))
+                self.assertIn("1.0.1 is a small update: a shorter freeze after raid start, indoor zone numbers on five maps and a precaution for three bot behaviours", readme)
                 self.assertIn("Indoor zone numbers (new in 1.0.1)", readme)
                 self.assertIn("Arena's data numbers no zone on Fort, Iceberg, Bowl, Block and Chop Shop", readme)
                 self.assertIn("(Fort 3, Iceberg 2, Bowl 8, Block 9, Chop Shop 1); Equator, Bay5, Air Pit and Skybridge keep Arena's own numbers", readme)
@@ -905,11 +906,38 @@ class BuildTests(FakeRepoCase):
                 self.assertIn("the bots' sight does not change (by the game's code and the maps' settings, not measured)", readme)
                 self.assertIn("(measured on Fort; on the others it follows from the numbers and the game's code)", readme)
                 self.assertIn("(read from the game's code and not run with one of those bots; no ported map spawns them)", readme)
-                self.assertIn("Not checked: the Knight precaution with one of those bots, other AI mods, an ArenaMode match, an installation over 1.0.0, Fika. The author asked for the fix and has not looked at it.", readme)
+                self.assertIn("SAIN's indoor flag read true for a bot in a room and false for a bot in the open", readme)
+                self.assertNotIn("for bots in rooms", readme)
+                self.assertIn("Not checked: the Knight precaution with one of those bots, other AI mods, an ArenaMode match, an installation over 1.0.0, Fika. The author asked for these changes and has not looked at them.", readme)
+                self.assertNotIn("has not seen", readme)
+                self.assertLess(readme.index("Shorter freeze after raid start (new in 1.0.1)"), readme.index("Indoor zone numbers (new in 1.0.1)"))
                 self.assertLess(readme.index("Area lights (new in 1.0.0)"), readme.index("Indoor zone numbers (new in 1.0.1)"))
                 self.assertLess(readme.index("Indoor zone numbers (new in 1.0.1)"), readme.index("Optional DynamicMaps integration"))
                 self.assertNotIn("IndoorZoneIds", readme)
                 self.assertNotIn("copy protection", readme.replace("not copy protection", ""))
+
+    def test_the_readme_of_1_0_1_names_the_shorter_freeze_with_its_numbers_and_what_remains(self):
+        # 1.0.1 (2026-12-17): the second fix. The paragraph says what a player saw (one long frame), where it never happened (Bay5), that a short
+        # hitch remains, where and when it was measured, and what was not checked; it names no developer key and no commit hash.
+        for single in (False, True):
+            parts = release.partition_single(self.scan(), self.spec) if single else self.partition()
+            readme = re.sub(r"\s+", " ", release.readme_text(self.spec, parts))
+            with self.subTest(single=single):
+                self.assertIn("Shorter freeze after raid start (new in 1.0.1)", readme)
+                self.assertIn("the picture froze once for one long frame, about 0.6 to 3 seconds depending on the map", readme)
+                self.assertIn("Bay5 never had the long freeze (its pass takes about 0.4 s)", readme)
+                self.assertIn("one copy of the image the mod renders to find out what lies under a roof", readme)
+                self.assertIn("Measured on the test host on 12 December 2026 (plain raids on the nine maps): the pass took 126 to 195 ms on the other eight maps", readme)
+                self.assertIn("223,700 sample points compared, 0 differences", readme)
+                self.assertIn("A short hitch remains in that frame.", readme)
+                self.assertIn("Not checked: the improvement against 1.0.0 on the release build itself, frame times on it, and an ArenaMode match.", readme)
+                paragraph = readme[readme.index("Shorter freeze after raid start"):readme.index("Indoor zone numbers (new in 1.0.1)")]
+                self.assertNotIn("copy protection", paragraph)
+                self.assertNotIn("hitch is gone", paragraph)
+                self.assertNotIn("IndoorFloorSmoothness", paragraph)
+                self.assertNotIn("snapshotMs", paragraph)
+                self.assertNotIn("59da19a", paragraph)
+                self.assertIsNone(re.search(r"\b[0-9a-f]{7,40}\b", paragraph), paragraph)
 
     def test_selection_artwork_is_byte_identical_and_core_only(self):
         result = self.build()

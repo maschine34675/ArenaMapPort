@@ -150,3 +150,11 @@ is the pass plus 52 to 126 ms (the photo re-render and the rest of that frame), 
 
 **State after the check:** GPU-2 (and the `D:\SPT41` mirror) runs the client build of `59da19a`, and `dist/` in the main checkout holds it:
 it is no longer the released `1.0.0+481c018` client DLL. The server DLL is the released one. Nothing was pushed.
+
+## 2026-12-17 (afternoon) - The fix ships with release 1.0.1 (prepared, not published)
+
+The fix of 12 December (`59da19a`) is part of release 1.0.1, which is prepared and not published: CHANGELOG, `docs/releases/v1.0.1.md`, README, FORGE, the dist-manifest
+contract and the packer's README.txt name it as the first of two fixes (the first texts of `94c06c5` had left it out, see [indoor-zone-ids.md](indoor-zone-ids.md),
+section of the same date). The player texts use the numbers of this record (the per-sample reads 0.72 to 3.19 s, the pass 126 to 195 ms on eight maps and 372 ms on Bay5, 223,700
+points with 0 mismatches) and say that a short hitch remains. ArenaMode's own re-measurement of its team assembly (item 3 of the host check above) is still open and no text claims it;
+the release build's host run is to read `cover=snapshot` and the pass time from the log on each of the nine maps, which is not a frame-time measurement.

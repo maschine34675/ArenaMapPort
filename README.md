@@ -29,23 +29,29 @@ Equator and Bay5 also have restored dust. Equator, Bay5, Bowl, Chop Shop, Fort a
 lamp flares; Air Pit, Iceberg and Block do not. Bay5 includes its harbor background and
 water, and Iceberg and Fort their seas. Bowl, Iceberg, Block, Fort and Skybridge show Arena's own grass (below).
 
-**1.0.1** is a small update to 1.0.0: one fix and one precaution; the distribution files differ from 1.0.0 in the two DLLs only. On Fort, Iceberg, Bowl, Block and Chop Shop,
-Arena's data gives the indoor zones of the buildings no number, so for everything that asks the game "is this player inside?" every room counted as outdoors (the sound of a room
-and the "under a roof" state were already right). Since 1.0.1 the mod numbers those zones when the raid starts, one number per building; Equator, Bay5, Air Pit and Skybridge,
-where Arena numbers at least one zone, stay exactly as authored. You notice it in two cases only: while SPT's winter event is active (its Christmas event, 13 to 31 December by
-default) the icy frame that grows over the screen in snowfall now ends when you step into a building, as it does on EFT's own maps (measured on Fort; on the other four maps it
-follows from the numbers and the game's code), and AI mods that read the number (SAIN does; by reading its code, not measured in play, that changes how its bots search, move,
-throw grenades, hear and head for an extract indoors) treat rooms on those maps as indoors. Without the winter event and such a mod nothing changes and you can skip the update;
-the bots' sight does not change (by the game's code and the maps' settings, not measured).
+**1.0.1** is a small update to 1.0.0: two fixes and one precaution; the distribution files differ from 1.0.0 in the two DLLs only. For everybody: in 1.0.0 and every release
+before it, the picture froze once for one long frame, about 0.6 to 3 seconds depending on the map, a few seconds after a raid started (Bay5 never had the long freeze; its pass already read one copy and takes about 0.4 s). One pass of the mod
+read its samples one by one from the graphics card; it now reads them from one copy of the image the mod renders to find out what lies under a roof (the depth photo), and the pass took 126 to 195 ms on the other eight maps when it was measured on the test
+host on 12 December 2026. A short hitch remains, and the picture is unchanged (the same floors are picked).
+
+The second fix concerns two special cases: on Fort, Iceberg, Bowl,
+Block and Chop Shop, Arena's data gives the indoor zones of the buildings no number, so for everything that asks the game "is this player inside?" every room counted as outdoors
+(the sound of a room and the "under a roof" state were already right). Since 1.0.1 the mod numbers those zones when the raid starts, one number per building; Equator, Bay5,
+Air Pit and Skybridge, where Arena numbers at least one zone, stay exactly as authored. You notice it only while SPT's winter event is active (its Christmas event, 13 to 31
+December by default), when the icy frame that grows over the screen in snowfall now ends when you step into a building, as it does on EFT's own maps (measured on Fort; on the other
+four maps it follows from the numbers and the game's code), and if an AI mod that reads the number (SAIN does; by reading its code, not measured in play, that changes how its bots
+search, move, throw grenades, hear and head for an extract indoors) treats rooms on those maps as indoors. The bots' sight does not change (by the game's code and the maps'
+settings, not measured). Without the winter event and such a mod, the zone numbers change nothing you would see.
 
 The precaution: three bot behaviours that belong only to the boss Knight and his two followers and need building entrance data that no ported map has are kept off on a ported
 map; no ported map spawns those bots by itself, and this was read from the game's code and not run in the game with one of them.
 
 The release build's host run (default mode, developer mode off, SAIN 4.5.1 installed, the server in its winter season with the Christmas event) covered one raid on each of the
-nine maps, with a position inside a building reading a number above 0 and one in the open reading 0 on the five maps (Arena's own numbers on the other four), Fort with bots and
-snowfall (the frost came outdoors, ended indoors and stayed away, and SAIN's indoor flag read true for bots in rooms and false for a bot in the open), one raid on vanilla Factory
-and the hideout, with no warning or error from the mod. Not covered: the precaution with one of those bots, an ArenaMode match, an installation from the ZIP over 1.0.0, the
-DynamicMaps overviews and the developer-mode tools (unchanged since 1.0.0), and Fika. The author asked for the fix and has not looked at it.
+nine maps, with the indoor floor pass reading the depth photo once and taking under half a second on each, a position inside a building reading a number above 0 and one in the open reading 0 on the five maps
+(Arena's own numbers on the other four), Fort with bots and snowfall (the frost came outdoors, ended indoors and stayed away, and SAIN's indoor flag read true for a bot in a room
+and false for a bot in the open), one raid on vanilla Factory and the hideout, with no warning or error from the mod. Not covered: the freeze fix compared with 1.0.0 on the release
+build (its before and after numbers are those of 12 December) and frame times on it, the precaution with one of those bots, an ArenaMode match, an installation from the ZIP over
+1.0.0, the DynamicMaps overviews and the developer-mode tools (unchanged since 1.0.0), and Fika. The author asked for these changes and has not looked at them.
 The [1.0.1 release notes](docs/releases/v1.0.1.md) have the detail; the maps below are described as of 1.0.0.
 
 Fort and Skybridge are new in 1.0.0 (Arena's `Arena_Prison` and the `Arena_Train` family, shown in the

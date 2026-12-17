@@ -940,7 +940,7 @@ the log; the user uses it to point at things.
   `CaptureDepthSnapshot` on every map and keeps the per-texel read only as the fallback when no snapshot can be taken; the `classified:` line ends with
   `cover=snapshot|texel snapshotMs=N`. `enabled=False` on the `[IndoorSurface]` line names only Bay5's surface repair: the whole-renderer classification
   runs on every rig map and changes materials there (Fort 269 renderers, Block 389), so it is never "nothing to do". Never sample a render texture per
-  point in a loop; one readback, then CPU samples. The scene walk, the material clones and the photo re-render stay in that one frame.
+  point in a loop; one readback, then CPU samples. The scene walk, the material clones and the photo re-render stay in that one frame. The fix is part of release 1.0.1 (prepared 2026-12-17, not published at the time of writing) and the 1.0.1 texts name it.
 - UnityFS blocks (2026-10-29, [equator-noise-bundle-block.md](docs/progress/equator-noise-bundle-block.md); cause found offline from the user's NoiseProbe
   captures, fix host-verified by numbers on GPU-2 on 2026-10-30, not listened to): a block whose compression flag is set but whose csize == usize is played RAW by Unity's player (inferred from the
   data, R2 0.92, not read from Unity's source), so the LZ4 token stream reaches whatever reads that range. In Equator's scenes bundle it was block 6657 of

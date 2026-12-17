@@ -127,3 +127,19 @@ naming the mod in the Unity log.
 - The player's report of invisible walls on Fort: unexplained, not claimed fixed, nothing in this work addresses it.
 - Everything the 1.0.0 note lists as not verified stays so (the BEAQO items among them).
 - The game's own `errors.log` was not compared before and after.
+
+## 2026-12-17 (afternoon) - The first texts left out the freeze fix
+
+The texts of commit `94c06c5` (CHANGELOG, `docs/releases/v1.0.1.md`, README, FORGE, `docs/dist-manifest.md`, the packer's README.txt prose with its pins,
+AGENTS.md) said that 1.0.1 is "one fix and one precaution, nothing else". That was wrong. `git log v1.0.0..HEAD` also holds `59da19a` (2026-12-12, on `main`,
+pushed, host-checked on GPU-2 the same evening): the indoor floor classification reads one depth snapshot instead of one GPU readback per sample, which shortens the
+one-frame freeze a few seconds after a raid starts on eight maps (Bay5 never had it). Record: [indoor-cover-snapshot.md](indoor-cover-snapshot.md). The release is two
+fixes and one precaution, and the texts now say so, with the before and after numbers of 12 December, that a short hitch remains, that the look is unchanged (223,700
+points, 0 mismatches) and that ArenaMode's own re-measurement is open.
+
+The build of `94c06c5`, its gates and its host run of 2026-12-17 are superseded for that reason: the texts changed, so the build commit changes (the packer records the
+commit that carries the final package README text), and every gate and the host run are repeated on the new build commit, with the host run extended by the indoor
+floor pass (`cover=snapshot`, under half a second on each of the nine maps). The code is unchanged by this correction (no .cs or .csproj file). Checked on the superseded
+build and to be repeated: the SHA-256 comparison of the 486 staged files with the published 1.0.0 ZIP (484 identical, 2 differ: the two DLLs).
+One more correction of the same round: on the superseded build only one bot carried a SAIN component, so the player texts say SAIN's flag read true for "a bot in a room"
+(singular); the development build's four bots above are a different run.

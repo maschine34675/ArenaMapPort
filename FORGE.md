@@ -51,17 +51,19 @@ all nine maps (its room data is invented; since 0.6.0 the big halls ring weaker 
 about 2.5 s instead of about 6.5 s at 1500 Hz in the main halls of Equator and Air Pit; approved by the author's ear on 14 November 2026) and can be switched off per map with DeveloperMode
 enabled (enable it and restart EFT).
 
-**1.0.1** is a small update to 1.0.0 (one fix, one precaution; the distribution files differ from 1.0.0 in the two DLLs only). On Fort, Iceberg, Bowl, Block and Chop Shop
-Arena's data gives the indoor zones of the buildings no number, so for everything that asks the game "is this player inside?" every room counted as outdoors;
-Equator, Bay5, Air Pit and Skybridge carry numbers and are unchanged. Since 1.0.1 the mod numbers those zones at raid start, one number per building. You notice
-it in two cases only: during SPT's winter event (13 to 31 December by default) the icy frame in snowfall now ends inside buildings, as on EFT's own
-maps (measured on Fort; on the other four maps it follows from the numbers and the game's code), and AI mods that read the number (SAIN does; read from its code, not measured in play) treat rooms there as indoors;
-the bots' sight does not change (by the game's code and the maps' settings, not measured). If you use neither, you can skip the update. The
+**1.0.1** is a small update to 1.0.0 (two fixes, one precaution; the distribution files differ from 1.0.0 in the two DLLs only). For everybody: until 1.0.0 the picture froze once
+for one long frame (about 0.6 to 3 seconds, depending on the map) a few seconds after a raid started, on every map but Bay5 (Bay5 never had the long freeze; its pass already read one copy and takes about 0.4 s); one pass of the mod read its samples one by one from the
+graphics card and now reads one copy of the image the mod renders to find out what lies under a roof (the depth photo). Measured on the test host on 12 December 2026 the pass took 126 to 195 ms on those eight maps; a short hitch remains, the picture is unchanged.
+The second fix concerns two special cases. On Fort, Iceberg, Bowl, Block and Chop Shop Arena's data gives the indoor zones of the buildings no number, so for everything that asks the
+game "is this player inside?" every room counted as outdoors; Equator, Bay5, Air Pit and Skybridge carry numbers and are unchanged. Since 1.0.1 the mod numbers those zones at raid
+start, one number per building. You notice it only during SPT's winter event (13 to 31 December by default), when the icy frame in snowfall now ends inside buildings, as on EFT's own
+maps (measured on Fort; on the other four maps it follows from the numbers and the game's code), and with AI mods that read the number (SAIN does; read from its code, not measured
+in play), which treat rooms there as indoors; the bots' sight does not change (by the game's code and the maps' settings, not measured). The
 precaution keeps three bot behaviours of the boss Knight and his two followers, which need building entrance data that no ported map has, off on a ported map (read from
 the game's code, not run with one of those bots; no ported map spawns them). The release build's host run (default mode, SAIN 4.5.1, winter season) covered one raid on
-each of the nine maps, Fort with bots and snowfall (frost ended indoors and stayed away; SAIN's indoor flag true for bots in rooms, false for one in the open), one
-raid on vanilla Factory and the hideout, with no warning or error from the mod. Not covered: an ArenaMode match, an installation over 1.0.0, Fika. The author asked
-for the fix and has not looked at it. The rest of this page describes the maps as of 1.0.0.
+each of the nine maps (the floor pass read one copy and took under half a second on each), Fort with bots and snowfall (frost ended indoors and stayed away; SAIN's indoor flag true for a bot in a room, false for one in the open), one
+raid on vanilla Factory and the hideout, with no warning or error from the mod. Not covered: the freeze fix compared with 1.0.0 on the release build, an ArenaMode match, an installation over 1.0.0, Fika. The author asked
+for these changes and has not looked at them. The rest of this page describes the maps as of 1.0.0.
 
 Fort and Skybridge are new in 1.0.0. The author looked at Fort by day and at night and found it fine ("Fort bei
 Tag & Nacht passt, nachts etwas dunkel aber stimmig, ist nunmal spärlich beleuchtet"; the sentence covers its look as a

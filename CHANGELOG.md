@@ -10,10 +10,24 @@ and the settings text is in the [README](README.md).
 
 Full release note: [docs/releases/v1.0.1.md](docs/releases/v1.0.1.md).
 
-1.0.1 is a small update to 1.0.0: one fix and one precaution, nothing else. The distribution has the same 486 files as 1.0.0; only the two DLLs differ.
+1.0.1 is a small update to 1.0.0: two fixes and one precaution. The distribution has the same 486 files as 1.0.0; only the two DLLs differ (compared by SHA-256 with the
+published 1.0.0 ZIP: every other file is identical; checked once on a superseded build, repeated on the release build before the cut).
 
 ### Fixed
 
+- **The pass behind the freeze a few seconds after a raid starts is much shorter on eight maps.** In 1.0.0 and every release before it, the picture froze once per raid, about 3 to 4
+  seconds after the raid timer started, for one long frame. The pass that marks indoor floors (it halves the gloss of floors under a roof) read its depth samples one
+  by one from the graphics card: 25 samples per floor, 12,575 reads on Fort. Now it reads the depth photo once and takes the samples from that copy. Measured on
+  the test host (GPU-2, 12 December 2026, build `59da19a`, plain raids without bots, one process), the per-sample reads alone cost, per map: Equator 0.72 s, Fort 0.86 s,
+  Chop Shop 1.08 s, Iceberg 1.48 s, Block 1.57 s, Air Pit 1.64 s, Skybridge 1.65 s, Bowl 3.19 s (older logs of the same maps: Fort 0.65 to 1.14 s, Air Pit 1.8 to 2.7 s,
+  Bowl 2.9 to 3.1 s). With the fix the whole pass took 126 to 195 ms on those eight maps (the copy itself 30 to 47 ms). Bay5 never had the long freeze (it always read one copy)
+  and is unchanged at 372 ms, so a hitch of about half a second remains there. **A short hitch remains**: the walk over the scene, the material clones and the re-render of the depth photo still run in that one frame, and
+  the frame is the pass plus 52 to 126 ms of that re-render. The look is unchanged: an A/B build read 223,700 sample points both ways on the nine maps with 0
+  mismatches, and the numbers of floors and indoor floors it classified were identical. It was found by a measurement in an ArenaMode Team Deathmatch on Fort (the longest
+  frame of the team assembly in 28 of 28 matches, 4.3 to 5.3 s after the match started); ArenaMode's own re-measurement after the fix has not been done. For developers: the Debug line
+  `[IndoorFloorSmoothness] map=<key> classified: ...` now ends with `cover=snapshot|texel snapshotMs=N`; the `[IndoorSurface] ... elapsedMs=N` line is unchanged; the
+  per-sample read stays as the fallback when no snapshot can be taken (a size the code does not accept, or a failure, which logs one Warning); source pins
+  `IndoorCoverSnapshotSourcePinTests`; no key and no default changed. Record: [docs/progress/indoor-cover-snapshot.md](docs/progress/indoor-cover-snapshot.md).
 - **Frost and AI mods now treat rooms as indoors on Fort, Iceberg, Bowl, Block and Chop Shop.** The game marks buildings with indoor zones, and each zone carries a number that a player or bot standing in it gets (the
   game counts "inside" as a number above 0). Arena's own data numbers no zone on five of the nine maps: Fort (45 zones), Iceberg (23), Bowl (10), Block (9) and
   Chop Shop (1). There, every room counted as outdoors for everything that asks the number, although the sound of a room and the game's "under a roof" state
@@ -41,22 +55,25 @@ Full release note: [docs/releases/v1.0.1.md](docs/releases/v1.0.1.md).
 
 ### Changed (internal)
 
+- `IndoorFloorSmoothnessRepairs.cs` (`Classify` takes one depth snapshot on every map; 28 lines, committed on 12 December as `59da19a`); `RainCoverRepairs.cs` changed a comment only.
 - New client files `IndoorZoneIdRepairs.cs` (the glue, called from the `Player.Init` prefix once per raid), `IndoorZoneIdModel.cs` (Unity-free rules, linked into the
-  tests) and `BuildingLayerGuard.cs` (a Harmony prefix on the three layers' `ShallUseNow`); unit tests `IndoorZoneIdTests` (the model, real-data pins over the nine
+  tests) and `BuildingLayerGuard.cs` (a Harmony prefix on the three layers' `ShallUseNow`), installed from `HarmonyPatches.cs` (three patches) and called from
+  `EnvironmentRepairs.EnsureEnvironmentPrefix`; unit tests `IndoorZoneIdTests` (the model, real-data pins over the nine
   accepted packages, source pins).
 - The version is 1.0.1 in both project files, `Plugin.PluginVersion` and `ModMetadata`. The server mod changed only in its version number.
 
 ### Known limitations
 
 - The release build's host run (GPU-2, default mode, developer mode off, SAIN 4.5.1 installed, the server in its winter season with the Christmas event) covered one
-  raid on each of the nine maps (the zone line of each map; on Fort, Iceberg, Bowl, Block and Chop Shop a position inside a building read a number above 0 and a
+  raid on each of the nine maps (the zone line of each map and, on each of them, the indoor floor pass reading the depth photo once (`cover=snapshot`) and taking under half a second; on Fort, Iceberg, Bowl, Block and Chop Shop a position inside a building read a number above 0 and a
   position in the open read 0; on Bay5 and Air Pit Arena's own numbers inside and 0 outside; Equator and Skybridge Arena's 10), Fort with bots and snowfall (the
-  frost came outdoors, ended indoors and stayed away; SAIN's indoor flag read true for bots in rooms and false for a bot in the open; the bots moved and fought), one
+  frost came outdoors, ended indoors and stayed away; SAIN's indoor flag read true for a bot in a room and false for a bot in the open; the bots moved and fought), one
   raid on vanilla Factory and the hideout, with no Warning and no Error line of the mod and no line naming the mod in the Unity log.
 - Not in that run: the building-layer precaution with Knight or a follower; how SAIN's bots behave differently (read from its code) and any other AI mod; the
-  DynamicMaps overviews and the developer-mode tools (unchanged since 1.0.0, not opened again); bots on the eight other maps with this build; an ArenaMode match;
-  an installation from the ZIP over 1.0.0; the developer key switched off on a host; Fika. Nothing of 1.0.1 was looked at by the author, who asked for
-  the fix and has not seen it.
+  DynamicMaps overviews and the developer-mode tools (unchanged since 1.0.0, not opened again); bots on the eight other maps with this build; an ArenaMode match
+  (so ArenaMode's own re-measurement of its team assembly is open); an installation from the ZIP over 1.0.0; the developer key switched off on a host; Fika. The freeze fix was not compared with
+  1.0.0 again on the release build (the before and after numbers above are those of 12 December on `59da19a`), and frame times were not measured on the release build, only the pass's own time from the log.
+  The author asked for these changes and has not looked at them.
 - Everything the 1.0.0 entry lists as not verified stays so, the BEAQO items among them.
 
 ### Compatibility
