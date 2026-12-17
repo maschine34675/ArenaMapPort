@@ -1,0 +1,82 @@
+{
+  "schema": 2,
+  "arena_build": "0.6.3.0.49246",
+  "note": "Which Arena files unlock each map's bundles, for Arena 0.6.3.0.49246 (checked on one installation, 2026-12-17). Derived from key-sources.json by scene name: the same scenes in the same order per map, each at its BuildSettings index in this build, with the raw resource streams that exist there (sharedassets<index>.assets.resS before sharedassets<index>.resource, file names, relative to EscapeFromTarkovArena_Data). What moved: this build inserts one scene, Arena_Woods_TeamFight_DesignStuff, at index 135, so every index from 135 on is one higher than in 0.6.2.0.48473 and the sharedassets file numbers followed. Three key-source files changed size: sharedassets72.assets.resS (Arena_Yard) 635,475,616 -> 576,712,224 bytes, sharedassets311.assets.resS (Arena_Yard_TeamFight, was 310) 1,321,888 -> 4,244,512 bytes and sharedassets257.assets.resS (Arena_Sanatorium, was 256) 467,380,832 -> 480,061,552 bytes; every other listed file has the size it had under its old index. Equator, Bay5, Bowl, Chop Shop and Fort list the same file names as key-sources.json; Air Pit, Iceberg, Yard and Railway Station do not. Use this table only with the tool's keys command and an installation of this build, never with another build's installation: the tool checks that the listed files exist, not what they hold, so a table of one build read against another build's files would wrap over other scenes' files. key-sources.json stays the table of the build VM's Arena (0.6.2.0.48473) and of the extractors. Indices and names only, never a hash.",
+  "sample": { "block_size": 65536, "blocks": 16 },
+  "maps": {
+    "arena_equator": [
+      { "index": 51, "scene": "Arena_Equator", "files": ["sharedassets51.assets.resS"] },
+      { "index": 53, "scene": "Arena_Equator_DesignStuff", "files": [] },
+      { "index": 55, "scene": "Arena_Equator_Lighting", "files": ["sharedassets55.assets.resS"] },
+      { "index": 57, "scene": "Arena_Equator_TeamFight_DesignStuff", "files": ["sharedassets57.assets.resS"] },
+      { "index": 58, "scene": "Arena_Equator_TeamFight", "files": [] }
+    ],
+    "arena_bay5": [
+      { "index": 79, "scene": "Arena_Bay5_Background", "files": ["sharedassets79.assets.resS"] },
+      { "index": 80, "scene": "Arena_Bay5_DEPOT", "files": ["sharedassets80.assets.resS"] },
+      { "index": 81, "scene": "Arena_Bay5_DesignStuff", "files": [] },
+      { "index": 82, "scene": "Arena_Bay5_HANGAR", "files": ["sharedassets82.assets.resS"] },
+      { "index": 83, "scene": "Arena_Bay5_Light", "files": [] },
+      { "index": 84, "scene": "Arena_Bay5_Main", "files": ["sharedassets84.assets.resS", "sharedassets84.resource"] },
+      { "index": 86, "scene": "Arena_Bay5_WAREHOUSE", "files": ["sharedassets86.assets.resS"] },
+      { "index": 88, "scene": "Arena_Bay5_TeamFight_DesignStuff", "files": ["sharedassets88.assets.resS"] },
+      { "index": 89, "scene": "Arena_Bay5_TeamFight", "files": ["sharedassets89.assets.resS"] }
+    ],
+    "arena_airpit": [
+      { "index": 28, "scene": "Arena_Airpit_TeamFight_DesignStuff", "files": ["sharedassets28.assets.resS", "sharedassets28.resource"] },
+      { "index": 29, "scene": "Arena_Airpit_TeamFight", "files": ["sharedassets29.assets.resS"] },
+      { "index": 37, "scene": "Arena_Airpit_Light", "files": ["sharedassets37.assets.resS"] },
+      { "index": 38, "scene": "Arena_Airpit_Main_hall", "files": ["sharedassets38.assets.resS"] },
+      { "index": 40, "scene": "Arena_Airpit_DesignStuff", "files": ["sharedassets40.assets.resS"] },
+      { "index": 325, "scene": "Arena_AirPit_ShootOut", "files": ["sharedassets325.assets.resS"] },
+      { "index": 326, "scene": "Arena_AirPit_ShootOut_Light", "files": [] }
+    ],
+    "arena_bowl": [
+      { "index": 41, "scene": "Arena_Bowl", "files": ["sharedassets41.assets.resS", "sharedassets41.resource"] },
+      { "index": 43, "scene": "Arena_Bowl_DesignStuff", "files": [] },
+      { "index": 45, "scene": "Arena_Bowl_Light", "files": ["sharedassets45.assets.resS"] },
+      { "index": 46, "scene": "Arena_Bowl_Building", "files": ["sharedassets46.assets.resS"] },
+      { "index": 47, "scene": "Arena_Bowl_TeamFight", "files": ["sharedassets47.assets.resS"] },
+      { "index": 48, "scene": "Arena_Bowl_TeamFight_DesignStuff", "files": ["sharedassets48.assets.resS", "sharedassets48.resource"] },
+      { "index": 95, "scene": "Arena_Bowl_Grass", "files": ["sharedassets95.assets.resS"] }
+    ],
+    "arena_iceberg": [
+      { "index": 257, "scene": "Arena_Sanatorium", "files": ["sharedassets257.assets.resS"] },
+      { "index": 258, "scene": "Arena_Sanatorium_DesignStuff", "files": [] },
+      { "index": 259, "scene": "Arena_Sanatorium_Light", "files": ["sharedassets259.assets.resS"] },
+      { "index": 261, "scene": "Arena_Sanatorium_Grass", "files": [] },
+      { "index": 376, "scene": "Arena_Sanatorium_CheckPoint", "files": ["sharedassets376.assets.resS"] },
+      { "index": 377, "scene": "Arena_Sanatorium_CheckPoint_DesignStuff", "files": ["sharedassets377.assets.resS"] }
+    ],
+    "arena_autoservice": [
+      { "index": 62, "scene": "Arena_AutoService", "files": ["sharedassets62.assets.resS", "sharedassets62.resource"] },
+      { "index": 65, "scene": "Arena_AutoService_DesignStuff", "files": [] },
+      { "index": 66, "scene": "Arena_AutoService_Light", "files": ["sharedassets66.assets.resS"] },
+      { "index": 137, "scene": "Arena_AutoService_TeamFight_DesignStuff", "files": [] }
+    ],
+    "arena_yard": [
+      { "index": 72, "scene": "Arena_Yard", "files": ["sharedassets72.assets.resS"] },
+      { "index": 73, "scene": "Arena_Yard_DesignStuff", "files": [] },
+      { "index": 74, "scene": "Arena_Yard_Light", "files": ["sharedassets74.assets.resS"] },
+      { "index": 163, "scene": "Arena_Yard_Grass", "files": [] },
+      { "index": 311, "scene": "Arena_Yard_TeamFight", "files": ["sharedassets311.assets.resS"] },
+      { "index": 318, "scene": "Arena_Yard_TeamFight_DesignStuff", "files": [] }
+    ],
+    "arena_prison": [
+      { "index": 98, "scene": "Arena_Prison", "files": ["sharedassets98.assets.resS"] },
+      { "index": 100, "scene": "Arena_Prison_DesignStuff", "files": ["sharedassets100.assets.resS"] },
+      { "index": 101, "scene": "Arena_Prison_Light", "files": [] },
+      { "index": 102, "scene": "Arena_Prison_TeamFight", "files": ["sharedassets102.assets.resS"] },
+      { "index": 103, "scene": "Arena_Prison_TeamFight_DesignStuff", "files": ["sharedassets103.assets.resS"] },
+      { "index": 227, "scene": "Arena_Prison_Grass", "files": [] }
+    ],
+    "arena_railwaystation": [
+      { "index": 156, "scene": "Arena_Train_DesignStuff", "files": [] },
+      { "index": 157, "scene": "Arena_Train_Light_TeamFight", "files": ["sharedassets157.assets.resS"] },
+      { "index": 159, "scene": "Arena_Train_TeamFight", "files": ["sharedassets159.assets.resS"] },
+      { "index": 160, "scene": "Arena_Train_TeamFight_DesignStuff", "files": ["sharedassets160.assets.resS"] },
+      { "index": 162, "scene": "Arena_Train", "files": ["sharedassets162.assets.resS"] },
+      { "index": 193, "scene": "Arena_Train_Grass", "files": [] }
+    ]
+  }
+}

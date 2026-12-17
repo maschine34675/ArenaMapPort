@@ -40,6 +40,10 @@ dated state in one screen; read it before this index if you only have a minute.
 - [arena-update-20261101.md](arena-update-20261101.md) — Arena 0.6.2.0.48473 (2026-11-01): keys of 0.4.0 and Iceberg verified on the VM and
   MASCHINE11, file and object diff against 0.6.1 (renumbered shared-file pointers and two dust meshes only), test adjustments; no rebuild.
 
+- [arena-update-20261217.md](arena-update-20261217.md) — Arena 0.6.3.0.49246 (2026-12-17): one scene inserted at BuildSettings index 135 moves the key-source
+  files of Air Pit, Iceberg, Yard and Railway Station (three files also change size, in Iceberg and Block), so four of the nine key files do not unlock; second key-source table
+  `tools/bundle/key-sources.0.6.3.json`, how wraps for several Arena builds work, what a player sees (read from the code), open results of the lead's steps.
+
 - [iceberg-dynamicmaps.md](iceberg-dynamicmaps.md) — Iceberg overview from the connected native routes, owned package integration, scoped deployment and GPU-2 marker/heading acceptance on 2026-10-31.
 
 - [release-preparation-20261029.md](release-preparation-20261029.md) — current 0.4.0 release notes,

@@ -677,3 +677,25 @@ tests reading `D:\ArenaMapPort\work`): 3,831 of 3,831 both times; the benchmark 
 one timestamp for it) and measured CNG
 encrypt 503 / 625 and decrypt 934 / 1,395 MiB/s, one attempt each. A machine under sustained outside load for the whole benchmark (half a minute)
 can still fail it: that is the floor doing its job, not a flake.
+
+## 2026-12-17 - Arena 0.6.3 moves scene indices: a second key-source table
+
+Full record: [arena-update-20261217.md](arena-update-20261217.md). Arena 0.6.3.0.49246 inserts one scene (`Arena_Woods_TeamFight_DesignStuff`) at
+BuildSettings index 135, so every scene from 135 on is one index higher and its `sharedassets<N>` files moved with it; three listed files also changed size
+(Yard's main and TeamFight files, Iceberg's main file). `verify-keys` of the nine staged key files (those of 1.0.0) gave 5 of 9 on one installation of
+0.6.3: Equator, Bay5, Bowl, Chop Shop and Fort unlock (their listed files are below index 135 with equal sizes), Air Pit, Iceberg, Block and Skybridge do
+not (`SizeDiffers` for the first three, `ArenaFileUnreadable` for Skybridge). Key source v2 survived the hotfixes up to 0.6.2 (they left those streams unchanged);
+because it names streams by scene index, it does not survive shifted indices, and the section of 2026-10-20 listed that case as not survived.
+
+The key machinery needs no change: a key file holds wraps, each with its own file list, `built_for`, salt, wrapped key and check; the client tries them in file
+order and reports the last non-applying wrap's failure when none unlocks (ContentDiffers when a wrap applied but none verified), so the newest build's wrap goes last. `K_map` is unchanged, so no bundle changes. `built_for`
+is part of the wrap's salt (`KeyResolver.ComputeSalt`), so a new Arena version string gives a new wrap even over identical streams (the staged files show
+it: Equator, Bay5, Air Pit, Bowl and Iceberg carry wraps for 0.6.1.0.48206 and 0.6.2.0.48473); the earlier statement that a build with the same resource streams adds
+nothing was wrong and is corrected in AGENTS.md.
+
+`tools/bundle/key-sources.json` describes the build VM's Arena (0.6.2.0.48473, indices also those of 0.6.1) and stays as it is. A second table,
+`tools/bundle/key-sources.0.6.3.json` (`arena_build` 0.6.3.0.49246, all nine maps, derived by scene name and checked row by row against one 0.6.3
+installation), is used only with the tool's `keys` command and an installation of that build, because the tool checks that the listed files exist and
+not what they hold. `tools/tests/test_key_sources_arena_063.py` pins it (shape, the relation to the 0.6.2 table, the sizes of the four maps, a guard on the old
+table, and a real-data test through `ARENAMAPPORT_ARENA_063_DATA`). The wraps for the four maps are added by the lead; their results are recorded in the
+record above (LEAD-RESULT-PENDING at the time of writing). No raid was run on Arena 0.6.3.

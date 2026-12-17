@@ -455,3 +455,5 @@ map's scenes, shifted scene indices (as 0.5.4 to 0.6.0 did for seven maps), or a
 build on the new Arena (a new wrap, and for shifted indices a regenerated `key-sources.json`), shipped as a keys update (D10). Before shipping
 keys, `verify-keys --arena <folder>` against every Arena build at hand. Not copy protection, as before: a key needs 3 to 7.4 MB of Arena's
 files instead of 22 to 41 MB, which changes nothing about sharing a derived key or decrypted bundles.
+
+2026-12-17: Arena 0.6.3.0.49246 inserts a scene at BuildSettings index 135 and moves four maps' key files; a second per-build table `tools/bundle/key-sources.0.6.3.json` and per-build wraps handle it without a format or client change: see [progress/arena-update-20261217.md](progress/arena-update-20261217.md).
