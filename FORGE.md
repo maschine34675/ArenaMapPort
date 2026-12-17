@@ -51,6 +51,18 @@ all nine maps (its room data is invented; since 0.6.0 the big halls ring weaker 
 about 2.5 s instead of about 6.5 s at 1500 Hz in the main halls of Equator and Air Pit; approved by the author's ear on 14 November 2026) and can be switched off per map with DeveloperMode
 enabled (enable it and restart EFT).
 
+**1.0.1** is a small update to 1.0.0 (one fix, one precaution; the distribution files differ from 1.0.0 in the two DLLs only). On Fort, Iceberg, Bowl, Block and Chop Shop
+Arena's data gives the indoor zones of the buildings no number, so for everything that asks the game "is this player inside?" every room counted as outdoors;
+Equator, Bay5, Air Pit and Skybridge carry numbers and are unchanged. Since 1.0.1 the mod numbers those zones at raid start, one number per building. You notice
+it in two cases only: during SPT's winter event (13 to 31 December by default) the icy frame in snowfall now ends inside buildings, as on EFT's own
+maps (measured on Fort; on the other four maps it follows from the numbers and the game's code), and AI mods that read the number (SAIN does; read from its code, not measured in play) treat rooms there as indoors;
+the bots' sight does not change (by the game's code and the maps' settings, not measured). If you use neither, you can skip the update. The
+precaution keeps three bot behaviours of the boss Knight and his two followers, which need building entrance data that no ported map has, off on a ported map (read from
+the game's code, not run with one of those bots; no ported map spawns them). The release build's host run (default mode, SAIN 4.5.1, winter season) covered one raid on
+each of the nine maps, Fort with bots and snowfall (frost ended indoors and stayed away; SAIN's indoor flag true for bots in rooms, false for one in the open), one
+raid on vanilla Factory and the hideout, with no warning or error from the mod. Not covered: an ArenaMode match, an installation over 1.0.0, Fika. The author asked
+for the fix and has not looked at it. The rest of this page describes the maps as of 1.0.0.
+
 Fort and Skybridge are new in 1.0.0. The author looked at Fort by day and at night and found it fine ("Fort bei
 Tag & Nacht passt, nachts etwas dunkel aber stimmig, ist nunmal spärlich beleuchtet"; the sentence covers its look as a
 whole and names no single item). The author found Skybridge's night too bright at first, set its lamp level to 1.0,
@@ -178,7 +190,8 @@ Close EFT and the SPT server, then extract the whole release ZIP into your SPT d
 Merge both `BepInEx` and `SPT_Runtime`, then restart the server and game. The release's
 `.sha256` file lists the checksum of the ZIP.
 
-The ZIP is about 9.1 GiB. Upgrading from 0.7.0: extract the whole ZIP over the installation the same way
+The ZIP is about 9.1 GiB. Upgrading from 1.0.0: extract the whole ZIP over the installation the same way (keep `BepInEx/config`); it replaces both DLLs
+and the manifest, nothing has to be deleted and no setting changes. Upgrading from 0.7.0: extract the whole ZIP over the installation the same way
 (keep `BepInEx/config`); it replaces both DLLs and adds Fort's and Skybridge's files and the area-light data files of seven maps, so take everything from
 the ZIP (replacing only the DLLs gives a missing-file warning). The seven older maps' bundles and key files are byte-identical to 0.7.0's.
 Upgrading from 0.6.0: extract the whole ZIP over the
@@ -236,12 +249,12 @@ stays unchanged. Equator Day and the other eight maps are unaffected.
   notes explain how to skip a map's crowd.
 - Fort and Skybridge ran on the test host in raids with and without bots, with their gates held and released (the gate sounds were
   logged on the test host; separately, the author found the volume of the gate sounds fine, "tor-lautstärke passt", 30 November 2026,
-  naming no map), but have had fewer raids than the older maps, and the release build's own host run
+  naming no map), but have had fewer raids than the older maps, and the 1.0.0 release build's own host run
   (default mode, developer mode off) covered each of the nine maps once without bots, Fort once and Skybridge twice with bots, and the hideout. Fort's and Skybridge's look beyond the quoted sentences, single sounds, the grass on them by eye, and any ArenaMode match are not
   checked.
 - Arena's area lights were never compared with Arena's own picture; a scope beyond a light's fade distance shows it off, and a shot lamp
   keeps its light. Their look was checked with the in-game developer mode on; with it off (the default) they were built and
-  removed without a fault on the release build's host run, by the log.
+  removed without a fault on the 1.0.0 release build's host run, by the log.
 - EFT's own `errors.log` (in the game's Logs folder) gets about ten harmless lines per raid on a ported map, EFT's messages about a
   scene without its usual weather and season objects.
 - Fika compatibility has not been verified.

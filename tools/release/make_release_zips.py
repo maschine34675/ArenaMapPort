@@ -11,7 +11,7 @@ Two layouts, one classification, one verifier:
               reactions (359 files), about 5.9 GiB for 0.6.0 with Chop Shop (396 files), about 7.3 GiB for 0.7.0 with Block
               and three grass bundles (424 files with Block's overview pair, 422 in the initial plan; the plan's figure, the real size comes at the cut), about
               9.1 GiB for 1.0.0 with Fort and Skybridge, five grass bundles and the area-light data files (486 files in the plan of 2026-11-30; the real size
-              comes at the cut); hosted on Pixeldrain, not GitHub)
+              comes at the cut; 1.0.1 has the same 486 files, only the two DLLs differ); hosted on Pixeldrain, not GitHub)
       maschine-ArenaMapPort-<version>.zip     EVERY dist file, the generated README.txt and
                                               THIRD-PARTY-NOTICES.txt entries, and the manifest
                                               BepInEx/plugins/maschine-ArenaMapPort/parts/full.json
@@ -787,6 +787,8 @@ def readme_text(spec: ReleaseSpec, parts) -> str:
             "running server keeps its DLL locked); keep BepInEx/config. The keys folder\n"
             "(BepInEx/plugins/maschine-ArenaMapPort/keys) belongs to the bundles next to it: a missing or damaged key\n"
             "file is reported as an error in the client log, and the maps do not load.\n\n"
+            "Upgrading from 1.0.0: close EFT and the SPT server, then extract the whole ZIP over the old files; no file has to be deleted, and only the client DLL and\n"
+            "the server mod's DLL (and the manifest parts/full.json) differ from 1.0.0's; no key, bundle or setting changes.\n\n"
             "Upgrading from 0.7.0: no file has to be deleted by hand; extract the whole ZIP over the old files (the client DLL, the server\n"
             "mod's DLL and its locales folder, the keys folder and the server database must all come from this release).\n\n"
             "If the maps do not show up: the game shows a message at the main menu that ends with a ref code, for\n"
@@ -886,6 +888,21 @@ def readme_text(spec: ReleaseSpec, parts) -> str:
             "no single material). Iceberg's two candle chandeliers in the gate house at the east spawn have their own ceiling of 2.6; the author\n"
             "looked at them and said \"passt so\" and said the other Iceberg lamps fit (\"alle anderen passen\", 30 November 2026; no time of day\n"
             "named). One camera pose each was looked at by the developer, and the one-time move of an old saved Air Pit value is unit-tested only.\n\n"
+            "Indoor zone numbers (new in 1.0.1): the game marks the inside of buildings with zones that each carry a number, and a player or bot\n"
+            "in a zone gets that number (inside means a number above 0). Arena's data numbers no zone on Fort, Iceberg, Bowl, Block and Chop Shop, so\n"
+            "every room there counted as outdoors for everything that asks the number (the sound of a room and the \"under a roof\" state were already\n"
+            "right). Now the zones of those five maps are numbered when the raid starts, one number per building (Fort 3, Iceberg 2, Bowl 8, Block 9,\n"
+            "Chop Shop 1); Equator, Bay5, Air Pit and Skybridge keep Arena's own numbers. You notice it in two cases: during SPT's winter event (13 to\n"
+            "31 December by default) the icy frame that grows over the screen in snowfall now ends indoors on those maps (measured on Fort; on the others it follows from the numbers and the game's code), and AI mods that read the\n"
+            "number, SAIN among them (read from its code, not measured in play), treat rooms there as indoors; the bots' sight does not change (by the game's code and the maps' settings, not measured). Three\n"
+            "bot behaviours of the boss Knight and his two followers, which need building entrance data that no ported map has, are kept off on a\n"
+            "ported map (read from the game's code and not run with one of those bots; no ported map spawns them). Checked on the test host: the\n"
+            "release build's host run (default mode, developer mode off, SAIN 4.5.1 installed, the server in its winter season) covered one raid on\n"
+            "each of the nine maps, with a position inside a building reading a number above 0 and one in the open reading 0 on the five maps (Arena's\n"
+            "own numbers on the other four), Fort with bots and snowfall (the frost came outdoors, ended indoors and stayed away; SAIN's indoor flag\n"
+            "read true for bots in rooms and false for a bot in the open), one raid on vanilla Factory and the hideout, with no warning or error from\n"
+            "the mod. Not checked: the Knight precaution with one of those bots, other AI mods, an ArenaMode match, an installation over 1.0.0,\n"
+            "Fika. The author asked for the fix and has not looked at it.\n\n"
             "Optional DynamicMaps integration: overview maps for all nine maps, Equator, Bay5, Air Pit, Bowl, Iceberg,\n"
             "Chop Shop, Block, Fort and Skybridge live in this plugin's own dynamicmaps folder and are registered automatically when\n"
             "DynamicMaps is installed. The loader supports 1.2.1 and 1.3.0. All nine overviews were opened in game on the\n"
@@ -898,8 +915,8 @@ def readme_text(spec: ReleaseSpec, parts) -> str:
             "them on (this rests on code review and unit tests: the test host held no such old configuration). The game's own errors.log (the game's Logs folder, not the\n"
             "BepInEx log) shows about ten harmless lines per raid on a ported map: the game's messages about a scene without the singletons it\n"
             "expects there (weather obstacle, seasons material fixer, impostors renderer, wind settings, spatial system, spawn point markers). The\n"
-            "release build's host run of the nine maps was made in the default mode (developer mode off); the earlier host runs of this release\n"
-            "were made with developer mode on. With the map pack BEAQO 1.1 installed beside this mod, the selected raid time is respected\n"
+            "release build's host run of the nine maps was made in the default mode (developer mode off); the host runs of the development builds\n"
+            "of 1.0.0 were made with developer mode on. With the map pack BEAQO 1.1 installed beside this mod, the selected raid time is respected\n"
             "(BEAQO's copy of this mod's time-of-day code made the maps with server time start at noon, and could do the same to Equator after a\n"
             "night selection); that fix is unit-tested and was not run in the game with BEAQO installed. Fika was not tested.\n\n"
             "Settings: F12 exposes NaturalEquatorNight for a natural Equator midnight look on the next\n"

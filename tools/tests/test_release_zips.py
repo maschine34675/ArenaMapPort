@@ -888,6 +888,29 @@ class BuildTests(FakeRepoCase):
                 self.assertIn("that fix is unit-tested and was not run in the game with BEAQO installed", readme)
                 self.assertLess(readme.index("Upgrading from 0.7.0"), readme.index("Included locations:"))
 
+    def test_the_readme_of_1_0_1_names_the_indoor_zone_numbers_the_guard_and_what_was_not_checked(self):
+        # 1.0.1 (2026-12-17): same files as 1.0.0, two DLLs differ. The paragraph names no developer key and no commit hash, says what was read from
+        # code and not run, and claims nothing of the author but the request for the fix.
+        for single in (False, True):
+            parts = release.partition_single(self.scan(), self.spec) if single else self.partition()
+            readme = re.sub(r"\s+", " ", release.readme_text(self.spec, parts))
+            with self.subTest(single=single):
+                self.assertIn("Upgrading from 1.0.0: close EFT and the SPT server, then extract the whole ZIP over the old files; no file has to be deleted", readme)
+                self.assertLess(readme.index("Upgrading from 1.0.0"), readme.index("Upgrading from 0.7.0"))
+                self.assertIn("Indoor zone numbers (new in 1.0.1)", readme)
+                self.assertIn("Arena's data numbers no zone on Fort, Iceberg, Bowl, Block and Chop Shop", readme)
+                self.assertIn("(Fort 3, Iceberg 2, Bowl 8, Block 9, Chop Shop 1); Equator, Bay5, Air Pit and Skybridge keep Arena's own numbers", readme)
+                self.assertIn("during SPT's winter event (13 to 31 December by default) the icy frame that grows over the screen in snowfall now ends indoors on those maps", readme)
+                self.assertIn("SAIN among them (read from its code, not measured in play)", readme)
+                self.assertIn("the bots' sight does not change (by the game's code and the maps' settings, not measured)", readme)
+                self.assertIn("(measured on Fort; on the others it follows from the numbers and the game's code)", readme)
+                self.assertIn("(read from the game's code and not run with one of those bots; no ported map spawns them)", readme)
+                self.assertIn("Not checked: the Knight precaution with one of those bots, other AI mods, an ArenaMode match, an installation over 1.0.0, Fika. The author asked for the fix and has not looked at it.", readme)
+                self.assertLess(readme.index("Area lights (new in 1.0.0)"), readme.index("Indoor zone numbers (new in 1.0.1)"))
+                self.assertLess(readme.index("Indoor zone numbers (new in 1.0.1)"), readme.index("Optional DynamicMaps integration"))
+                self.assertNotIn("IndoorZoneIds", readme)
+                self.assertNotIn("copy protection", readme.replace("not copy protection", ""))
+
     def test_selection_artwork_is_byte_identical_and_core_only(self):
         result = self.build()
         contents = self.read_zips(result)

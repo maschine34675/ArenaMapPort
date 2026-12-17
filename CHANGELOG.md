@@ -6,6 +6,66 @@ oldest version that is still downloadable.
 Dates are ISO dates (the newest entry may read "unreleased" while a version is prepared). Each entry links its full release note (download links, checksums, install and upgrade steps),
 and the settings text is in the [README](README.md).
 
+## 1.0.1 - unreleased
+
+Full release note: [docs/releases/v1.0.1.md](docs/releases/v1.0.1.md).
+
+1.0.1 is a small update to 1.0.0: one fix and one precaution, nothing else. The distribution has the same 486 files as 1.0.0; only the two DLLs differ.
+
+### Fixed
+
+- **Frost and AI mods now treat rooms as indoors on Fort, Iceberg, Bowl, Block and Chop Shop.** The game marks buildings with indoor zones, and each zone carries a number that a player or bot standing in it gets (the
+  game counts "inside" as a number above 0). Arena's own data numbers no zone on five of the nine maps: Fort (45 zones), Iceberg (23), Bowl (10), Block (9) and
+  Chop Shop (1). There, every room counted as outdoors for everything that asks the number, although the sound of a room and the game's "under a roof" state
+  were already right (they do not ask the number). Since 1.0.1 the client numbers the zones of such a map when the raid starts, one number per building (zones
+  whose boxes are at most 2 m apart share a number, because the game writes the number only when a player goes from outdoors to indoors or back; separate
+  buildings get separate numbers, because mods compare the numbers of a listener and a sound): Fort 3 buildings, Iceberg 2, Bowl 8, Block 9, Chop Shop 1. The four
+  maps on which Arena numbers at least one zone are left exactly as authored (Equator, Skybridge, Air Pit, Bay5; the zones that carry 0 there stay 0, as in EFT's
+  own Customs). What a player can notice: (a) while SPT's winter event is active (its Christmas event, 13 to 31 December by default; it switches on the game's
+  frostbite effect, an icy frame that grows over the screen in snowfall while the player is outdoors) the frost now ends inside buildings on those five maps, as
+  it does on EFT's own maps; before 1.0.1 it never ended indoors there. On Fort the frost was measured to end indoors with 1.0.1 and to stay indoors with 1.0.0 (Chop Shop was measured on 1.0.0 too); on Iceberg, Bowl and Block it follows from the zone numbers and the game's code and was not measured. (b) AI mods that read the number treat rooms on those maps as indoors now. SAIN 4.5.1 reads it
+  (its flag `IsIndoors` is the number differing from 0); by reading its code, not measured in play, it changes its indoor search speed and pose, a
+  freeze-and-listen decision, grenade throw angles, how well bots hear across buildings and whether they sprint to an extract. (c) The bots' sight does not change (by the game's code and the maps' settings, not measured):
+  the game also asks "inside" for its rain and fog sight debuff, but the location settings of all nine maps set those four coefficients to 1 (as Factory does),
+  which switches that debuff off outdoors as well. (d) Without the winter event and without such a mod a player notices nothing. Developer key
+  `Map (<key>)/IndoorZoneIds` (default on, takes effect on the next raid, needs `General/DeveloperMode`), bound for all nine maps; it only acts where Arena numbers
+  no zone. One Debug line per raid, for example `[IndoorZones] map=arena_prison zones=45: numbered 45 zone(s) in 3 group(s), ids 1..3 (Arena numbers none; merge gap 2 m)`.
+
+### Changed
+
+- **Three bot behaviours stay off on a ported map (a precaution).** Three vanilla brain layers (Enemy Building, Assault Building and the no-target variant of the
+  first) belong only to the boss Knight and his two followers (Big Pipe, Birdeye). They switch on when the enemy stands in a numbered zone and then need
+  building entrance data that no ported map has, so they would fail every tick. On a ported map they now stay off and those three bots use their other behaviour
+  there; every other map is untouched. This was already possible on the four maps whose zones Arena numbers. Read from the decompiled game code and **not run in
+  the game with one of those bots** (the test host cannot spawn one without editing its server configuration); no ported map spawns them by itself.
+
+### Changed (internal)
+
+- New client files `IndoorZoneIdRepairs.cs` (the glue, called from the `Player.Init` prefix once per raid), `IndoorZoneIdModel.cs` (Unity-free rules, linked into the
+  tests) and `BuildingLayerGuard.cs` (a Harmony prefix on the three layers' `ShallUseNow`); unit tests `IndoorZoneIdTests` (the model, real-data pins over the nine
+  accepted packages, source pins).
+- The version is 1.0.1 in both project files, `Plugin.PluginVersion` and `ModMetadata`. The server mod changed only in its version number.
+
+### Known limitations
+
+- The release build's host run (GPU-2, default mode, developer mode off, SAIN 4.5.1 installed, the server in its winter season with the Christmas event) covered one
+  raid on each of the nine maps (the zone line of each map; on Fort, Iceberg, Bowl, Block and Chop Shop a position inside a building read a number above 0 and a
+  position in the open read 0; on Bay5 and Air Pit Arena's own numbers inside and 0 outside; Equator and Skybridge Arena's 10), Fort with bots and snowfall (the
+  frost came outdoors, ended indoors and stayed away; SAIN's indoor flag read true for bots in rooms and false for a bot in the open; the bots moved and fought), one
+  raid on vanilla Factory and the hideout, with no Warning and no Error line of the mod and no line naming the mod in the Unity log.
+- Not in that run: the building-layer precaution with Knight or a follower; how SAIN's bots behave differently (read from its code) and any other AI mod; the
+  DynamicMaps overviews and the developer-mode tools (unchanged since 1.0.0, not opened again); bots on the eight other maps with this build; an ArenaMode match;
+  an installation from the ZIP over 1.0.0; the developer key switched off on a host; Fika. Nothing of 1.0.1 was looked at by the author, who asked for
+  the fix and has not seen it.
+- Everything the 1.0.0 entry lists as not verified stays so, the BEAQO items among them.
+
+### Compatibility
+
+- SPT 4.1.6 / EFT 0.16.9.5-40743; server range remains `~4.1.5`. Requirements, supported versions, the nine maps and the key files are as in 1.0.0.
+- One ZIP on Pixeldrain as for 1.0.0 (the GitHub release carries the notes, the links and the checksum file). Upgrade from 1.0.0: with EFT and the SPT server closed,
+  extract the whole ZIP over the installation (it replaces the client and the server DLL and the `parts/full.json` manifest; bundles, key files and data files are byte-identical
+  to 1.0.0's); nothing has to be deleted, no key or setting changes, no new player settings. Client and server must be updated together.
+
 ## 1.0.0 - 2026-12-03
 
 Full release note: [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md).
