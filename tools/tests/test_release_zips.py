@@ -2906,12 +2906,28 @@ class RealRepoTests(unittest.TestCase):
         self.assertIn("the key files for Arena 0.6.3 were asked for by nobody", note)
         self.assertIn("OPENED 15 of 15 bundles through the shipped key files on Arena 0.6.3.0.49246", note)
         self.assertIn("VERIFY_KEYS 27 of 27", note)
-        # Both were placeholders until the release build's gates and host run existed (17 December 2026); they are filled since the
-        # records commit of the preparation, and the publication placeholders (<zip-bytes>, <build-commit>, ...) stay until publication.
-        self.assertNotIn("<final-gates>", note.split("-->", 1)[1])
-        self.assertNotIn("<final-raids>", note.split("-->", 1)[1])
-        self.assertIn("<build-commit>", note)
-        self.assertIn("<zip-sha256>", note)
+        # Published state (18 December 2026): the checklist comment is gone and every placeholder is filled (the four Pixeldrain links were
+        # filled last, by script from the upload record, in the publication commit; the placeholder assertions stand at the end of this test).
+        self.assertNotIn("<!--", note)
+        self.assertNotIn("<final-gates>", note)
+        self.assertNotIn("<final-raids>", note)
+        self.assertNotIn("TBD-AT-PUBLICATION", note)
+        self.assertIn("8d77a075e6192e620bdd8bfeea997f83d4db2a6d963884d8d5b3d39fec1be5ee", note)
+        self.assertIn("maschine-ArenaMapPort-1.0.1-update-from-1.0.0.zip", note)
+        self.assertIn("6e8bc068b6c79b2767d840183a5cbd3ddbbd12a4e267512f5c664ea120dcafa8", note)
+        self.assertIn("4a43e68", note)
+        # The retired sentences: 1.0.1 has a small update ZIP, and the note says so.
+        self.assertNotIn("No DLL-only package", note)
+        self.assertNotIn("There is no keys-only package", note)
+        for name, raw in texts.items():
+            text = re.sub(r"\s+", " ", raw)
+            with self.subTest(file=name, rule="no retired sentence about a missing small package"):
+                self.assertNotIn("There is no keys-only package", text)
+                self.assertNotIn("No DLL-only package", text)
+            # Every text that names the update ZIP says that it is only for a complete 1.0.0 installation.
+            if "update ZIP" in text or "update-from-1.0.0" in text:
+                with self.subTest(file=name, rule="the update ZIP is only for a complete 1.0.0 installation"):
+                    self.assertIn("only for a complete 1.0.0 installation", text)
         manifest = re.sub(r"\s+", " ", (REPO / "docs/dist-manifest.md").read_text(encoding="utf-8"))
         contract = manifest[manifest.index("## Release 1.0.1 contract"):]
         self.assertIn("**the two DLLs and four key files differ**", contract)
@@ -2919,6 +2935,11 @@ class RealRepoTests(unittest.TestCase):
         self.assertNotIn("**only the two DLLs differ**", contract)
         self.assertNotIn("no key file changes", contract)
         self.assertIn("the same 486 files; the two DLLs and four key files differ", manifest[:600])
+        # Placeholders last, so that the pins above run while the four Pixeldrain tokens are still in the texts.
+        self.assertEqual(re.findall(r"<[a-z0-9]+(?:-[a-z0-9]+)+>", note), [], "a placeholder is left in the 1.0.1 note")
+        for name in ("README.md", "FORGE.md", "CHANGELOG.md", "HANDOFF.md", "AGENTS.md"):
+            with self.subTest(file=name, rule="no Pixeldrain token left"):
+                self.assertNotIn("<pixeldrain-", (REPO / name).read_text(encoding="utf-8"))
 
     def test_the_gate_rule_reads_the_same_in_the_player_texts_and_names_no_developer_key(self):
         """README.md and FORGE.md carry the shared GATE_RULE sentence (the generated package README is pinned in

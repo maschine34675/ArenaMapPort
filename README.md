@@ -57,9 +57,10 @@ The release build's host run (default mode, developer mode off, SAIN 4.5.1 insta
 nine maps (the test host's Arena is 0.6.1.0.48206), with the indoor floor pass reading the depth photo once and taking under half a second on each, a position inside a building reading a number above 0 and one in the open reading 0 on the five maps
 (Arena's own numbers on the other four), Fort with bots and snowfall (the frost came outdoors, ended indoors and stayed away, and SAIN's indoor flag read true for a bot in a room
 and false for a bot in the open), one raid on vanilla Factory and the hideout, with no warning or error from the mod. Not covered: the freeze fix compared with 1.0.0 on the release
-build (its before and after numbers are those of 12 December) and frame times on it, the precaution with one of those bots, an ArenaMode match, an installation from the ZIP over
-1.0.0, a game start or raid on Arena 0.6.3 (no raid was run on that build; one installation was checked), the DynamicMaps overviews and the developer-mode tools (unchanged since 1.0.0), and Fika. The author asked for the two fixes and has not looked at 1.0.1.
-The [1.0.1 release notes](docs/releases/v1.0.1.md) have the detail; the maps below are described as of 1.0.0.
+build (its before and after numbers are those of 12 December) and frame times on it, the precaution with one of those bots, an ArenaMode match, an installation of either ZIP over
+1.0.0 in the game, a game start or raid on Arena 0.6.3 (no raid was run on that build; one installation was checked), the DynamicMaps overviews and the developer-mode tools (unchanged since 1.0.0), and Fika. The author asked for the two fixes and has not looked at 1.0.1.
+Players who already have a complete 1.0.0 can take the small update ZIP (about 0.7 MB, `maschine-ArenaMapPort-1.0.1-update-from-1.0.0.zip`, a file of the GitHub release), which is only for a complete 1.0.0 installation; everybody else takes the full ZIP. Its files were compared with the full ZIP's by an extraction check on the build machine; it was not installed on a real SPT installation or started in the game.
+The [1.0.1 release notes](docs/releases/v1.0.1.md) have the detail, the links and the checks; the maps below are described as of 1.0.0.
 
 Fort and Skybridge are new in 1.0.0 (Arena's `Arena_Prison` and the `Arena_Train` family, shown in the
 game as "Arena: Fort" and "Arena: Skybridge"). Both use Arena's TeamFight layout only, the summer set and the server's
@@ -257,9 +258,9 @@ The installed folders are:
 When upgrading an older development package, move the former
 `BepInEx/plugins/ArenaMapPort` directory outside `BepInEx/plugins` before
 extracting, so only one client is installed. Keep your configuration files.
-The release's `.sha256` file lists the checksum of the ZIP. The ZIP's
+The release's `maschine-ArenaMapPort-<version>.sha256` file lists the checksum of the full ZIP. The ZIP's
 package README includes cleanup instructions for old DynamicMaps and development
-files; the [1.0.1 release notes](docs/releases/v1.0.1.md) cover the upgrade from 1.0.0, the
+files; the [1.0.1 release notes](docs/releases/v1.0.1.md) cover the upgrade from 1.0.0 (with the full ZIP, or with the small update ZIP, which is only for a complete 1.0.0 installation), the
 [1.0.0 release notes](docs/releases/v1.0.0.md) the upgrade from 0.7.0, the
 [0.7.0 release notes](docs/releases/v0.7.0.md) the upgrade from 0.6.0, 0.5.0 and 0.4.0; the
 [0.4.0 notes](docs/releases/v0.4.0.md) cover the retired debug helper.

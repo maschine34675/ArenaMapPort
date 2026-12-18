@@ -229,3 +229,87 @@ The publication word; refreshing the off-VM backup of `work/release-keys` (four 
 - After a deploy with the game closed, compare the changed files' hashes on the host's share with the staged ones BEFORE starting the game; `gpu-run deploy-wait` needs a running game.
 - An Error line of ANOTHER mod in a host log is explained from that mod's code before it is attributed to a test tool or to this mod; the first explanation here was a guess and was wrong in part.
 - No `dotnet` run in the main checkout between the release build and the upload (a test run rebuilds the server DLL from the checked-out commit).
+
+## 2026-12-18 - Published
+
+Written in the publication step of 2026-12-18; times are UTC (local time is UTC+1). The sections above describe the preparation of 17 December and stay as history: their "not published", "nothing is scanned, uploaded, tagged, merged or pushed" and the open steps of section 13 are the state before this section. Nothing here was run on a host; every host statement of this release is in the sections above.
+
+### 1. The user's words
+
+- The publication word (2026-12-18): "dann bitte veröffentlichen. geht das dll-only oder sind auch die bundles neu gebaut?". It answers the lead's report of 17 December, which had listed the publication steps (VirusTotal scan, Pixeldrain upload, the release note's placeholders, merge into `main`, tag `v1.0.1`, push, GitHub release). It is the publication word and nothing more.
+- The lead answered the question: no bundle was rebuilt, 480 of 486 files are byte-identical to 1.0.0, the two DLLs and the four key files differ (about 1.8 MB).
+- The release form. The lead asked in a selection dialog in which form 1.0.1 should be published and offered three options, "Voll-ZIP + Update-ZIP (Recommended)", "Nur Voll-ZIP" and "Nur Update-ZIP"; the first was the lead's recommendation. The user chose **"Voll-ZIP + Update-ZIP (Recommended)"**: the prepared full ZIP (9.13 GiB) for new installations on Pixeldrain, plus a small update ZIP with the six changed files for everybody who already has 1.0.0, built and checked by the lead (extracted over an unpacked 1.0.0 it must give exactly the 1.0.1 file set) and attached to the GitHub release.
+- Nothing else was said. The author has still looked at nothing of 1.0.1 (no map, no texts, no update ZIP). The player report of 15 December stays unexplained, and 1.0.1 is not presented as its fix.
+
+### 2. The steps, in order
+
+1. The two staged DLLs were compared with section 5: client `27fa7ab5141b338bc104966ea4a319a3f15d0f9ba3c69223eefb4e12121e59eb`, server `2837623509cbeb66db02e1bf950f2aaad3f929412fcf1f04536ee68df1f53fad`; both equal. No `dotnet` run happened in the main checkout between the release build and the upload.
+2. `python tools/release/make_release_zips.py --verify-only work/releases/1.0.1/pixeldrain-4a43e68` (10:21): `verified single ZIP: maschine-ArenaMapPort-1.0.1.zip`, `RELEASE_ZIPS_VERIFIED 1.0.1 (single ZIP)`, exit 0.
+3. VirusTotal, `python tools/release/scan_virustotal.py --version 1.0.1` (dry run first; both DLLs were unknown to VirusTotal and were uploaded; record `work/releases/1.0.1/virustotal.json`): `VIRUSTOTAL_SCAN_CLEAN 1.0.1`.
+   - Client DLL, https://www.virustotal.com/gui/file/27fa7ab5141b338bc104966ea4a319a3f15d0f9ba3c69223eefb4e12121e59eb : 0 malicious, 0 suspicious of 73 engines (2026-12-18T10:25:50Z).
+   - Server DLL, https://www.virustotal.com/gui/file/2837623509cbeb66db02e1bf950f2aaad3f929412fcf1f04536ee68df1f53fad : 0 malicious, 0 suspicious of 73 engines (2026-12-18T10:27:12Z).
+4. Pixeldrain upload, `python tools/release/upload_pixeldrain.py --version 1.0.1 --release-dir work/releases/1.0.1/pixeldrain-4a43e68 --timeout 300` (dry run first; started 10:28, finished 11:00:29): `maschine-ArenaMapPort-1.0.1.zip: upload finished, 9,350.2 MiB in 1,901 s (4.9 MiB/s), id PNgr7ikJ`, `Pixeldrain's size and SHA-256 match the local file` for the ZIP and for the checksum file (id XnR2N8wQ), `created list MrQoiLEf`, `PIXELDRAIN_UPLOAD_OK 1.0.1`, exit 0; record `work/releases/1.0.1/pixeldrain-4a43e68/pixeldrain.json` (its `source_commit` is `4a43e68a4fd521ee4493bd2e109e6bb793041bb2`), log `work/releases/1.0.1-upload-4a43e68.log`. Links: list https://pixeldrain.com/l/MrQoiLEf, ZIP page https://pixeldrain.com/u/PNgr7ikJ, direct https://pixeldrain.com/api/file/PNgr7ikJ?download, checksum https://pixeldrain.com/u/XnR2N8wQ. Read back without a key afterwards: Pixeldrain's file info gives the ZIP's name, 9,804,427,406 bytes and the SHA-256 above, the list holds both files, and the checksum file downloads with its one line.
+5. The update ZIP, built and checked (section 3), VirusTotal for the update ZIP itself (10:48).
+6. The release note's placeholders filled (`docs/releases/v1.0.1.md`: date 18 December 2026, the four links, 9,804,427,406 B, 9.13 GiB, the SHA-256, build commit `4a43e68`, 486 files, the scan date and the two DLL scan lines), its checklist comment, the CHANGELOG heading `## 1.0.1 - 2026-12-18`, the `TBD-AT-PUBLICATION` line of `docs/dist-manifest.md`, the text pin tests, README and FORGE (the texts of the update ZIP), and these records.
+
+### 3. The full ZIP and the update ZIP
+
+The full ZIP is unchanged since the cut of 17 December: `maschine-ArenaMapPort-1.0.1.zip`, 9,804,427,406 B (9.13 GiB), SHA-256 `8d77a075e6192e620bdd8bfeea997f83d4db2a6d963884d8d5b3d39fec1be5ee`, 486 distribution files and 4 generated entries (490 entries), build commit `4a43e68`; its checksum file `maschine-ArenaMapPort-1.0.1.sha256` is 98 B. The cut of `8913dad` was not uploaded.
+
+**The update ZIP.** Tool: `tools/release/make_update_zip.py` with `tools/tests/test_update_zip.py` (45 tests, `Ran 45 tests ... OK`; standard library only; it imports the packer and changes nothing in it; the packer's own tests after it: `Ran 217 tests ... OK (skipped=2)`). Written on 2026-12-18 by a workflow: one implementer, three reviewers (17 findings: 2 major, both about missing tests, and 15 minor), one fixer (16 fixed, 1 rejected: the package README.txt and the manifest travel in the update on purpose) and one read-only run on the real pair. What it does: it verifies both release directories with the packer's own `verify_set`, takes every entry of the NEW ZIP that is not byte-identical in the OLD ZIP (generated entries included), refuses a release that removes a file (an overlay cannot delete), a downgrade and an output inside a release directory, writes a deterministic ZIP and its `.sha256`, and proves that the update is exactly the difference. `--extract-check` extracts the OLD ZIP, then the update over it, and compares every file with the NEW ZIP.
+
+The artifact lies in its own folder `work/releases/1.0.1/update-from-1.0.0/` (ignored, like every release folder; a folder of its own because the packer's and the upload tool's version pattern would read the update's name as a release):
+
+- `maschine-ArenaMapPort-1.0.1-update-from-1.0.0.zip`, 702,119 B (about 0.7 MB), SHA-256 `6e8bc068b6c79b2767d840183a5cbd3ddbbd12a4e267512f5c664ea120dcafa8`;
+- `maschine-ArenaMapPort-1.0.1-update-from-1.0.0.sha256`, 116 B, one line `<sha256>  <zip name>`.
+
+Its eight entries, in this order (paths relative to the SPT folder, the same as in the full ZIP):
+
+| entry | bytes |
+|---|---|
+| `BepInEx/plugins/maschine-ArenaMapPort/keys/arena_airpit.json` | 3,154 |
+| `BepInEx/plugins/maschine-ArenaMapPort/keys/arena_iceberg.json` | 2,318 |
+| `BepInEx/plugins/maschine-ArenaMapPort/keys/arena_railwaystation.json` | 1,578 |
+| `BepInEx/plugins/maschine-ArenaMapPort/keys/arena_yard.json` | 1,372 |
+| `BepInEx/plugins/maschine-ArenaMapPort/maschine-ArenaMapPort.Client.dll` | 1,593,856 |
+| `SPT_Runtime/user/mods/ArenaMapPort/maschine-ArenaMapPort.Server.dll` | 197,632 |
+| `BepInEx/plugins/maschine-ArenaMapPort/README.txt` (the generated package README of 1.0.1) | 23,396 |
+| `BepInEx/plugins/maschine-ArenaMapPort/parts/full.json` (the manifest of the 1.0.1 ZIP) | 116,875 |
+
+That is the six distribution files that differ from 1.0.0 plus the two generated entries that differ; the notices file, the third kind of generated entry, is identical in both releases and is not in the update. 490 entries in the 1.0.1 ZIP, 482 of them unchanged from 1.0.0.
+
+**For whom:** ONLY a complete 1.0.0 installation. Extracted into the SPT folder (the one that holds `BepInEx` and `SPT_Runtime`) over the installation, with EFT and the SPT server closed, it gives what the full 1.0.1 ZIP extracts to (checked by extracting the 1.0.0 ZIP and then the update over it, not on a real installation). Over anything else (0.7.0 or older, an incomplete 1.0.0, no installation) it gives a mixed or incomplete installation: those players take the full ZIP. The frozen package README.txt inside both ZIPs says for the upgrade from 1.0.0 "extract the whole ZIP over the old files"; that stays true, it cannot change without a new build, and it does not mention the update ZIP (no text says it does).
+
+**Checks made on 2026-12-18** (logs under ignored `work/tmp/release-101/publish/`):
+
+- Build with `--extract-check` (10:47): `UPDATE_ZIP_BUILT maschine-ArenaMapPort-1.0.1-update-from-1.0.0.zip 702119 bytes`, `UPDATE_ZIP_VERIFIED 1.0.1 from 1.0.0: 8 entries in the update, 482 entries unchanged from 1.0.0, 490 entries in 1.0.1`, `extract-check OK: 490 files identical to maschine-ArenaMapPort-1.0.1.zip after extracting maschine-ArenaMapPort-1.0.1-update-from-1.0.0.zip over maschine-ArenaMapPort-1.0.0.zip`, exit 0. The OLD ZIP is the published 1.0.0 cut `work/releases/1.0.0/pixeldrain-481c018` (verified against its `.sha256` by the tool).
+- Determinism: three builds (two by the workflow's agent into scratch folders, one by the lead) gave the same ZIP and the same `.sha256` byte for byte.
+- Two standard extractors on Windows: PowerShell's `Expand-Archive -Force` (into a folder that already held stale files at two of the eight paths: both were overwritten) and Windows' `tar.exe -xf`: 8 files each, each identical by SHA-256 to the file the full 1.0.1 ZIP extracts, and the six distribution files identical to the staged files (`dist/`) that the host run of 17 December used.
+- No runtime reader of the two generated files: a search of the client, server and shared C# sources for `full.json`, `parts/` and `README.txt` found nothing.
+- VirusTotal for the update ZIP itself (it is small enough, unlike the full ZIP; record `work/releases/1.0.1/virustotal-files.json`): https://www.virustotal.com/gui/file/6e8bc068b6c79b2767d840183a5cbd3ddbbd12a4e267512f5c664ea120dcafa8 : 0 malicious, 0 suspicious of 73 engines (2026-12-18T10:48:00Z).
+
+**NOT checked for the update ZIP:** an installation on a real SPT installation and a game start after it (the claim rests on the files being byte-identical to the full ZIP's, which is what the extraction check proves, and the host run of 17 December used the same six distribution files); Windows Explorer's own "Extract all", 7-Zip, WinRAR or any extractor but the two named; what the game shows after the update is extracted over an incomplete 1.0.0 or an older release (by the code the client names missing map files at its start; not run).
+
+**Hosting:** the update ZIP and its `.sha256` are assets of the GitHub release (they are small), not on Pixeldrain. The release "ArenaMapPort 1.0.1" has THREE assets: `maschine-ArenaMapPort-1.0.1.sha256` (the full ZIP's checksum file, as for every release), `maschine-ArenaMapPort-1.0.1-update-from-1.0.0.zip` and `maschine-ArenaMapPort-1.0.1-update-from-1.0.0.sha256`. Release page https://github.com/maschine34675/ArenaMapPort/releases/tag/v1.0.1; update ZIP https://github.com/maschine34675/ArenaMapPort/releases/download/v1.0.1/maschine-ArenaMapPort-1.0.1-update-from-1.0.0.zip; its checksum file https://github.com/maschine34675/ArenaMapPort/releases/download/v1.0.1/maschine-ArenaMapPort-1.0.1-update-from-1.0.0.sha256 (the links exist once the release is created, right after the publication commit).
+
+Precedent: release 0.2.1 had a DLL-only ZIP (`docs/dist-manifest.md` names it); since 0.3.0 every release said "no DLL-only package". 1.0.1 is the first release since then with a small update package, because no bundle, data file or art file changed.
+
+### 4. The publication commit and what follows
+
+The publication commit holds texts and records only: the release note with its placeholders filled, the CHANGELOG date, README, FORGE, `docs/dist-manifest.md`, the pin tests, AGENTS.md, HANDOFF.md, this section and the INDEX row, plus the update-ZIP tool `tools/release/make_update_zip.py` and its tests `tools/tests/test_update_zip.py`. No compiled file and no package README text changed, so there is no new build commit: both DLLs and the ZIP name `4a43e68`, as 1.0.0's and 0.7.0's named their build commits (not a mismatch to repair). The hash of the publication commit is not written here: the tag `v1.0.1` sits on it.
+
+Right after it the lead fast-forwards `main` to it, creates the tag `v1.0.1`, pushes, and creates the GitHub release "ArenaMapPort 1.0.1" with the note as its body and the three assets above. An "After the publication commit" section will state what was done and when; this section states no time after the commit.
+
+### 5. What is not verified
+
+Everything the sections above list for 1.0.1 (above all: any game start or raid on Arena 0.6.3.0.49246, the key files having been checked with the key tool and the client's own resolver code on one installation only; the building-layer precaution with Knight or a follower; the freeze fix against 1.0.0 on the release build; ArenaMode's re-measurement and a match; an installation from the full ZIP over 1.0.0; Fika; everything the 1.0.0 paragraphs list as not verified) and, for the update ZIP, the list in section 3. The update ZIP was never installed on a real SPT installation.
+
+### 6. User items left
+
+The publication word and the release form are given. Still open: refreshing the off-VM backup of `work/release-keys` (four wrap lists grew; the content keys are unchanged); the Forge entry; ArenaMode's whitelist pin (it reviewed 1.0.0; its advisory line reads `maschine-ArenaMapPort: version 1.0.1 differs from reviewed 1.0.0`); the superseded cut folders `work/releases/1.0.1/pixeldrain-8913dad` and `work/releases/1.0.0/pixeldrain-b0a7c8a`, and the local branches `feature/v1.0.0` and `fix/indoor-zone-ids` (merged; none deleted without a word); the unexplained player report of 15 December; and that players of 1.0.0 on Arena 0.6.3 now have 1.0.1 (four maps do not start there with 1.0.0, read from the code), which is what to tell them: the full ZIP, or the update ZIP if their 1.0.0 is complete. The scratch worktree `D:/ArenaMapPort/.claude/worktrees/release-101-publish` and its branch `publish/1.0.1` are removed by the lead after the merge. Nothing was deployed to `D:\SPT41vanilla`; GPU-2 and `dist/` still carry the release build `4a43e68`.
+
+### 7. Rules this round added
+
+- A release whose difference to the previous one is a handful of files (no bundle, data file or art file) can ship a small update ZIP beside the full ZIP: cut with `tools/release/make_update_zip.py` from the two release ZIPs and checked with `--extract-check`; it is for a complete previous installation only and every text that mentions it says so, with what was not checked for it.
+- The update lives in its own folder (`work/releases/<version>/update-from-<old>/`), never in a release folder: the packer's and the upload tool's version pattern would read its name as a release.
+- The release form is the user's decision, asked before the upload (the lead recommends, the user chooses); the full ZIP stays the one every text points new players to, and the frozen package README.txt, which does not mention the update, is never edited for it without a new build.

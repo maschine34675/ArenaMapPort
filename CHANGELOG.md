@@ -6,7 +6,7 @@ oldest version that is still downloadable.
 Dates are ISO dates (the newest entry may read "unreleased" while a version is prepared). Each entry links its full release note (download links, checksums, install and upgrade steps),
 and the settings text is in the [README](README.md).
 
-## 1.0.1 - unreleased
+## 1.0.1 - 2026-12-18
 
 Full release note: [docs/releases/v1.0.1.md](docs/releases/v1.0.1.md).
 
@@ -87,7 +87,7 @@ build, repeated on the release build before the cut).
   raid on vanilla Factory and the hideout, with no Warning and no Error line of the mod and no line naming the mod in the Unity log. The test host's Arena is 0.6.1.0.48206.
 - Not in that run: a game start or raid on Arena 0.6.3 (see the key-file item above: one installation, checked with the key tool only); the building-layer precaution with Knight or a follower; how SAIN's bots behave differently (read from its code) and any other AI mod; the
   DynamicMaps overviews and the developer-mode tools (unchanged since 1.0.0, not opened again); bots on the eight other maps with this build; an ArenaMode match
-  (so ArenaMode's own re-measurement of its team assembly is open); an installation from the ZIP over 1.0.0; the developer key switched off on a host; Fika. The freeze fix was not compared with
+  (so ArenaMode's own re-measurement of its team assembly is open); an installation of either ZIP over a real 1.0.0 installation in the game (the update ZIP's files were compared with the full ZIP's by an extraction check, no game start followed); the developer key switched off on a host; Fika. The freeze fix was not compared with
   1.0.0 again on the release build (the before and after numbers above are those of 12 December on `59da19a`), and frame times were not measured on the release build, only the pass's own time from the log.
   The author asked for the two fixes (not for the key files) and has not looked at 1.0.1.
 - Everything the 1.0.0 entry lists as not verified stays so, the BEAQO items among them.
@@ -95,8 +95,10 @@ build, repeated on the release build before the cut).
 ### Compatibility
 
 - SPT 4.1.6 / EFT 0.16.9.5-40743; server range remains `~4.1.5`. Requirements, supported versions and the nine maps are as in 1.0.0; the key files are 1.0.0's except those of Air Pit, Iceberg, Block and Skybridge, which carry one more entry (above).
-- One ZIP on Pixeldrain as for 1.0.0 (the GitHub release carries the notes, the links and the checksum file). Upgrade from 1.0.0: with EFT and the SPT server closed,
-  extract the whole ZIP over the installation (it replaces the client and the server DLL, the four key files and the `parts/full.json` manifest; bundles, data files and the other five key files are byte-identical
+- The full ZIP on Pixeldrain as for 1.0.0 (the GitHub release carries the notes, the links, the checksum file and the update ZIP below). Also a small update ZIP,
+  `maschine-ArenaMapPort-1.0.1-update-from-1.0.0.zip` (about 0.7 MB, a file of the GitHub release with its own checksum file; it holds the two DLLs, the four key files and the package `README.txt` and `parts/full.json`), only for a complete 1.0.0 installation: extracted into the SPT folder over it with EFT and the SPT server closed, it gives the same files as the full ZIP (checked by an extraction check on the build machine, not by an installation on a real SPT installation); everybody else takes the full ZIP.
+  Upgrade from 1.0.0 with the full ZIP: with EFT and the SPT server closed,
+  extract the full ZIP over the installation (it replaces the client and the server DLL, the four key files and the `parts/full.json` manifest; bundles, data files and the other five key files are byte-identical
   to 1.0.0's); nothing has to be deleted, no setting changes, no new player settings. Client and server must be updated together.
 
 ## 1.0.0 - 2026-12-03

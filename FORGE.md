@@ -66,7 +66,7 @@ raid on vanilla Factory and the hideout, with no warning or error from the mod (
 later scene, and changed the size of three of the files the keys use; with 1.0.0's key files on that build Air Pit, Iceberg, Block and Skybridge do not load (read from the code, not run), and 1.0.1's key files of those four
 maps carry one more entry for it after the older ones (nothing changes on Arena 0.6.1 or 0.6.2; the bundles are unchanged). The nine key files unlocked on Arena 0.6.1.0.48206, 0.6.2.0.48473 and one installation of 0.6.3.0.49246,
 and all 15 bundle files of the four maps opened through the shipped key files on that installation (17 December 2026). Not covered: the freeze fix compared with 1.0.0 on the release build, an ArenaMode match, an installation
-over 1.0.0, a game start or raid on Arena 0.6.3, Fika. The author asked for the two fixes and has not looked at 1.0.1. The rest of this page describes the maps as of 1.0.0.
+over 1.0.0 in the game (either ZIP), a game start or raid on Arena 0.6.3, Fika. The author asked for the two fixes and has not looked at 1.0.1. Players who already have a complete 1.0.0 can instead take the small update ZIP (about 0.7 MB, a file of the GitHub release), which is only for a complete 1.0.0 installation (its files were compared with the full ZIP's by an extraction check; it was not installed on a real SPT installation or started in the game). The rest of this page describes the maps as of 1.0.0.
 
 Fort and Skybridge are new in 1.0.0. The author looked at Fort by day and at night and found it fine ("Fort bei
 Tag & Nacht passt, nachts etwas dunkel aber stimmig, ist nunmal spärlich beleuchtet"; the sentence covers its look as a
@@ -193,10 +193,10 @@ and both team pockets in one overview. Fort and Skybridge have their own overvie
 
 Close EFT and the SPT server, then extract the whole release ZIP into your SPT directory.
 Merge both `BepInEx` and `SPT_Runtime`, then restart the server and game. The release's
-`.sha256` file lists the checksum of the ZIP.
+`.sha256` file lists the checksum of the full ZIP.
 
 The ZIP is about 9.1 GiB. Upgrading from 1.0.0: extract the whole ZIP over the installation the same way (keep `BepInEx/config`); it replaces both DLLs,
-the key files of Air Pit, Iceberg, Block and Skybridge and the manifest, nothing has to be deleted and no setting changes. Upgrading from 0.7.0: extract the whole ZIP over the installation the same way
+the key files of Air Pit, Iceberg, Block and Skybridge and the manifest, nothing has to be deleted and no setting changes; or, only for a complete 1.0.0 installation, extract the small update ZIP `maschine-ArenaMapPort-1.0.1-update-from-1.0.0.zip` (about 0.7 MB, on the GitHub release page; the release notes have the checks) over it the same way, with EFT and the server closed, which gives the same files. Upgrading from 0.7.0: extract the whole ZIP over the installation the same way
 (keep `BepInEx/config`); it replaces both DLLs and adds Fort's and Skybridge's files and the area-light data files of seven maps, so take everything from
 the ZIP (replacing only the DLLs gives a missing-file warning). The seven older maps' bundles are byte-identical to 0.7.0's, and so are the key files of Equator, Bay5, Bowl and Chop Shop (those of Air Pit, Iceberg and Block carry the added entry for Arena 0.6.3.0.49246).
 Upgrading from 0.6.0: extract the whole ZIP over the
